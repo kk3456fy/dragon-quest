@@ -114,6 +114,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .chips button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:10px 14px;min-height:64px}
 .chips .hi{font-size:23px;font-weight:800}.chips span{font-size:13px;color:var(--muted);font-weight:600}
 </style>
+<div class="safari" id="testBar" hidden style="background:#6b7280">TEST PROFILE — progress here is not Noahh's. <button class="btn" type="button" id="resetTest">Reset test profile</button> <button class="btn" type="button" id="switchP">Switch player</button></div>
 <div class="safari" id="safariBar" hidden>To talk to your dragon, open this game in Safari. <button class="btn" type="button" id="copyLink">Copy link</button></div>
 <style>
 #chron{background:linear-gradient(135deg,#17305c,#2a5c8a 55%,#3a8f9a);color:#fff;padding:clamp(18px,3vw,34px) max(4vw,16px)}
@@ -515,7 +516,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80;width:100%;height:100%}
 .flygem{position:fixed;z-index:81;width:30px;height:30px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-0.3,.7,1),opacity .8s}
 </style>
-<div class="who" id="who" hidden><div class="card"><h2>Who's playing?</h2><p class="en">Pick your name so your gems and progress stay yours.</p><div class="plist" id="plist"></div><form id="newP"><input placeholder="New player name" aria-label="New player name" maxlength="18"><button class="btn g">Add</button></form></div></div>
+<div class="who" id="who" hidden><div class="card"><h2>Who's playing?</h2><p class="en">Pick your name so your gems and progress stay yours.</p><div class="plist" id="plist"></div><form id="newP"><input placeholder="New player name" aria-label="New player name" maxlength="18"><button class="btn g">Add</button></form><button class="btn" type="button" id="newTest" style="margin-top:10px">Add a test profile (for parents)</button></div></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="page" id="pg"></div></div>
 <div class="toast" id="toast" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -536,6 +537,8 @@ function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d
 let PROFILES=LS.get('profiles',[]),CUR=LS.get('cur',null);
 if(!PROFILES.length){const old=LS.get('state',null);if(old){PROFILES=[{id:'p1',name:old.kid&&old.kid!=='Hero'?old.kid:'Player 1'}];LS.set('state_p1',old);CUR='p1';LS.set('profiles',PROFILES);LS.set('cur',CUR)}}
 if(CUR&&!PROFILES.find(x=>x.id===CUR))CUR=null;
+for(const x of PROFILES)if(x.name==='Player 1'&&!x.test){x.name='Papa (test)';x.test=true;LS.set('profiles',PROFILES)}
+const IS_TEST=!!(PROFILES.find(x=>x.id===CUR)||{}).test;
 const S=Object.assign({gems:30,xpTotal:0,week:'',wxp:0,papaW:0,league:0,streak:0,lastDay:'',shields:0,owned:['c0'],color:'c0',hat:'',dragon:'Agni',kid:'Hero',done:{},hoard:[],q:{},duel:{papa:0,kid:0},prof:{},asked:{},chats:0,voice:'',rate:.9,pitch:1.05,log:[],stats:{said:0,typed:0,days:{},mins:{}}},LS.get('state_'+(CUR||'guest'),{}));
 if(CUR){S.kid=PROFILES.find(x=>x.id===CUR).name}
 S.q=Object.assign({day:'',cmd:0,talk:0,learn:0,chest:false,cmdXP:0,last:[]},S.q);
@@ -1111,7 +1114,7 @@ const RIVALS=[['Athena_11','#ce82ff'],['DragonRider','#ff4b4b'],['ArjunTheArcher
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
 function standings(){const ws=weekStart(),now=new Date(),days=Math.min(7,(now-ws)/864e5),mult=LEAGUES[S.league][3];
   const rows=RIVALS.map(([n,c])=>{const rate=(10+hash(S.week+n)*30)*mult;return{n,c,x:Math.round(rate*days*(.75+.5*hash(n+dayKey()))),av:n[0]}});
-  for(const pr of PROFILES){if(pr.id===CUR)continue;const o=LS.get('state_'+pr.id,{});rows.push({n:pr.name,c:'#1899d6',x:o.week===S.week?(o.wxp||0):0,av:pr.name[0]})}if(S.papaW&&!PROFILES.some(x=>/papa/i.test(x.name)))rows.push({n:'Papa (duel)',c:'#1899d6',x:S.papaW,av:'P'});rows.push({n:S.kid,c:'#46a302',x:S.wxp,av:S.kid[0],me:true});return rows.sort((a,b)=>b.x-a.x||(a.me?-1:1))}
+  for(const pr of PROFILES){if(pr.id===CUR||pr.test)continue;const o=LS.get('state_'+pr.id,{});rows.push({n:pr.name,c:'#1899d6',x:o.week===S.week?(o.wxp||0):0,av:pr.name[0]})}if(S.papaW&&!PROFILES.some(x=>/papa/i.test(x.name)))rows.push({n:'Papa (duel)',c:'#1899d6',x:S.papaW,av:'P'});rows.push({n:S.kid,c:'#46a302',x:S.wxp,av:S.kid[0],me:true});return rows.sort((a,b)=>b.x-a.x||(a.me?-1:1))}
 const badgeSVG=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l36 16v28c0 22-16 38-36 44C30 88 14 72 14 50V22z" fill="${c}" stroke="#fff" stroke-width="5"/><path d="M50 26l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff"/></svg>`;
 function drawLeague(){const lg=LEAGUES[S.league],rows=standings(),me=rows.findIndex(r=>r.me);const end=weekStart();end.setDate(end.getDate()+7);const left=Math.max(0,Math.ceil((end-new Date())/864e5));
   $('lgBadge').innerHTML=badgeSVG(lg[2])+`<b>${lg[0]} League</b><span style="font-size:20px;font-weight:700">${lg[1]} लीग</span><p style="font-size:22px;font-weight:800;margin:6px 0">You are #${me+1}</p><p class="en">${left} day${left==1?'':'s'} left · ${me<3?(S.league<4?'In the promotion zone!':'Top of Diamond!'):'Earn '+(rows[2].x-S.wxp+1)+' more XP to reach the top 3'}</p>`;
@@ -1245,9 +1248,10 @@ $('vPitch').onchange=e=>{S.pitch=+e.target.value;save();speak('यह मेर�
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}catch(e){}
 
 /* ---------- players ---------- */
-function drawWho(){$('plist').innerHTML=PROFILES.map(x=>`<button class="btn ${x.id===CUR?'g':'b'}" type="button" data-p="${x.id}">${esc(x.name)}</button>`).join('')||'<p class="en">No players yet. Add your name below.</p>'}
+function drawWho(){$('plist').innerHTML=PROFILES.map(x=>`<button class="btn ${x.id===CUR?'g':x.test?'':'b'}" type="button" data-p="${x.id}">${esc(x.name)}${x.test?' · test':''}</button>`).join('')||'<p class="en">No players yet. Add your name below.</p>'}
 $('plist').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;LS.set('cur',b.dataset.p);location.reload()};
 $('newP').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,18);if(!v)return;const id='p'+Date.now().toString(36);PROFILES.push({id,name:v});LS.set('profiles',PROFILES);LS.set('cur',id);location.reload()};
+$('newTest').onclick=()=>{const id='t'+Date.now().toString(36);PROFILES.push({id,name:'Test '+(PROFILES.filter(x=>x.test).length+1),test:true});LS.set('profiles',PROFILES);LS.set('cur',id);location.reload()};
 $('pWho').onclick=()=>{drawWho();$('who').hidden=false};
 $('sWho').textContent=CUR?S.kid:'Who\'s playing?';
 function drawReport(){const day=24*36e5,wk=dayKey(weekStart());
@@ -1451,9 +1455,10 @@ function drawArm(){const own=S.ch.armour||[S.rider&&S.rider.armour||'greek'],r=S
     $('pg').querySelector('.qlist').onclick=e=>{const b=e.target.closest('[data-c]');if(b)openChapter(+b.dataset.c)}}}
 
 CHRON_READY=true;
+if(IS_TEST){S.ch.unlockAll=true;save()}
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawReport();drawChron();drawTop();if(!CUR){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
