@@ -332,7 +332,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <section class="band" id="setup"><div class="wrap">
   <h2>For Papa</h2>
-  <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button>
+  <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button><span class="en" id="vDiag"></span>
     <label>Speed <input type="range" id="vRate" min="0.6" max="1.2" step="0.05"></label><label>Pitch <input type="range" id="vPitch" min="0.7" max="1.4" step="0.05"></label>
     <p class="en" id="vNote"></p></div>
   <details open><summary>Who played, and what they said</summary><div style="overflow-x:auto"><table class="rep" id="repT"></table></div>
@@ -440,12 +440,20 @@ function flyGems(from,n){sfx.coin();if(reduce)return;const t=$('pGems').getBound
 let voices=[],hiVoice=null;
 function rankVoice(v){let r=0;if(/premium/i.test(v.name))r+=4;if(/enhanced|neural|natural/i.test(v.name))r+=3;if(/google/i.test(v.name))r+=1;return r}
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>rankVoice(b)-rankVoice(a));hiVoice=voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;drawVoices()}catch(e){}}
-let ttsWarned=false;
-function speak(t,onend){try{const ss=speechSynthesis;const go=(useVoice,retry)=>{const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=S.rate||.9;u.pitch=S.pitch||1;if(useVoice&&hiVoice)u.voice=hiVoice;
+let ttsWarned=false;const ROM={};
+function reg(hi,rom){if(hi&&rom&&!ROM[hi])ROM[hi]=rom}
+function pickVoices(){try{const all=speechSynthesis.getVoices();if(!voices.length){voices=all.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>rankVoice(b)-rankVoice(a));hiVoice=voices.find(v=>v.voiceURI===S.voice)||voices[0]||null}
+  return{all,en:all.find(v=>/en[-_]IN/i.test(v.lang))||null}}catch(e){return{all:[],en:null}}}
+function speak(t,onend,rom){try{const ss=speechSynthesis;const pv=pickVoices();rom=rom||ROM[t];
+  const go=(mode,retry)=>{let txt=t,lang='hi-IN',voice=null;
+    if(mode==='hi'){voice=hiVoice}else{if(rom){txt=rom;lang=pv.en?pv.en.lang:'en-IN';voice=pv.en}}
+    const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=S.rate||.9;u.pitch=S.pitch||1;if(voice)u.voice=voice;
     let started=false;u.onstart=()=>{started=true};u.onend=()=>{onend&&onend()};u.onerror=()=>{if(!started&&retry)retry()};window._utt=u;ss.speak(u);
     if(retry)setTimeout(()=>{if(!started&&!ss.speaking)retry()},1600)};
-  const fallback=()=>go(false,()=>{if(!ttsWarned){ttsWarned=true;toast('No Hindi voice found. Parents: Settings → Accessibility → Spoken Content → Voices → Hindi.')}onend&&onend()});
-  if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>go(true,fallback),90)}else go(true,fallback);if(ss.paused)ss.resume()}catch(e){onend&&onend()}}
+  const warn=()=>{if(!ttsWarned){ttsWarned=true;toast('No sound? Turn off Silent mode (bell in Control Center) and turn the volume up.')}onend&&onend()};
+  const first=hiVoice||!pv.all.length?'hi':'rom';
+  const run=()=>go(first,()=>go(first==='hi'?'rom':'hi',warn));
+  if(ss.speaking||ss.pending){ss.cancel();setTimeout(run,90)}else run();if(ss.paused)ss.resume()}catch(e){onend&&onend()}}
 
 /* ---------- activity log for parents ---------- */
 function logSaid(text,typed){const where=CH?(CH.h?CH.h.name:'Chat with dragon'):M?'Story: '+M.m.t:'Dragon / quiz';S.log.unshift({t:Date.now(),s:String(text).slice(0,120),w:where,ty:!!typed});S.log=S.log.slice(0,200);
@@ -496,7 +504,7 @@ const CMDS=[
 $('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.id}"><span class="hi">${c.hi}</span><span>${c.rom} · ${c.en}</span></button>`).join('');
 const hero=$('dragon');let dT;
 function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms)}
-function bubble(hi,rom,en){$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
+function bubble(hi,rom,en){reg(hi,rom);$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
 function doCmd(c,from){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();else sfx.good();setTimeout(()=>speak(c.r[0]),300);
   rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,2);
   if(repeat){toast('Try a DIFFERENT order for XP!')}else if(S.q.cmdXP<20){S.q.cmdXP++;addXP(4);if(S.q.cmdXP%3===0)addGems(1,from)}else toast('Dragon is tired of orders today — try a chat or a story!');
@@ -621,7 +629,7 @@ function closeChat(){$('ov').hidden=true;document.body.style.overflow='';$('pg')
 function msg(l,me,cls){const d=document.createElement('div');d.className='m'+(me?' me':'')+(cls?' '+cls:'');
   if(me)d.textContent=l;else{d.innerHTML='<span class="hi"></span><span class="rom"></span><span class="en"></span><button class="say" type="button">Hear again</button>';d.querySelector('.hi').textContent=l[0];d.querySelector('.rom').textContent=l[1];d.querySelector('.en').textContent=l[2];d.querySelector('.say').onclick=()=>speak(l[0])}
   $('msgs').append(d);$('msgs').scrollTop=1e6;return d}
-function say(l){msg(l);speak(l[0])}
+function say(l){msg(l);speak(l[0],null,l[1])}
 function setHints(list,onTap){const el=$('hints');el.innerHTML='';for(const x of list){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=x[0];b.querySelector('span').textContent=x[1]+' · '+x[2];b.onclick=()=>{speak(x[0]);onTap&&onTap(x)};el.append(b)}}
 function askStep(){const st=DRAGON_CHAT[CH.step];if(!st){const n=NM();say([`आज की बातें बहुत मज़ेदार थीं, ${n}! फिर मिलेंगे!`,`Aaj ki baatein bahut mazedaar thi, ${n}! Phir milenge!`,`That was so much fun, ${n}! See you again!`]);msg(['बातचीत पूरी! Chat complete!','+25 XP · +5 gems','Your dragon will remember what you told it.'],false,'win');
     S.chats++;addXP(25);addGems(5,$('msgs'));sfx.win();burst();setHints([]);save();return}
@@ -827,7 +835,7 @@ function drawVoices(){const sel=$('vSel');if(!voices.length){sel.innerHTML='<opt
   sel.innerHTML=voices.map(v=>`<option value="${esc(v.voiceURI)}" ${hiVoice&&v.voiceURI===hiVoice.voiceURI?'selected':''}>${esc(v.name)}${rankVoice(v)>=3?' ★':''}</option>`).join('');
   $('vNote').textContent=voices.some(v=>rankVoice(v)>=3)?'★ = high-quality voice. The app remembers your pick.':'Tip: download Lekha (Enhanced) on the iPad for a far more natural voice.'}
 $('vSel').onchange=e=>{S.voice=e.target.value;hiVoice=voices.find(v=>v.voiceURI===S.voice)||hiVoice;save();speak('नमस्ते! मैं तुम्हारी हिंदी दोस्त हूँ।')};
-$('vTest').onclick=()=>speak('नमस्ते '+S.kid+'! चलो, ड्रैगन के साथ उड़ते हैं!');
+$('vTest').onclick=()=>{ac();sfx.good();const pv=pickVoices();$('vDiag').textContent=pv.all.length+' voices on this device · Hindi: '+(hiVoice?hiVoice.name:'none (using Indian English reading)')+'. If you hear the beep but no voice, download a Hindi voice.';speak('नमस्ते '+S.kid+'! चलो, ड्रैगन के साथ उड़ते हैं!',null,'Namaste '+S.kid+'! Chalo, dragon ke saath udte hain!')};
 $('vRate').value=S.rate;$('vPitch').value=S.pitch;
 $('vRate').onchange=e=>{S.rate=+e.target.value;save();speak('यह मेरी नई रफ़्तार है।')};
 $('vPitch').onchange=e=>{S.pitch=+e.target.value;save();speak('यह मेरी नई आवाज़ है।')};
@@ -850,6 +858,14 @@ document.querySelector('a[href="#setup"]').addEventListener('click',drawReport);
 $('micReset').onclick=()=>{micLang='hi-IN';LS.set('micLang',micLang);misses=0;drawMicStatus();toast('Listening in Hindi again')};
 if(otherIOSBrowser){$('safariBar').hidden=false;$('copyLink').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied — paste it into Safari')}catch(e){toast(location.href)}}}
 function fitBubble(){$('bubble').classList.toggle('side',innerWidth>=700)}addEventListener('resize',fitBubble);fitBubble();
+
+/* ---------- romanisation map for voice fallback ---------- */
+for(const c of CMDS){reg(c.hi,c.rom);reg(c.r[0],c.r[1]);reg(c.hi+'!',c.rom)}
+for(const st of DRAGON_CHAT)for(const h of st.hints)reg(h[0],h[1]);
+for(const h of HEROES){reg(h.hi,h.rom);for(const q of h.qs){reg(q.ask[0],q.ask[1]);reg(q.a[0],q.a[1]);reg(q.word[0],q.word[1])}}
+for(const m of MISSIONS){for(const s of m.scenes){const l=s.speak||s;reg(l.hi,l.rom)}for(const w of m.words)reg(w[0],w[1]);for(const o of m.quiz){const x=o.split('|');reg(x[0],x[1])}}
+for(const q of EX)for(const o of q){const x=o.split('|');reg(x[0].replace(/^.*= /,''),x[1]);reg(x[0],x[1])}
+for(const d of DUEL)reg(d[0],d[1]);for(const w of SC)reg(w[0],w[1]);reg('शाबाश!','Shaabaash!');
 
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
