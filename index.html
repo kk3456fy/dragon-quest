@@ -55,6 +55,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <header class="top">
   <div class="wrap"><div class="brand" id="brand">Dragon Quest</div>
+    <button class="pill" id="pWho" type="button" style="border:0;cursor:pointer;color:var(--ink)" title="Switch player"><span id="sWho">Player</span></button>
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
@@ -63,10 +64,11 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 
 <style>
 .hero{position:relative;background:linear-gradient(var(--sky),var(--sky2) 70%);overflow:hidden}
-.hero svg.scene{display:block;width:100%;height:clamp(300px,50vh,500px)}
+.hero svg.scene{display:block;width:100%;height:clamp(320px,52vw,640px)}
 .cloud{animation:drift 40s linear infinite}.cloud.c2{animation-duration:60s}
 @keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1100px)}}
 .bubble{position:absolute;top:clamp(12px,3vw,26px);left:50%;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px 20px;text-align:center;width:max-content;max-width:min(92%,540px);box-shadow:0 6px 0 rgba(0,0,0,.08);border:3px solid #fff}
+.bubble.side{left:max(3vw,14px);transform:none;max-width:min(42%,460px);text-align:left;width:auto}.bubble.side::after{left:auto;right:-24px;bottom:auto;top:30px;border:14px solid transparent;border-left-color:#fff;border-right:0;margin:0}
 .bubble::after{content:"";position:absolute;bottom:-14px;left:50%;border:14px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-14px}
 .bubble .hi{font-size:clamp(22px,4vw,30px);line-height:1.25;display:block;font-weight:800}
 .dname{position:absolute;bottom:14px;left:max(4vw,16px);background:#fff;border-radius:16px;padding:4px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
@@ -105,6 +107,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .chips button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:10px 14px;min-height:64px}
 .chips .hi{font-size:23px;font-weight:800}.chips span{font-size:13px;color:var(--muted);font-weight:600}
 </style>
+<div class="safari" id="safariBar" hidden>To talk to your dragon, open this game in Safari. <button class="btn" type="button" id="copyLink">Copy link</button></div>
 <section id="dragon" class="hero idle" aria-label="Your dragon">
   <svg class="scene" viewBox="0 0 900 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A friendly dragon flying over green hills on a sunny day">
     <circle cx="790" cy="80" r="52" fill="#fff3a8"/><circle cx="790" cy="80" r="40" fill="#ffd93b"/>
@@ -115,7 +118,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <g fill="#e8dcc0"><rect x="60" y="356" width="150" height="10"/><rect x="66" y="366" width="12" height="54"/><rect x="100" y="366" width="12" height="54"/><rect x="134" y="366" width="12" height="54"/><rect x="168" y="366" width="12" height="54"/><path d="M55 356h160l-80-26z"/></g>
     <g fill="#d9876b"><path d="M720 420v-70l30-40 30 40v70z"/><path d="M732 350h36l-18-56z" fill="#ff9600"/></g>
     <path d="M0 430Q450 405 900 430V460H0z" fill="#46a302"/>
-    <g transform="translate(250 60)">
+    <g transform="translate(300 90)">
      <g id="drg">
       <path d="M140 230Q60 270 20 220Q0 195 30 186L18 170 50 176Q60 200 90 214" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5" stroke-linejoin="round"/>
       <g class="wing"><path d="M180 170L140 40 175 80 205 20 230 85 272 50 262 170z" fill="var(--dWing,#1f8f80)" stroke="#1b4a42" stroke-width="5" stroke-linejoin="round"/><path d="M175 80L195 165M205 20 222 165M230 85 245 165" stroke="#1b4a42" stroke-width="3"/></g>
@@ -143,7 +146,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
      </g>
     </g>
   </svg>
-  <div class="bubble" aria-live="polite"><span class="hi" id="bHi">नमस्ते! मुझे हिंदी में हुक्म दो!</span><span class="rom" id="bRom">Namaste! Mujhe Hindi mein hukm do!</span> <span class="en" id="bEn">Hello! Tap the green mic and give me an order in Hindi!</span></div>
+  <div class="bubble side" id="bubble" aria-live="polite"><span class="hi" id="bHi">नमस्ते! मुझे हिंदी में हुक्म दो!</span><span class="rom" id="bRom">Namaste! Mujhe Hindi mein hukm do!</span> <span class="en" id="bEn">Hello! Tap the green mic and give me an order in Hindi!</span></div>
   <div class="dname"><span id="dName">Agni</span><small id="dRank">Dragon Egg</small></div>
 </section>
 <div class="micbar">
@@ -226,7 +229,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 <section class="band" id="league"><div class="wrap">
   <h2>Weekly League</h2><p class="lead">Speak Hindi to earn XP and climb. Top 3 on Sunday night move up a league. Papa is in your league too!</p>
   <div class="league"><div class="badge" id="lgBadge"></div><ol class="board" id="board"></ol></div>
-  <p class="en" style="margin-top:12px">Rivals other than Papa are game characters who play at their own pace.</p>
+  <p class="en" style="margin-top:12px">Family players on this iPad appear in blue. The other rivals are game characters who play at their own pace.</p>
 </div></section>
 
 <style>
@@ -320,13 +323,22 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 #setup .vset p{flex-basis:100%;margin:0}
 #setup summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
 #setup li{margin-bottom:6px}
+.rep{border-collapse:collapse;width:100%;font-size:15px}.rep th,.rep td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.rep td.n{text-align:right}
+.said{font-size:15px;padding-left:22px;max-height:320px;overflow-y:auto}.said li{margin-bottom:4px}.said small{color:var(--muted)}
+.who{position:fixed;inset:0;z-index:90;background:linear-gradient(var(--sky),var(--sky2));display:grid;place-items:center;padding:16px}
+.who .card{background:#fff;border-radius:26px;padding:24px;width:min(460px,100%);text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.who h2{font-size:34px}.who .plist{display:grid;gap:10px;margin:16px 0}.who form{display:flex;gap:8px}.who input{flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:18px}
+.safari{background:var(--ruby);color:#fff;font-weight:800;text-align:center;padding:10px 16px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 </style>
 <section class="band" id="setup"><div class="wrap">
   <h2>For Papa</h2>
   <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button>
     <label>Speed <input type="range" id="vRate" min="0.6" max="1.2" step="0.05"></label><label>Pitch <input type="range" id="vPitch" min="0.7" max="1.4" step="0.05"></label>
     <p class="en" id="vNote"></p></div>
-  <details open><summary>Microphone status</summary><p id="micStatus"></p></details>
+  <details open><summary>Who played, and what they said</summary><div style="overflow-x:auto"><table class="rep" id="repT"></table></div>
+    <p style="margin:12px 0 4px"><b>Recent speaking by</b> <select id="repSel"></select></p><ol class="said" id="repLog"></ol>
+    <p class="en">"Spoken" = said into the mic. "Typed" = typed instead. Each player picks their own name, so ask Noahh to always choose his.</p></details>
+  <details open><summary>Microphone status</summary><p id="micStatus"></p><button class="btn" type="button" id="micReset">Listen in Hindi again</button></details>
   <details><summary>iPad setup (once)</summary><ol>
     <li>Open the game's web address in a normal Safari tab. The mic does not work inside the Claude app, inside other apps' browsers, or from a Home Screen icon — use a Safari bookmark instead.</li>
     <li>Settings → Siri: turn Siri on. Settings → General → Keyboard: turn on Enable Dictation and add the Hindi keyboard. Safari's speech recognition needs these.</li>
@@ -371,6 +383,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80;width:100%;height:100%}
 .flygem{position:fixed;z-index:81;width:30px;height:30px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-0.3,.7,1),opacity .8s}
 </style>
+<div class="who" id="who" hidden><div class="card"><h2>Who's playing?</h2><p class="en">Pick your name so your gems and progress stay yours.</p><div class="plist" id="plist"></div><form id="newP"><input placeholder="New player name" aria-label="New player name" maxlength="18"><button class="btn g">Add</button></form></div></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="page" id="pg"></div></div>
 <div class="toast" id="toast" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -387,9 +400,13 @@ const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.g
 function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 
 /* ---------- state ---------- */
-const S=Object.assign({gems:30,xpTotal:0,week:'',wxp:0,papaW:0,league:0,streak:0,lastDay:'',shields:0,owned:['c0'],color:'c0',hat:'',dragon:'Agni',kid:'Hero',done:{},hoard:[],q:{},duel:{papa:0,kid:0},prof:{},asked:{},chats:0,voice:'',rate:.9,pitch:1.05},LS.get('state',{}));
+let PROFILES=LS.get('profiles',[]),CUR=LS.get('cur',null);
+if(!PROFILES.length){const old=LS.get('state',null);if(old){PROFILES=[{id:'p1',name:old.kid&&old.kid!=='Hero'?old.kid:'Player 1'}];LS.set('state_p1',old);CUR='p1';LS.set('profiles',PROFILES);LS.set('cur',CUR)}}
+if(CUR&&!PROFILES.find(x=>x.id===CUR))CUR=null;
+const S=Object.assign({gems:30,xpTotal:0,week:'',wxp:0,papaW:0,league:0,streak:0,lastDay:'',shields:0,owned:['c0'],color:'c0',hat:'',dragon:'Agni',kid:'Hero',done:{},hoard:[],q:{},duel:{papa:0,kid:0},prof:{},asked:{},chats:0,voice:'',rate:.9,pitch:1.05,log:[],stats:{said:0,typed:0,days:{},mins:{}}},LS.get('state_'+(CUR||'guest'),{}));
+if(CUR){S.kid=PROFILES.find(x=>x.id===CUR).name}
 S.q=Object.assign({day:'',cmd:0,talk:0,learn:0,chest:false,cmdXP:0,last:[]},S.q);
-const save=()=>LS.set('state',S);
+const save=()=>LS.set('state_'+(CUR||'guest'),S);
 const LEAGUES=[['Bronze','कांस्य','#cd7f32',1],['Silver','रजत','#9aa7b0',1.4],['Gold','स्वर्ण','#ffc800',1.9],['Ruby','माणिक','#ff4b4b',2.5],['Diamond','हीरा','#1cb0f6',3.2]];
 function rollWeek(){const wk=dayKey(weekStart());if(S.week!==wk){if(S.week){const pos=standings().findIndex(r=>r.me);if(pos>-1&&pos<3&&S.league<4){S.league++;setTimeout(()=>{toast('Promoted to '+LEAGUES[S.league][0]+' League!');burst()},900)}}S.week=wk;S.wxp=0;S.papaW=0;save()}}
 function rollDay(){const t=dayKey();if(S.q.day!==t){S.q={day:t,cmd:0,talk:0,learn:0,chest:false,cmdXP:0,last:[]};save()}}
@@ -423,26 +440,42 @@ function flyGems(from,n){sfx.coin();if(reduce)return;const t=$('pGems').getBound
 let voices=[],hiVoice=null;
 function rankVoice(v){let r=0;if(/premium/i.test(v.name))r+=4;if(/enhanced|neural|natural/i.test(v.name))r+=3;if(/google/i.test(v.name))r+=1;return r}
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>rankVoice(b)-rankVoice(a));hiVoice=voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;drawVoices()}catch(e){}}
-function speak(t,onend){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=S.rate||.9;u.pitch=S.pitch||1;if(hiVoice)u.voice=hiVoice;if(onend)u.onend=onend;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+let ttsWarned=false;
+function speak(t,onend){try{const ss=speechSynthesis;const go=(useVoice,retry)=>{const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=S.rate||.9;u.pitch=S.pitch||1;if(useVoice&&hiVoice)u.voice=hiVoice;
+    let started=false;u.onstart=()=>{started=true};u.onend=()=>{onend&&onend()};u.onerror=()=>{if(!started&&retry)retry()};window._utt=u;ss.speak(u);
+    if(retry)setTimeout(()=>{if(!started&&!ss.speaking)retry()},1600)};
+  const fallback=()=>go(false,()=>{if(!ttsWarned){ttsWarned=true;toast('No Hindi voice found. Parents: Settings → Accessibility → Spoken Content → Voices → Hindi.')}onend&&onend()});
+  if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>go(true,fallback),90)}else go(true,fallback);if(ss.paused)ss.resume()}catch(e){onend&&onend()}}
 
+/* ---------- activity log for parents ---------- */
+function logSaid(text,typed){const where=CH?(CH.h?CH.h.name:'Chat with dragon'):M?'Story: '+M.m.t:'Dragon / quiz';S.log.unshift({t:Date.now(),s:String(text).slice(0,120),w:where,ty:!!typed});S.log=S.log.slice(0,200);
+  if(typed)S.stats.typed++;else S.stats.said++;const d=dayKey();S.stats.days[d]=(S.stats.days[d]||0)+1;save()}
+setInterval(()=>{if(document.visibilityState==='visible'&&CUR){const d=dayKey();S.stats.mins[d]=(S.stats.mins[d]||0)+.5;save()}},30000);
 /* ---------- voice in: one mic engine ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const isIOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
-let micOK=!!SR&&!inFrame,micWhy=!SR?'This browser has no speech recognition. Use Safari on iPad (iPadOS 14.5 or later) or Chrome.':inFrame?'The mic is blocked because the game is open inside another app or page. Open it from its own web address in Safari.':'';
-let rec=null;
+const otherIOSBrowser=isIOS&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|WhatsApp/.test(navigator.userAgent);
+let micOK=!!SR&&!inFrame&&!otherIOSBrowser,micWhy=otherIOSBrowser?'On iPad only Safari can listen. Open this page in Safari.':!SR?'This browser can\'t listen. Use Safari on iPad.':inFrame?'The mic is blocked because the game is open inside another app or page. Open it in Safari.':'';
+let rec=null,micLang=LS.get('micLang','hi-IN'),misses=0,lastErr='';
+const ERRMSG={'no-speech':'I didn\'t hear anything — tap the mic, wait for the beep, then speak.','audio-capture':'No microphone found. Check that another app isn\'t using it.','network':'Speech service unreachable. Check the internet connection.','language-not-supported':'Hindi listening isn\'t available on this iPad — switching to Indian English listening. Say the Roman words like "udo".','aborted':'Listening stopped. Tap the mic again.'};
 function listen(btn,heardEl,onDone){ac();if(rec){try{rec.stop()}catch(e){}return}
   if(!micOK){onDone(null,micWhy);return}
   try{speechSynthesis.cancel()}catch(e){}
-  let r;try{r=new SR();r.lang='hi-IN';r.interimResults=!isIOS;r.maxAlternatives=5;r.continuous=false}catch(e){micOK=false;micWhy='Speech recognition could not start on this device.';onDone(null,micWhy);return}
-  rec=r;let finalAlts=null,started=false;btn.classList.add('on');sfx.listen();if(heardEl)heardEl.textContent='Listening… सुन रहा हूँ…';
+  let r;try{r=new SR();r.lang=micLang;r.interimResults=!isIOS;r.maxAlternatives=5;r.continuous=false}catch(e){micOK=false;micWhy='Speech recognition could not start on this device.';onDone(null,micWhy);return}
+  rec=r;let finalAlts=null,lastT='',started=false;lastErr='';btn.classList.add('on');sfx.listen();if(heardEl)heardEl.textContent='Listening… सुन रहा हूँ…';
   r.onstart=()=>{started=true};
-  r.onresult=e=>{const res=e.results[e.results.length-1];const t=[...e.results].map(x=>x[0].transcript).join(' ');if(heardEl)heardEl.textContent='“'+t+'”';if(res.isFinal)finalAlts=[...res].map(a=>a.transcript).concat([t])};
-  r.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){micOK=false;micWhy='Microphone permission is off. In Safari tap aA → Website Settings → Microphone → Allow, then reload.'}};
-  r.onend=()=>{rec=null;btn.classList.remove('on');if(finalAlts){onDone(finalAlts)}else if(!micOK){onDone(null,micWhy)}else{if(heardEl)heardEl.textContent='I didn\'t catch that — tap the mic and try again!';onDone([],null)}drawMicStatus()};
+  r.onresult=e=>{const res=e.results[e.results.length-1];lastT=[...e.results].map(x=>x[0].transcript).join(' ');if(heardEl)heardEl.textContent='“'+lastT+'”';if(res.isFinal)finalAlts=[...res].map(a=>a.transcript).concat([lastT])};
+  r.onerror=e=>{lastErr=e.error||'';if(/not-allowed|service-not-allowed/.test(lastErr)){micOK=false;micWhy=isIOS?'Microphone or speech is blocked. In Settings turn on Siri and Dictation; in Safari tap aA → Website Settings → Microphone → Allow; then reload.':'Microphone permission is off. Allow it in the browser and reload.'}
+    if(lastErr==='language-not-supported'&&micLang!=='en-IN'){micLang='en-IN';LS.set('micLang',micLang)}};
+  r.onend=()=>{rec=null;btn.classList.remove('on');if(!finalAlts&&lastT)finalAlts=[lastT];
+    if(finalAlts){misses=0;logSaid(finalAlts[0]);onDone(finalAlts)}else if(!micOK){onDone(null,micWhy)}
+    else{misses++;let m=ERRMSG[lastErr]||'I didn\'t catch that — tap the mic and try again!';
+      if(misses>=3&&micLang==='hi-IN'){micLang='en-IN';LS.set('micLang',micLang);misses=0;m='Trying Indian English listening now — say the Roman words, like "udo".'}
+      if(heardEl)heardEl.textContent=m;onDone([],null)}drawMicStatus()};
   try{r.start()}catch(e){rec=null;btn.classList.remove('on');micOK=false;micWhy='Speech recognition could not start.';onDone(null,micWhy)}
-  setTimeout(()=>{if(rec===r&&!started){try{r.abort()}catch(e){}}},4000)}
-function drawMicStatus(){$('micStatus').textContent=micOK?'Ready: the green mic listens in Hindi (hi-IN).':'Not available here — '+micWhy+' Typing works as a backup.'}
+  setTimeout(()=>{if(rec===r&&!started){try{r.abort()}catch(e){}}},7000)}
+function drawMicStatus(){$('micStatus').textContent=(micOK?'Ready. Listening language: '+(micLang==='hi-IN'?'Hindi (hi-IN)':'Indian English (en-IN)')+'.':'Not available here — '+micWhy+' Typing works as a backup.')+(lastErr?' Last error: '+lastErr+'.':'')}
 const norm=s=>String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const kn=k=>String(k).toLowerCase().normalize('NFC');
 const has=(alts,keys)=>alts.some(a=>{const n=' '+norm(a)+' ';return keys.some(k=>n.includes(kn(k)))});
@@ -451,12 +484,12 @@ function showType(form,note,why){if(note){note.textContent=why;note.hidden=false
 
 /* ---------- dragon ---------- */
 const CMDS=[
- {id:'fly',hi:'उड़ो',rom:'udo',en:'Fly',keys:['उड़','उड','udo','uddo','udd','oodo','fly'],r:['मैं आसमान में उड़ रहा हूँ!','Main aasmaan mein ud raha hoon!','I\'m flying in the sky!']},
+ {id:'fly',hi:'उड़ो',rom:'udo',en:'Fly',keys:['उड़','उड','udo','uddo','udd','oodo','oodho','udho','woodo','who do','fly'],r:['मैं आसमान में उड़ रहा हूँ!','Main aasmaan mein ud raha hoon!','I\'m flying in the sky!']},
  {id:'fire',hi:'आग उगलो',rom:'aag uglo',en:'Breathe fire',keys:['आग','आंग','aag','agni','fire','uglo'],r:['फ़ूऊऊ! देखो कितनी आग!','Phooo! Dekho kitni aag!','Whoosh! Look at all that fire!']},
  {id:'sleep',hi:'सो जाओ',rom:'so jao',en:'Sleep',keys:['सो जा','सोजा','so ja','soja','sojao','sleep','नींद','neend'],r:['शुभ रात्रि… ज़्ज़्ज़…','Shubh raatri… zzz…','Good night… zzz…']},
- {id:'sit',hi:'बैठो',rom:'baitho',en:'Sit',keys:['बैठ','baith','baitho','betho','sit'],r:['ठीक है, मैं बैठ गया।','Theek hai, main baith gaya.','Okay, I sat down.']},
- {id:'spin',hi:'घूमो',rom:'ghoomo',en:'Spin',keys:['घूम','घुम','ghoom','ghum','spin'],r:['वाह! चक्कर आ गया!','Waah! Chakkar aa gaya!','Wow! I\'m dizzy!']},
- {id:'dance',hi:'नाचो',rom:'naacho',en:'Dance',keys:['नाच','naach','nach','dance'],r:['देखो मेरा डांस!','Dekho mera dance!','Watch my dance!']},
+ {id:'sit',hi:'बैठो',rom:'baitho',en:'Sit',keys:['बैठ','baith','baitho','betho','baito','bite ho','sit'],r:['ठीक है, मैं बैठ गया।','Theek hai, main baith gaya.','Okay, I sat down.']},
+ {id:'spin',hi:'घूमो',rom:'ghoomo',en:'Spin',keys:['घूम','घुम','ghoom','ghum','gumo','ghoomo','goomo','spin'],r:['वाह! चक्कर आ गया!','Waah! Chakkar aa gaya!','Wow! I\'m dizzy!']},
+ {id:'dance',hi:'नाचो',rom:'naacho',en:'Dance',keys:['नाच','naach','nach','nacho','natcho','dance'],r:['देखो मेरा डांस!','Dekho mera dance!','Watch my dance!']},
  {id:'roar',hi:'दहाड़ो',rom:'dahaado',en:'Roar',keys:['दहाड़','दहाड','dahaad','dahad','roar'],r:['रोऽऽऽर! मैं सबसे ताक़तवर हूँ!','Roooar! Main sabse taakatwar hoon!','ROAR! I am the strongest!']},
  {id:'eat',hi:'मछली खाओ',rom:'machhli khao',en:'Eat a fish',keys:['मछली','खाओ','खा लो','machli','machhli','khao','kha lo','eat','fish'],r:['म्म्म! मछली बहुत स्वादिष्ट है!','Mmm! Machhli bahut swaadisht hai!','Yum! The fish is delicious!']}
 ];
@@ -472,7 +505,7 @@ $('cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function dragonHeard(alts,why){if(alts===null){showType($('mainType'),$('mainNote'),why);return}if(!alts.length)return;
   const c=CMDS.find(c=>has(alts,c.keys));if(c)doCmd(c,$('mainMic'));else{sfx.bad();mood('sit',1200);bubble('हम्म? समझ नहीं आया!','Hmm? Samajh nahin aaya!','I didn\'t get that. Try one of the orders below — like "udo"!')}}
 $('mainMic').onclick=()=>listen($('mainMic'),$('mainHeard'),dragonHeard);
-$('mainType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){$('mainHeard').textContent='“'+v+'”';dragonHeard([v]);i.value=''}};
+$('mainType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){$('mainHeard').textContent='“'+v+'”';logSaid(v,true);dragonHeard([v]);i.value=''}};
 
 /* ---------- conversations ---------- */
 const NUMS={'पाँच':5,'पांच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'ग्यारह':11,'बारह':12,'तेरह':13,'चौदह':14,'पंद्रह':15,'paanch':5,'panch':5,'chhah':6,'saat':7,'aath':8,'nau':9,'das':10,'gyarah':11,'gyaarah':11,'gyara':11,'barah':12,'baarah':12,'terah':13,'eleven':11,'twelve':12,'ten':10};
@@ -579,7 +612,7 @@ function openChat(h){CH={h,step:0,tries:0,replies:0};$('ov').hidden=false;docume
    <div class="chatfoot"><div class="hints" id="hints"></div><div class="footrow"><button class="minimic" type="button" id="chatMic" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="chatHeard">Tap the mic and speak Hindi</span>
    <form id="chatType" hidden><input autocomplete="off" enterkeyhint="send" placeholder="Type in Hindi or Hinglish…" aria-label="Type your reply"><button class="btn g">Send</button></form></div></div>`;
   $('chatMic').onclick=()=>listen($('chatMic'),$('chatHeard'),chatHeard);
-  $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){chatHeard([v]);i.value=''}};
+  $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){logSaid(v,true);chatHeard([v]);i.value=''}};
   if(!micOK){$('chatType').hidden=false;$('chatHeard').hidden=true}
   if(h){say([`हैलो! मैं ${h.hi} बोल रहा हूँ। मुझसे कुछ भी पूछो!`,`Hello! Main ${h.rom} bol raha hoon. Mujhse kuchh bhi poochho!`,`Hello! This is ${h.name}. Ask me anything!`]);drawHeroHints()}
   else askStep()}
@@ -697,7 +730,7 @@ function renderStep(){const{m,i}=M,n=m.scenes.length,steps=n+2;const head=`<div 
       if(has(alts,sp.keys)){fb.textContent='शाबाश! Perfect Hindi! +10 XP';sfx.good();burst(innerWidth/2,innerHeight/2,40);addXP(10);addGems(2,$('stMic'));$('nx').disabled=false;$('nx').textContent='Next';speak('शाबाश!')}
       else if(tries>=2){fb.textContent='बहुत अच्छी कोशिश! Great try! +5 XP';addXP(5);$('nx').disabled=false;$('nx').textContent='Next'}
       else{sfx.bad();fb.textContent='Almost! Tap Listen, then say the Hindi words again.'}};
-      $('stMic').onclick=()=>listen($('stMic'),$('stHeard'),done);$('stType').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)done([v])};if(!micOK)$('stType').hidden=false}
+      $('stMic').onclick=()=>listen($('stMic'),$('stHeard'),done);$('stType').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){logSaid(v,true);done([v])}};if(!micOK)$('stType').hidden=false}
   }else if(i===n){const q=m.quiz,[qh,qr,qe]=q[0].split('|');const opts=shuffle(q.slice(1));
     pg.innerHTML=head+`<div class="scene"><span class="hi">${esc(qh)}</span><span class="rom">${esc(qr)}</span><span class="en">${esc(qe)}</span></div><div class="opts">${opts.map(o=>{const[a,b]=o.split('|');return `<button class="btn" type="button" data-o="${esc(o)}"><span class="hi">${esc(a)}</span><span>${esc(b)}</span></button>`}).join('')}</div><p class="fb" id="qFb"></p><div class="nav2"><span></span><button class="btn g" type="button" id="nx" disabled>Claim relic</button></div>`;
     pg.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.o===q[1];
@@ -714,7 +747,7 @@ const RIVALS=[['Athena_11','#ce82ff'],['DragonRider','#ff4b4b'],['ArjunTheArcher
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
 function standings(){const ws=weekStart(),now=new Date(),days=Math.min(7,(now-ws)/864e5),mult=LEAGUES[S.league][3];
   const rows=RIVALS.map(([n,c])=>{const rate=(10+hash(S.week+n)*30)*mult;return{n,c,x:Math.round(rate*days*(.75+.5*hash(n+dayKey()))),av:n[0]}});
-  rows.push({n:'Papa',c:'#1899d6',x:S.papaW,av:'P'});rows.push({n:S.kid,c:'#46a302',x:S.wxp,av:S.kid[0],me:true});return rows.sort((a,b)=>b.x-a.x||(a.me?-1:1))}
+  for(const pr of PROFILES){if(pr.id===CUR)continue;const o=LS.get('state_'+pr.id,{});rows.push({n:pr.name,c:'#1899d6',x:o.week===S.week?(o.wxp||0):0,av:pr.name[0]})}if(S.papaW&&!PROFILES.some(x=>/papa/i.test(x.name)))rows.push({n:'Papa (duel)',c:'#1899d6',x:S.papaW,av:'P'});rows.push({n:S.kid,c:'#46a302',x:S.wxp,av:S.kid[0],me:true});return rows.sort((a,b)=>b.x-a.x||(a.me?-1:1))}
 const badgeSVG=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l36 16v28c0 22-16 38-36 44C30 88 14 72 14 50V22z" fill="${c}" stroke="#fff" stroke-width="5"/><path d="M50 26l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff"/></svg>`;
 function drawLeague(){const lg=LEAGUES[S.league],rows=standings(),me=rows.findIndex(r=>r.me);const end=weekStart();end.setDate(end.getDate()+7);const left=Math.max(0,Math.ceil((end-new Date())/864e5));
   $('lgBadge').innerHTML=badgeSVG(lg[2])+`<b>${lg[0]} League</b><span style="font-size:20px;font-weight:700">${lg[1]} लीग</span><p style="font-size:22px;font-weight:800;margin:6px 0">You are #${me+1}</p><p class="en">${left} day${left==1?'':'s'} left · ${me<3?(S.league<4?'In the promotion zone!':'Top of Diamond!'):'Earn '+(rows[2].x-S.wxp+1)+' more XP to reach the top 3'}</p>`;
@@ -800,9 +833,27 @@ $('vRate').onchange=e=>{S.rate=+e.target.value;save();speak('यह मेरी
 $('vPitch').onchange=e=>{S.pitch=+e.target.value;save();speak('यह मेरी नई आवाज़ है।')};
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}catch(e){}
 
+/* ---------- players ---------- */
+function drawWho(){$('plist').innerHTML=PROFILES.map(x=>`<button class="btn ${x.id===CUR?'g':'b'}" type="button" data-p="${x.id}">${esc(x.name)}</button>`).join('')||'<p class="en">No players yet. Add your name below.</p>'}
+$('plist').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;LS.set('cur',b.dataset.p);location.reload()};
+$('newP').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,18);if(!v)return;const id='p'+Date.now().toString(36);PROFILES.push({id,name:v});LS.set('profiles',PROFILES);LS.set('cur',id);location.reload()};
+$('pWho').onclick=()=>{drawWho();$('who').hidden=false};
+$('sWho').textContent=CUR?S.kid:'Who\'s playing?';
+function drawReport(){const day=24*36e5,wk=dayKey(weekStart());
+  $('repT').innerHTML='<tr><th>Player</th><th>Days played</th><th>Minutes (7 days)</th><th>Spoken</th><th>Typed</th><th>Words</th><th>Week XP</th><th>Last played</th></tr>'+PROFILES.map(x=>{const o=LS.get('state_'+x.id,{}),st=o.stats||{days:{},mins:{}},last=(o.log&&o.log[0])?new Date(o.log[0].t):null;
+   let m=0;for(let i=0;i<7;i++){m+=(st.mins||{})[dayKey(new Date(Date.now()-i*day))]||0}
+   return `<tr><td>${esc(x.name)}</td><td class="n">${Object.keys(st.days||{}).length}</td><td class="n">${Math.round(m)}</td><td class="n">${st.said||0}</td><td class="n">${st.typed||0}</td><td class="n">${(o.hoard||[]).length}</td><td class="n">${o.week===S.week?(o.wxp||0):0}</td><td>${last?last.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}</td></tr>`}).join('');
+  const sel=$('repSel');const keep=sel.value||CUR;sel.innerHTML=PROFILES.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');if(keep)sel.value=keep;
+  const o=LS.get('state_'+sel.value,{});$('repLog').innerHTML=(o.log||[]).slice(0,40).map(l=>`<li>“${esc(l.s)}” <small>${l.ty?'typed':'spoken'} · ${esc(l.w)} · ${new Date(l.t).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'})}</small></li>`).join('')||'<li class="en">Nothing yet.</li>'}
+$('repSel').onchange=drawReport;
+document.querySelector('a[href="#setup"]').addEventListener('click',drawReport);
+$('micReset').onclick=()=>{micLang='hi-IN';LS.set('micLang',micLang);misses=0;drawMicStatus();toast('Listening in Hindi again')};
+if(otherIOSBrowser){$('safariBar').hidden=false;$('copyLink').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]);toast('Link copied — paste it into Safari')}catch(e){toast(location.href)}}}
+function fitBubble(){$('bubble').classList.toggle('side',innerWidth>=700)}addEventListener('resize',fitBubble);fitBubble();
+
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawReport();if(!CUR){drawWho();$('who').hidden=false}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
