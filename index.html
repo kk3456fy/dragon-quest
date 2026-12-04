@@ -59,7 +59,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
-  <nav class="nav"><a href="#dragon">Dragon</a><a href="#talk">Talk</a><a href="#quests">Quests</a><a href="#portal">Stories</a><a href="#league">League</a><a href="#explorer">World</a><a href="#scroll">Secret Scroll</a><a href="#hoard">Hoard</a><a href="#shop">Shop</a><a href="#papa">Family</a><a href="#postcard">Postcards</a><a href="#setup">Parents</a></nav>
+  <nav class="nav"><a href="#dragon">Dragon</a><a href="#talk">Talk</a><a href="#quiz">Quiz Show</a><a href="#quests">Quests</a><a href="#portal">Stories</a><a href="#league">League</a><a href="#explorer">World</a><a href="#scroll">Secret Scroll</a><a href="#hoard">Hoard</a><a href="#shop">Shop</a><a href="#papa">Family</a><a href="#postcard">Postcards</a><a href="#setup">Parents</a></nav>
 </header>
 
 <style>
@@ -178,6 +178,23 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 <section class="band" id="talk"><div class="wrap">
   <h2>Let's Talk! · बात करो!</h2><p class="lead">Real conversations. Chat with your dragon, or use the Time Phone to call a hero from history and ask them anything — out loud.</p>
   <div class="talkgrid" id="talkGrid"></div>
+</div></section>
+
+<style>
+#quiz{background:linear-gradient(135deg,#1cb0f6,#2fb39a);color:#fff}
+#quiz h2,#quiz .lead{color:#fff}#quiz .lead{opacity:.9}
+.qs{background:#fff;color:var(--ink);border-radius:26px;padding:clamp(16px,3vw,28px);max-width:900px;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.qsh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qsh b{font-size:20px}.qsh .pts{font-size:26px;font-weight:800;color:var(--orangeD)}
+.qdots{display:flex;gap:4px;margin-bottom:14px}.qdots i{flex:1;height:10px;border-radius:6px;background:#eee}.qdots i.r{background:var(--grass)}.qdots i.w{background:var(--ruby)}.qdots i.c{background:var(--gold)}
+.qq2 .hi{font-size:clamp(26px,4.5vw,36px);line-height:1.25;display:block;font-weight:800}
+.qmicrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f0fbe8;border-radius:18px;padding:10px 14px}
+.qmicrow b{color:var(--grassD)}
+.qs .opts button.gone{visibility:hidden}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Quiz Show · क्विज़ शो</h2><p class="lead">Ten questions on heroes, myths, the world and Hindi words. Tap an answer for points, or SAY it in Hindi for DOUBLE points.</p>
+  <div class="qs" id="qs"></div>
 </div></section>
 
 <style>
@@ -763,6 +780,59 @@ function drawRef(){const{items,i}=REF,pg=$('pg');const head=`<div class="ph"><h3
     if(has(alts,[w[0],w[1]],.5)){done=true;if(!shown)REF.ok++;$('refFb').textContent=shown?'Good! Say it once more tomorrow.':'You remembered!';if(!shown)win($('refMic'),5,1,{say:true});else sfx.good();reveal()}
     else{miss();$('refFb').textContent='Close! Tap "Show me" to hear it, then say it again.'}})}
 
+/* ---------- quiz show ---------- */
+const QZ=[['सिकंदर का घोड़ा कौन था?|Sikandar ka ghoda kaun tha?|Who was Alexander\'s horse?','बुसेफ़ेलस|Bucephalus','पेगासस|Pegasus','चेतक|Chetak','ऐरावत|Airavat'],
+ ['चेतक किसका घोड़ा था?|Chetak kiska ghoda tha?|Whose horse was Chetak?','महाराणा प्रताप|Maharana Pratap','अकबर|Akbar','सिकंदर|Sikandar','शिवाजी|Shivaji'],
+ ['रामायण किसने लिखी?|Ramayan kisne likhi?|Who wrote the Ramayana?','वाल्मीकि|Valmiki','वेद व्यास|Ved Vyas','कालिदास|Kalidas','सूरदास|Surdas'],
+ ['महाभारत किसने लिखा?|Mahabharat kisne likha?|Who wrote the Mahabharata?','वेद व्यास|Ved Vyas','वाल्मीकि|Valmiki','कालिदास|Kalidas','कबीर|Kabir'],
+ ['पांडव कितने भाई थे?|Paandav kitne bhaai the?|How many Pandava brothers?','पाँच|paanch (5)','तीन|teen (3)','सात|saat (7)','सौ|sau (100)'],
+ ['कौरव कितने भाई थे?|Kaurav kitne bhaai the?|How many Kaurava brothers?','सौ|sau (100)','पाँच|paanch (5)','दस|das (10)','बारह|baarah (12)'],
+ ['यूनानी देवताओं का राजा कौन था?|Yunaani devtaaon ka raja kaun tha?|King of the Greek gods?','ज़्यूस|Zeus','हर्मीस|Hermes','पर्सियस|Perseus','हरक्यूलिस|Hercules'],
+ ['हनुमान जी ने बचपन में किसे फल समझा?|Hanuman ji ne bachpan mein kise phal samjha?|What did baby Hanuman think was a fruit?','सूरज|sooraj (the sun)','चाँद|chaand (the moon)','तारा|taara (a star)','बादल|baadal (a cloud)'],
+ ['लंका का राजा कौन था?|Lanka ka raja kaun tha?|Who was the king of Lanka?','रावण|Raavan','राम|Ram','सुग्रीव|Sugreev','बाली|Baali'],
+ ['चंगेज़ ख़ान किस देश से था?|Changez Khan kis desh se tha?|Which country was Genghis Khan from?','मंगोलिया|Mongolia','चीन|Cheen (China)','रूस|Roos (Russia)','भारत|Bhaarat (India)'],
+ ['मेडूसा के बाल किसके थे?|Medusa ke baal kiske the?|What was Medusa\'s hair made of?','साँप|saanp (snakes)','फूल|phool (flowers)','आग|aag (fire)','सोना|sona (gold)'],
+ ['मिस्र के राजाओं को क्या कहते थे?|Misr ke raajaaon ko kya kehte the?|What were Egypt\'s kings called?','फ़राओ|Pharaoh','सुल्तान|Sultan','ख़ान|Khan','ज़ार|Tsar'],
+ ['ताज महल किस शहर में है?|Taj Mahal kis shehar mein hai?|Which city is the Taj Mahal in?','आगरा|Agra','दिल्ली|Dilli','जयपुर|Jaipur','मुंबई|Mumbai'],
+ ['ताज महल किसने बनवाया?|Taj Mahal kisne banwaaya?|Who built the Taj Mahal?','शाहजहाँ|Shah Jahan','अकबर|Akbar','बाबर|Babur','अशोक|Ashok'],
+ ['भारत का राष्ट्रीय पक्षी कौन-सा है?|Bhaarat ka raashtreeya pakshi kaun-sa hai?|India\'s national bird?','मोर|mor (peacock)','तोता|tota (parrot)','कौआ|kauaa (crow)','चील|cheel (kite)'],
+ ['भारत का राष्ट्रीय पशु कौन-सा है?|Bhaarat ka raashtreeya pashu kaun-sa hai?|India\'s national animal?','बाघ|baagh (tiger)','शेर|sher (lion)','हाथी|haathi (elephant)','घोड़ा|ghoda (horse)'],
+ ['हम्पी किस राज्य में है?|Hampi kis raajya mein hai?|Which state is Hampi in?','कर्नाटक|Karnataka','केरल|Kerala','गुजरात|Gujarat','पंजाब|Punjab'],
+ ['रात का उल्टा क्या है?|Raat ka ulta kya hai?|Opposite of night?','दिन|din (day)','शाम|shaam (evening)','चाँद|chaand (moon)','तारा|taara (star)'],
+ ['"तलवार" का मतलब क्या है?|"Talwaar" ka matlab kya hai?|What does "talwaar" mean?','sword|sword','shield|shield','bow|bow','crown|crown'],
+ ['"ताज" का मतलब क्या है?|"Taaj" ka matlab kya hai?|What does "taaj" mean?','crown|crown','sword|sword','throne|throne','palace|palace'],
+ ['"पहाड़" का मतलब क्या है?|"Pahaad" ka matlab kya hai?|What does "pahaad" mean?','mountain|mountain','river|river','tree|tree','road|road'],
+ ['सात के बाद कौन-सी संख्या आती है?|Saat ke baad kaun-si sankhya aati hai?|Which number comes after seven?','आठ|aath (8)','छह|chhah (6)','नौ|nau (9)','दस|das (10)'],
+ ['अर्जुन के दोस्त और सारथी कौन थे?|Arjun ke dost aur saarathi kaun the?|Who was Arjuna\'s friend and charioteer?','कृष्ण|Krishna','भीम|Bheem','कर्ण|Karn','द्रोण|Drona'],
+ ['पर्सियस को उड़ने वाले जूते किसने दिए?|Perseus ko udne waale joote kisne diye?|Who gave Perseus his flying sandals?','हर्मीस|Hermes','ज़्यूस|Zeus','मेडूसा|Medusa','सिकंदर|Sikandar']];
+let QR=null,qBest=LS.get('qBest_'+(CUR||'g'),0);
+function newQuiz(){const pool=shuffle(QZ.concat(EX)).slice(0,10);QR={qs:pool,i:0,pts:0,res:[],fifty:true,locked:false};drawQuiz()}
+function drawQuiz(){const el=$('qs');if(!QR){el.innerHTML=`<div style="text-align:center"><p style="font-size:22px;font-weight:800;margin:0">Best score: ${qBest} points</p><p class="en">Say your answers out loud for double points. 8 or more right = Quiz Champion!</p><button class="btn o" type="button" id="qStart" style="font-size:22px;min-height:60px">Start the quiz!</button></div>`;$('qStart').onclick=()=>{ac();newQuiz()};return}
+  if(QR.i>=QR.qs.length)return endQuiz();
+  const q=QR.qs[QR.i],[h,r,e]=q[0].split('|');QR.cur=q;QR.locked=false;QR.opts=shuffle(q.slice(1));
+  el.innerHTML=`<div class="qsh"><b>Question ${QR.i+1} of 10</b><span class="pts">${QR.pts} pts</span></div><div class="qdots">${QR.qs.map((_,k)=>`<i class="${QR.res[k]||''}"></i>`).join('')}</div>
+   <div class="qq2"><span class="hi">${esc(h)}</span><span class="rom">${esc(r)}</span> <span class="en">${esc(e)}</span></div>
+   <div class="opts" id="qO">${QR.opts.map(o=>{const[a,b]=o.split('|');return `<button class="btn" type="button" data-o="${esc(o)}"><span class="hi">${esc(a)}</span><span>${a===b?'':esc(b)}</span></button>`}).join('')}</div>
+   <div class="qmicrow"><button class="minimic" type="button" id="qMic" aria-label="Say your answer"><svg><use href="#g-mic"/></svg></button><div><b>Say your answer = DOUBLE points</b><div class="heard" id="qHeard" style="text-align:left;font-size:18px"></div></div><button class="langbtn" type="button"></button></div>
+   <p class="fb" id="qFb"></p><div class="row"><button class="btn" type="button" id="q50" ${QR.fifty?'':'disabled'}>50 : 50</button><button class="btn" type="button" id="qHearQ">Hear question</button><button class="btn g" type="button" id="qNext" hidden>Next</button></div>`;
+  drawLangBtns();speak(h,null,r);
+  $('qO').onclick=e=>{const b=e.target.closest('button');if(b)answerQ(b.dataset.o,false,b)};
+  $('qMic').onclick=()=>listen($('qMic'),$('qHeard'),alts=>{if(!alts||!alts.length||QR.locked)return;let best=null,bs=0;for(const o of QR.opts){const[a,b]=o.split('|');const s=bestScore(alts,[a,b.split(' (')[0],b.replace(/^.*\(|\)$/g,'')]);if(s>bs){bs=s;best=o}}
+    if(best&&bs>=.5)answerQ(best,true,$('qMic'));else{$('qHeard').textContent+=' — say one of the answers!';sfx.bad()}});
+  $('q50').onclick=()=>{if(!QR.fifty)return;QR.fifty=false;let n=0;for(const b of $('qO').children){if(b.dataset.o!==q[1]&&n<2){b.classList.add('gone');n++}}$('q50').disabled=true};
+  $('qHearQ').onclick=()=>speak(h,null,r);$('qNext').onclick=()=>{QR.i++;drawQuiz()}}
+function answerQ(o,spoken,from){if(QR.locked)return;QR.locked=true;const q=QR.cur,ok=o===q[1];
+  for(const b of $('qO').children){if(b.dataset.o===q[1])b.classList.add('ok');else if(b.dataset.o===o)b.classList.add('no');b.disabled=true}
+  const ans=q[1].split('|')[0];
+  if(ok){const p=spoken?20:10;QR.pts+=p;QR.res[QR.i]=spoken?'c':'r';if(spoken){win(from,8,1,{say:true});$('qFb').textContent='You SAID it! +'+p+' points'}else{sfx.good();addXP(3);$('qFb').textContent='Correct! +'+p+' points — say it next time for double!';setTimeout(()=>speak(ans),300)}}
+  else{QR.res[QR.i]='w';miss();$('qFb').textContent='The answer is '+ans+'. Say it out loud to remember it!';setTimeout(()=>speak(ans),300)}
+  rollDay();if(ok)S.q.learn++;save();drawQuests();$('qNext').hidden=false;$('qNext').textContent=QR.i>=9?'See my score':'Next'}
+function endQuiz(){const right=QR.res.filter(x=>x==='r'||x==='c').length,said=QR.res.filter(x=>x==='c').length,nb=QR.pts>qBest;if(nb){qBest=QR.pts;LS.set('qBest_'+(CUR||'g'),qBest)}
+  const champ=right>=8;if(champ){thunder();burst(innerWidth/2,innerHeight/3,140);addGems(10,$('qs'))}else{sfx.win();burst()}addXP(15);gameDone();
+  $('qs').innerHTML=`<div style="text-align:center"><p class="en" style="margin:0">${champ?'QUIZ CHAMPION! · क्विज़ चैंपियन!':'Round complete!'}</p><p style="font-size:56px;font-weight:800;margin:0;color:var(--orangeD)">${QR.pts} pts</p><p>${right}/10 right · ${said} said out loud${nb?' · NEW BEST!':''}${champ?' · +10 gems':''}</p><button class="btn o" type="button" id="qAgain" style="font-size:20px">Play again</button></div>`;
+  if(champ)speak('शाबाश! क्विज़ चैंपियन!',null,'Shaabaash! Quiz champion!');QR=null;$('qAgain').onclick=()=>newQuiz()}
+for(const q of QZ)for(const o of q){const x=o.split('|');reg(x[0],x[1])}
+
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
@@ -1026,7 +1096,7 @@ for(const d of DUEL)reg(d[0],d[1]);for(const w of SC)reg(w[0],w[1]);reg('शा�
 
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();drawGW();drawHM();drawPC();drawTalkMeter();drawReport();if(!CUR){drawWho();$('who').hidden=false}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawReport();if(!CUR){drawWho();$('who').hidden=false}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
