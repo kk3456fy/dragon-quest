@@ -437,7 +437,7 @@ function drawTop(){$('sStreak').textContent=S.streak;$('sGems').textContent=S.ge
   $('brand').textContent=S.kid+"'s Dragon Quest";document.title=S.kid+"'s Dragon Quest";$('kidL').textContent=S.kid;$('duelT').textContent='Papa vs '+S.kid}
 
 /* ---------- juice: sound, confetti, flying gems ---------- */
-let AC=null;function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+let AC=null;function ac(){try{if(AC&&AC.state==='closed')AC=null;if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC}
 function tone(f,t0,d,type='sine',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 const sfx={good(){tone(660,0,.15,'triangle');tone(990,.1,.25,'triangle')},coin(){tone(1320,0,.08,'square',.08);tone(1760,.07,.2,'square',.08)},bad(){tone(300,0,.18,'sine',.12);tone(240,.12,.25,'sine',.1)},
   listen(){tone(520,0,.1,'sine',.12);tone(780,.08,.12,'sine',.12)},
@@ -492,6 +492,9 @@ const isIOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='M
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const otherIOSBrowser=isIOS&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|WhatsApp/.test(navigator.userAgent);
 let micOK=!!SR&&!inFrame&&!otherIOSBrowser,micWhy=otherIOSBrowser?'On iPad only Safari can listen. Open this page in Safari.':!SR?'This browser can\'t listen. Use Safari on iPad.':inFrame?'The mic is blocked because the game is open inside another app or page. Open it in Safari.':'';
+function audioMode(m){try{if(navigator.audioSession)navigator.audioSession.type=m}catch(e){}}
+function wakeAudio(){audioMode('playback');try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}try{speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}}
+audioMode('playback');
 let rec=null,micLang=LS.get('micLang','hi-IN'),misses=0,lastErr='';
 const ERRMSG={'no-speech':'I didn\'t hear anything — tap the mic, wait for the beep, then speak.','audio-capture':'No microphone found. Check that another app isn\'t using it.','network':'Speech service unreachable. Check the internet connection.','language-not-supported':'Hindi listening isn\'t available on this iPad — switching to Indian English listening. Say the Roman words like "udo".','aborted':'Listening stopped. Tap the mic again.'};
 function listen(btn,heardEl,onDone){ac();if(rec){rec.stopNow();return}
@@ -501,13 +504,13 @@ function listen(btn,heardEl,onDone){ac();if(rec){rec.stopNow();return}
   let alts=[],lastT='',ended=false,heard=false,silT=null,capT=null,forceT=null;lastErr='';
   const stopNow=()=>{clearTimeout(silT);clearTimeout(capT);try{r.stop()}catch(e){}forceT=setTimeout(finish,1200)};
   const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(capT);clearTimeout(forceT);try{r.abort()}catch(e){}rec=null;btn.classList.remove('on');
-    const got=lastT.trim()?[...new Set(alts.concat([lastT]))].filter(Boolean):null;
-    if(got){misses=0;if(heardEl)heardEl.textContent='“'+lastT+'”';logSaid(lastT);onDone(got)}
+    wakeAudio();const got=lastT.trim()?[...new Set(alts.concat([lastT]))].filter(Boolean):null;
+    if(got){misses=0;if(heardEl)heardEl.textContent='“'+lastT+'”';logSaid(lastT);setTimeout(()=>{wakeAudio();onDone(got)},350)}
     else if(!micOK){onDone(null,micWhy)}
     else{misses++;let m=ERRMSG[lastErr]||'I didn\'t catch that — tap the mic and try again!';
       if(misses>=3&&micLang==='hi-IN'){micLang='en-IN';LS.set('micLang',micLang);misses=0;m='Switched to English (India) listening — say the Roman words, like "udo". Change it back in Parents.';drawLangBtns()}
       if(heardEl)heardEl.textContent=m;onDone([],null)}drawMicStatus()};
-  rec={stopNow};btn.classList.add('on');sfx.listen();if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
+  rec={stopNow};btn.classList.add('on');sfx.listen();audioMode('play-and-record');if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
   r.onresult=e=>{heard=true;lastT=[...e.results].map(x=>x[0].transcript).join(' ').trim();const res=e.results[e.results.length-1];alts=[...res].map(a=>a.transcript);
     if(heardEl)heardEl.textContent='“'+lastT+'”';clearTimeout(silT);silT=setTimeout(stopNow,res.isFinal?400:1300)};
   r.onerror=e=>{lastErr=e.error||'';if(/not-allowed|service-not-allowed/.test(lastErr)){micOK=false;micWhy=isIOS?'Speech is blocked. Turn on Siri and Dictation in Settings, and in Safari tap aA → Website Settings → Microphone → Allow; then reload.':'Microphone permission is off.'}
