@@ -1353,41 +1353,61 @@ for(const c of S1)for(const s of c.steps){if(s.l)reg(s.l[0],s.l[1]);if(s.h)for(c
 function chState(){const done=S.ch.done,today=dayKey();for(let i=0;i<S1.length;i++){if(!done[i]){const prev=i?done[i-1]:null;if(i===0||(prev&&prev<today)||S.ch.unlockAll)return{i,ready:true};return{i,ready:false}}}return{i:S1.length,ready:false}}
 function drawChron(){if(!$('chron'))return;$('riderBox').innerHTML=riderSVG(S.rider);const st=chState(),{s,next}=stage();
   if(st.i>=S1.length){$('chTitle').textContent='Season 1 complete!';$('chSub').textContent='New chapters are coming. Replay any chapter from the Armoury.';$('chPlay').textContent='Replay chapter 3';$('chPlay').disabled=false}
-  else{const c=S1[st.i];$('chTitle').textContent=`Chapter ${st.i+1}: ${c.t}`;$('chSub').textContent=st.ready?c.hi+' · ready to play!':'Next chapter unlocks tomorrow morning. Train your dragon today!';$('chPlay').textContent=st.ready?(S.ch.done[st.i-1]||st.i===0?'Play chapter':'Play'):'Unlocks tomorrow';$('chPlay').disabled=!st.ready}
+  else{const c=S1[st.i];$('chTitle').textContent=`Chapter ${st.i+1}: ${c.t}`;$('chSub').textContent=st.ready?c.hi+' · ready to play!':'Next chapter unlocks tomorrow morning. Train your dragon today!';$('chPlay').textContent=st.ready?(S.ch.at&&S.ch.at.i===st.i?'Continue chapter':'Play chapter'):'Unlocks tomorrow';$('chPlay').disabled=!st.ready}
   const pct=next?Math.min(100,(S.xpTotal-s[0])/(next[0]-s[0])*100):100;$('gBar').style.width=pct+'%';$('gLabel').textContent=`${title()} ${S.kid} · ${S.dragon} is a ${s[1]} (${s[2]})`+(next?` · ${next[0]-S.xpTotal} XP to grow`:'');
   const q=S.q;$('todayPlan').innerHTML=[['Story chapter',st.i>=S1.length||!st.ready&&S.ch.done[st.i-1]===dayKey()],['Feed '+S.dragon+' (say मछली खाओ)',S.q.last&&S.q.last.includes('eat')],['A family mission',(q.hm||[]).length>0],['Bedtime: tell Dada today\'s story in Hindi',!!q.bed]].map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${esc(t)}</span>`).join('')+`<button class="btn" type="button" id="bedBtn" style="min-height:36px;font-size:14px">Dada heard the bedtime story</button>`;
   $('bedBtn').disabled=!!q.bed;$('bedBtn').onclick=()=>{rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests()};
+  const pend=S.ch.pending||[];$('todayPlan').innerHTML+=pend.map((x,k)=>{const f=FAM.find(y=>y.id===x.who);return `<span style="background:#ffc800;color:#4a3500">Waiting for ${esc(f.name)}: “${esc(x.l[0])}” <button class="btn" type="button" data-pend="${k}" style="min-height:32px;font-size:13px;padding:2px 10px">${esc(f.name)} heard it!</button></span>`}).join('');
+  $('bedBtn').disabled=!!S.q.bed;$('todayPlan').onclick=e=>{if(e.target.closest('#bedBtn')&&!S.q.bed){rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests();return}const b=e.target.closest('[data-pend]');if(!b)return;const x=(S.ch.pending||[])[+b.dataset.pend];if(!x)return;S.ch.pending.splice(+b.dataset.pend,1);rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('pending');addTalk(4);win(b,25,8,{say:true});thunder();pop('REAL HINDI!','You spoke to '+FAM.find(y=>y.id===x.who).name+'!','gold');save();drawChron();drawQuests()};
   $('relicRow').innerHTML=S.ch.relics.map(r=>`<button class="relic-c" type="button" data-r="${esc(r[1])}">${esc(r[0])}</button>`).join('')||'';applyGrowth()}
 $('relicRow').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.ch.relics.find(x=>x[1]===b.dataset.r);if(r){pop(r[0],r[1]+' — '+r[2]);speak(r[0])}};
 $('chPlay').onclick=()=>{ac();const st=chState();openChapter(st.i>=S1.length?S1.length-1:st.i)};
 $('riderBox').onclick=()=>openRiderMaker(false);$('armoury').onclick=()=>openArmoury();
+/* record a line and share it on WhatsApp */
+let RS=null;
+async function recordShare(btn,aud,fb,l,who,onSent){if(RS){RS.mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){fb.textContent='Voice messages need Safari on iPad.';return}
+  try{speechSynthesis.cancel()}catch(e){}audioMode('play-and-record');let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){fb.textContent='Microphone not allowed. In Safari tap aA → Website Settings → Microphone → Allow.';wakeAudio();return}
+  const type=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'audio/webm';const mr=new MediaRecorder(st,{mimeType:type}),ch=[];mr.ondataavailable=e=>ch.push(e.data);const label=btn.textContent;
+  mr.onstop=async()=>{st.getTracks().forEach(x=>x.stop());RS=null;wakeAudio();btn.textContent=label;const blob=new Blob(ch,{type});aud.src=URL.createObjectURL(blob);aud.hidden=false;
+    fb.innerHTML='';const send=document.createElement('button');send.className='btn g';send.type='button';send.textContent='Send to '+who+' on WhatsApp';const again=document.createElement('button');again.className='btn';again.type='button';again.textContent='Record again';fb.append(send,' ',again);
+    again.onclick=()=>recordShare(btn,aud,fb,l,who,onSent);
+    send.onclick=async()=>{const f=new File([blob],'hindi-for-'+who.toLowerCase()+(type.includes('mp4')?'.m4a':'.webm'),{type});
+      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:l[0]});onSent();return}}catch(e){if(e&&e.name==='AbortError')return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();toast('Saved — send it from Files on WhatsApp.');onSent()}};
+  mr.start();RS={mr};btn.textContent='Stop recording';fb.textContent='Recording… say the line, then tap Stop.';setTimeout(()=>{if(RS&&RS.mr===mr)mr.stop()},30000)}
 /* ---- story player ---- */
 let ST=null;
-function openChapter(i){RM=null;ST={i,c:S1[i],k:0,tries:0};$('ov').hidden=false;document.body.style.overflow='hidden';$('pg').className='page story';stStep()}
+function openChapter(i){RM=null;const at=S.ch.at&&S.ch.at.i===i?S.ch.at.k:0;ST={i,c:S1[i],k:at,tries:0};if(at)toast('Welcome back! Continuing where you stopped.');$('ov').hidden=false;document.body.style.overflow='hidden';$('pg').className='page story';stStep()}
 function closeStory(){$('ov').hidden=true;document.body.style.overflow='';$('pg').className='page';try{speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stopNow()}catch(e){}ST=null;drawChron();maybeRefresh()}
 function stFrame(stageHTML,bodyHTML){const c=ST.c;$('pg').innerHTML=`<div class="sthead"><b>Ch ${ST.i+1}: ${esc(c.t)} · ${esc(c.hi)}</b><button class="btn x" type="button" aria-label="Close">✕</button></div>
   <div class="dots" style="margin:8px 16px 0">${c.steps.map((_,k)=>`<i class="${k<=ST.k?'on':''}"></i>`).join('')}</div>
   <div class="stage" style="--sbg:${c.bg}">${stageHTML}</div><div class="stbody">${bodyHTML}</div>`}
 function sayAs(p,l,onend){speak(l[0],onend,l[1],(PPL[p]||{}).v)}
 function stNext(){ST.k++;ST.tries=0;stStep()}
-function stStep(){const s=ST.c.steps[ST.k];if(!s)return closeStory();
+function stStep(){const s=ST.c.steps[ST.k];if(!s){S.ch.at=null;save();return closeStory()}if(s.k!=='end'){S.ch.at={i:ST.i,k:ST.k};save()}else{S.ch.at=null;save()}
   if(s.k==='narr'){const l=Lx(s.l);stFrame(`<span class="spk">${esc(fillN((PPL[s.p]||{}).n||''))}</span>${personSVG(s.p)}`,`<span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span><span class="en">${esc(l[2])}</span><div class="nav2"><button class="btn" type="button" id="stHear">Hear again</button><button class="btn g" type="button" id="stGo">Next</button></div>`);
     sayAs(s.p,l);$('stHear').onclick=()=>sayAs(s.p,l);$('stGo').onclick=stNext}
   else if(s.k==='say'){const l=Lx(s.l),hs=s.h.map(Lx);stFrame(`<span class="spk">${esc(S.kid)} · you</span>${personSVG('rider')}${personSVG('agni')}`,
     `<span class="en">${esc(l[2])}</span><span class="hi">${esc(hs[0][0])}</span><span class="rom">${esc(hs[0][1])}</span>
-     <div class="speakrow"><button class="minimic" type="button" id="stMic2" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard2" style="text-align:left">Tap the mic and say it!</span><button class="btn" type="button" id="stHear">Hear it</button><button class="langbtn" type="button"></button></div>
+     <div class="speakrow"><button class="minimic" type="button" id="stMic2" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard2" style="text-align:left">Tap the mic and say it!</span><button class="btn" type="button" id="stHear">Hear it</button><button class="btn" type="button" id="stSlow">Hear slowly</button><button class="langbtn" type="button"></button></div>
      <form class="row" id="stType2" hidden style="margin-top:8px"><input style="flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px" autocomplete="off" aria-label="Type it"><button class="btn g">Go</button></form><p class="fb" id="stFb2"></p>`);
-    drawLangBtns();speak(hs[0][0],null,hs[0][1]);$('stHear').onclick=()=>speak(hs[0][0],null,hs[0][1]);
+    drawLangBtns();speak(hs[0][0],null,hs[0][1]);$('stHear').onclick=()=>speak(hs[0][0],null,hs[0][1]);$('stSlow').onclick=()=>speak(hs[0][0],null,hs[0][1],{rate:.6});
     const done=alts=>{if(!alts||!alts.length)return;ST.tries++;const sc=bestScore(alts,s.keys.concat(hs.flatMap(x=>[x[0],x[1]])));
       if(sc>=.45||ST.tries>=2){win($('stMic2'),8,1,{say:true,half:sc<.45});$('stFb2').textContent=sc>=.45?'Perfect!':'Close enough — great try!';addTalk(2);setTimeout(stNext,1800)}else{miss();$('stFb2').textContent='Almost! Tap "Hear it", then try again — next try counts.'}};
     $('stMic2').onclick=()=>listen($('stMic2'),$('stHeard2'),done);$('stType2').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){logSaid(v,true);done([v])}};if(!micOK)$('stType2').hidden=false}
   else if(s.k==='fam'){const f=FAM.find(x=>x.id===s.who),l=Lx(s.l);stFrame(`<span class="spk">${esc(f.name)} · ${esc(s.role)}</span><svg class="av" viewBox="0 0 100 100">${f.av}</svg>${personSVG('rider')}`,
     `<div class="famtask"><span class="en">${esc(s.why)}</span><span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span><span class="en">${esc(l[2])}</span></div>
-     <div class="nav2"><button class="btn" type="button" id="stHear">Hear it</button><button class="btn" type="button" id="stLater">${esc(f.name)} isn't here — continue</button><button class="btn g" type="button" id="stFam">${esc(s.btn)}</button></div>`);
+     <div class="nav2"><button class="btn" type="button" id="stHear">Hear it</button><button class="btn g" type="button" id="stFam">${esc(s.btn)}</button></div>
+     <p class="en" style="margin:12px 0 4px"><b>${esc(f.name)} not here? Choose your help:</b></p>
+     <div class="row"><button class="btn b" type="button" id="stVoice">Send ${esc(f.name)} a voice message</button><button class="btn" type="button" id="stSave">Save for when ${esc(f.name)} is back</button><button class="btn" type="button" id="stDragon">Practise with ${esc(S.dragon)} for now</button></div>
+     <p class="fb" id="stFamFb"></p><audio id="stAud" controls hidden style="width:100%;margin-top:6px"></audio>`);
     speak(l[0],null,l[1]);$('stHear').onclick=()=>speak(l[0],null,l[1]);
     const give=()=>{if(s.give){S.ch.forged[s.give]=true;S.rider=Object.assign({},S.rider,{weapon:s.give});save()}};
     $('stFam').onclick=()=>{rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story');addTalk(4);win($('stFam'),25,8,{say:true});thunder();pop('REAL HINDI!',`You spoke to ${f.name}!`,'gold');give();save();setTimeout(stNext,1800)};
-    $('stLater').onclick=()=>{give();toast(`Remember to say it to ${f.name} later!`);stNext()}}
+    $('stSave').onclick=()=>{give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Saved! Say it to ${f.name} later for the big reward.`);stNext()};
+    $('stDragon').onclick=()=>{$('stFamFb').textContent=`Say it to ${S.dragon}: tap the mic!`;listen($('stDragon'),$('stFamFb'),alts=>{if(!alts||!alts.length)return;if(bestScore(alts,[l[0],l[1]])>=.4||alts[0].split(/\s+/).length>=3){win($('stDragon'),8,1,{say:true});give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Great practice! Say it to the real ${f.name} later for the BIG reward.`);setTimeout(stNext,1800)}else{miss();$('stFamFb').textContent='Try again — tap "Hear it" first.'}})};
+    $('stVoice').onclick=()=>recordShare($('stVoice'),$('stAud'),$('stFamFb'),l,`${f.name}`,()=>{rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story-voice');addTalk(4);win($('stVoice'),20,6,{say:true});give();save();setTimeout(stNext,2000)})}
   else if(s.k==='battle'){let hp=s.hp;const drawB=()=>{stFrame(`<span class="spk">${esc(s.name)}</span><div class="hp">${Array.from({length:s.hp},(_,k)=>`<i class="${k<hp?'':'gone'}"></i>`).join('')}</div>${personSVG('rider')}${personSVG('agni')}${ENEMY[s.enemy]}`,
     `<span class="en">BATTLE! Shout an attack in Hindi to hit:</span><div class="hints" style="flex-wrap:wrap">${s.moves.map((m,k)=>`<button type="button" data-m="${k}"><b>${esc(m[0])}</b><span>${esc(m[1])} · ${esc(m[2])}</span></button>`).join('')}</div>
      <div class="speakrow"><button class="minimic" type="button" id="stMic3" aria-label="Attack"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard3" style="text-align:left">Tap the mic and shout an attack!</span><button class="langbtn" type="button"></button></div>
