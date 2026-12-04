@@ -99,6 +99,8 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .miclbl{font-weight:800;font-size:20px}
 .langbtn{border:0;background:#eef6ff;color:var(--blueD);font-weight:700;font-size:14px;border-radius:99px;padding:4px 12px;min-height:34px;cursor:pointer}
 .heard{font-size:22px}
+.heard.live{font-size:clamp(26px,4vw,34px);font-weight:800;min-height:48px;background:#fff;border-radius:18px;padding:4px 18px;margin:4px 0 22px;box-shadow:0 3px 0 #e5e7eb;max-width:92vw}
+.heard.live.on{background:#fff3f3;box-shadow:0 3px 0 #ffd0d0}
 .heard{min-height:28px;font-weight:700;color:var(--blueD);text-align:center;padding:0 16px}
 .typebox{display:flex;gap:8px;max-width:520px;margin:4px auto 0;padding:0 16px}
 .typebox input{flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);padding:6px 14px;font-size:18px;background:#fff}
@@ -153,9 +155,10 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </section>
 <div class="micbar">
   <button class="bigmic" id="mainMic" type="button" aria-label="Tap and speak Hindi"><svg><use href="#g-mic"/></svg></button>
+  <div class="miclbl">बोलो! Bolo!</div>
+  <div class="heard live" id="mainHeard" aria-live="polite">Tap the mic, then say the gold word</div>
   <button class="trysay" type="button" id="trySay" aria-label="Hear the word to say"></button>
-  <div class="miclbl">बोलो! Bolo!</div><div class="combo" id="comboT"></div><div class="tmeter" id="talkMeter"></div>
-  <div class="heard" id="mainHeard" aria-live="polite"></div>
+  <div class="combo" id="comboT"></div><div class="tmeter" id="talkMeter"></div>
   <button class="langbtn" type="button"></button>
   <div class="micnote" id="mainNote" hidden></div>
   <form class="typebox" id="mainType" hidden><input autocomplete="off" enterkeyhint="go" placeholder="Type the order instead…" aria-label="Type an order"><button class="btn g">Go</button></form>
@@ -485,10 +488,26 @@ function drawTop(){$('sStreak').textContent=S.streak;$('sGems').textContent=S.ge
 /* ---------- juice: sound, confetti, flying gems ---------- */
 let AC=null;function ac(){try{if(AC&&AC.state==='closed')AC=null;if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC}
 function tone(f,t0,d,type='sine',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
-const sfx={good(){tone(660,0,.15,'triangle');tone(990,.1,.25,'triangle')},coin(){tone(1320,0,.08,'square',.08);tone(1760,.07,.2,'square',.08)},bad(){tone(300,0,.18,'sine',.12);tone(240,.12,.25,'sine',.1)},
+/* WAV clips played through <audio> elements, unlocked on the first tap */
+function mkWav(dur,fn){const sr=22050,n=Math.floor(sr*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,fn(i/sr)));v.setInt16(44+i*2,s*32767*.8,true)}return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+const env=(t,a,d)=>t<a?t/a:Math.exp(-(t-a)/d);
+const note=(t,f,st,len)=>t<st||t>st+len?0:Math.sin(2*Math.PI*f*(t-st))*env(t-st,.01,len/3);
+let lp=0;const CLIPS={good:mkWav(.45,t=>.5*note(t,660,0,.18)+.5*note(t,990,.1,.3)),
+  win:mkWav(.9,t=>.45*(note(t,523,0,.3)+note(t,659,.11,.3)+note(t,784,.22,.3)+note(t,1047,.33,.5))),
+  bad:mkWav(.45,t=>.4*note(t,300,0,.2)+.4*note(t,240,.12,.3)),
+  coin:mkWav(.3,t=>.35*Math.sign(Math.sin(2*Math.PI*(t<.07?1320:1760)*t))*env(t,.005,.08)),
+  thunder:mkWav(1.8,t=>{const r=Math.random()*2-1;lp+=(r-lp)*.08;return (t<.08?r*.9:0)+lp*2.6*Math.exp(-t*1.6)+.35*(note(t,784,.3,.35)+note(t,988,.39,.35)+note(t,1175,.48,.35)+note(t,1568,.57,.5))}),
+  roar:mkWav(.8,t=>{const r=Math.random()*2-1;lp+=(r-lp)*.12;return lp*2.2*(1-t/.8)+.3*Math.sin(2*Math.PI*(110+40*Math.sin(t*30))*t)*(1-t/.8)})};
+const EL={};for(const k in CLIPS){const a=new Audio(CLIPS[k]);a.preload='auto';EL[k]=a}
+function unlockEls(){for(const k in EL){const a=EL[k];a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});else a.muted=false}}
+function playClip(k){const a=EL[k];if(!a)return false;try{a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true}catch(e){return false}}
+const sfxWA={good(){tone(660,0,.15,'triangle');tone(990,.1,.25,'triangle')},coin(){tone(1320,0,.08,'square',.08);tone(1760,.07,.2,'square',.08)},bad(){tone(300,0,.18,'sine',.12);tone(240,.12,.25,'sine',.1)},
   listen(){tone(520,0,.1,'sine',.12);tone(780,.08,.12,'sine',.12)},
   thunder(){const a=ac();if(!a)return;const L=a.sampleRate*1.6,b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++){const k=i/L;d[i]=(Math.random()*2-1)*(k<.05?1:Math.pow(1-k,2))}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.6;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();[784,988,1175,1568].forEach((q,i)=>tone(q,.25+i*.09,.35,'triangle',.14))},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.16))},
   roar(){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=500;g.gain.value=.35;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}};
+const sfx=new Proxy({},{get:(_,k)=>()=>{if(k==='listen')return sfxWA.listen();if(!playClip(k)&&sfxWA[k])sfxWA[k]()}});
 const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(x=innerWidth/2,y=innerHeight/3,n=70){if(reduce)return;fx.width=innerWidth;fx.height=innerHeight;const C=['#58cc02','#1cb0f6','#ffc800','#ff9600','#ff4b4b','#ce82ff'];
   for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*5,c:pick(C),a:Math.random()*6,l:90});if(!fxOn){fxOn=true;requestAnimationFrame(stepFx)}}
@@ -527,7 +546,7 @@ function speak(t,onend,rom){try{const ss=speechSynthesis;const pv=pickVoices();r
   const run=()=>go(first,()=>go(first==='hi'?'rom':'hi',warn));
   if(rec)rec.stopNow();if(ss.speaking||ss.pending)ss.cancel();if(ss.paused)ss.resume();run()}catch(e){onend&&onend()}}
 
-let unlocked=false;addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;ac();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
+let unlocked=false;addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;ac();unlockEls();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
 /* ---------- talk meter: seconds of Hindi spoken ---------- */
 const TALK_GOAL=180;
 function addTalk(secs){const d=dayKey();S.stats.talk=S.stats.talk||{};S.stats.talk[d]=(S.stats.talk[d]||0)+secs;save();drawTalkMeter()}
@@ -555,14 +574,14 @@ function listen(btn,heardEl,onDone){ac();if(rec){rec.stopNow();return}
   let r;try{r=new SR();r.lang=micLang;r.interimResults=true;r.maxAlternatives=5;r.continuous=false}catch(e){micOK=false;micWhy='Speech recognition could not start on this device.';onDone(null,micWhy);return}
   let alts=[],lastT='',ended=false,heard=false,silT=null,capT=null,forceT=null;lastErr='';
   const stopNow=()=>{clearTimeout(silT);clearTimeout(capT);try{r.stop()}catch(e){}forceT=setTimeout(finish,1200)};
-  const finish=()=>{if(ended)return;ended=true;clearTimeout(silT);clearTimeout(capT);clearTimeout(forceT);try{r.abort()}catch(e){}rec=null;btn.classList.remove('on');
+  const finish=()=>{if(ended)return;ended=true;if(heardEl)heardEl.classList.remove('on');clearTimeout(silT);clearTimeout(capT);clearTimeout(forceT);try{r.abort()}catch(e){}rec=null;btn.classList.remove('on');
     wakeAudio();const got=lastT.trim()?[...new Set(alts.concat([lastT]))].filter(Boolean):null;
-    if(got){misses=0;if(heardEl)heardEl.textContent='“'+lastT+'”';logSaid(lastT);addTalk(Math.max(1,lastT.split(/\s+/).length*.6));setTimeout(()=>{wakeAudio();onDone(got)},350)}
+    if(got){misses=0;if(heardEl)heardEl.textContent='“'+lastT+'”';logSaid(lastT);addTalk(Math.max(1,lastT.split(/\s+/).length*.6));setTimeout(()=>{wakeAudio();setTimeout(()=>onDone(got),250)},600)}
     else if(!micOK){onDone(null,micWhy)}
     else{misses++;let m=ERRMSG[lastErr]||'I didn\'t catch that — tap the mic and try again!';
       if(misses>=3&&micLang==='hi-IN'){micLang='en-IN';LS.set('micLang',micLang);misses=0;m='Switched to English (India) listening — say the Roman words, like "udo". Change it back in Parents.';drawLangBtns()}
       if(heardEl)heardEl.textContent=m;onDone([],null)}drawMicStatus()};
-  rec={stopNow};btn.classList.add('on');sfx.listen();audioMode('play-and-record');if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
+  rec={stopNow};btn.classList.add('on');if(heardEl)heardEl.classList.add('on');sfx.listen();audioMode('play-and-record');if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
   r.onresult=e=>{heard=true;lastT=[...e.results].map(x=>x[0].transcript).join(' ').trim();const res=e.results[e.results.length-1];alts=[...res].map(a=>a.transcript);
     if(heardEl)heardEl.textContent='“'+lastT+'”';clearTimeout(silT);silT=setTimeout(stopNow,res.isFinal?400:1300)};
   r.onerror=e=>{lastErr=e.error||'';if(/not-allowed|service-not-allowed/.test(lastErr)){micOK=false;micWhy=isIOS?'Speech is blocked. Turn on Siri and Dictation in Settings, and in Safari tap aA → Website Settings → Microphone → Allow; then reload.':'Microphone permission is off.'}
@@ -611,7 +630,8 @@ function nextTarget(){const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TA
   $('trySay').innerHTML=`<span class="spk"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><span class="lbl">SAY THIS to your dragon</span><span class="hi">${esc(TARGET.hi)}</span><span class="rom">"${esc(TARGET.rom)}" · ${esc(TARGET.en)}</span></span>`}
 $('trySay').onclick=()=>{ac();speak(TARGET.hi,null,TARGET.rom)};
 function drawCombo(){$('comboT').textContent=COMBO>=2?`${COMBO} in a row! ${COMBO%3===2?'One more for THUNDER!':''}`:''}
-function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();setTimeout(()=>speak(c.r[0],null,c.r[1]),900);
+function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?' '+S.kid:'';
+  setTimeout(()=>speak(`${pr[0]}${nm}! ${c.hi}! सही!`,()=>setTimeout(()=>speak(c.r[0],null,c.r[1]),250),`${pr[1]}${nm}! ${c.rom}! Sahi!`),700);
   rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,3);
   if(repeat){sfx.good();toast('Your dragon did it! New orders earn XP — try the gold one.')}else if(S.q.cmdXP<40){S.q.cmdXP++;win(from,c===TARGET?6:4,1,{half:close})}else toast('Dragon is sleepy from orders — try a chat or story for XP!');
   nextTarget();drawCombo();touchStreak();save();drawQuests()}
