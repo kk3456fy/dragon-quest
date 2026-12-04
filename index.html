@@ -90,7 +90,10 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .happy #blush,.dance #blush{opacity:.8}
 .eat #fish{animation:fish 1.6s ease-in}@keyframes fish{0%{opacity:1;transform:translate(120px,-80px)}70%{opacity:1;transform:translate(0,0)}100%{opacity:0}}
 .roar #mouthO,.fire #mouthO{opacity:1}
-.micbar{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-58px;padding-bottom:6px;z-index:2}
+.micbar{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:10px;margin-top:-58px;padding:0 16px 10px;z-index:2;grid-template-areas:'mic' 'try' 'heard' 'rest'}
+.mmic{grid-area:mic}.mtry{grid-area:try}.mheard{grid-area:heard}.mrest{grid-area:rest;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:6px}
+@media(min-width:820px){.micbar{grid-template-columns:1fr auto 1fr;grid-template-areas:'try mic heard' 'rest rest rest';align-items:end;column-gap:28px}.mtry{justify-self:end}.mheard{justify-self:start}}
 .bigmic{width:112px;height:112px;border-radius:50%;border:6px solid #fff;background:var(--grass);box-shadow:0 7px 0 var(--grassD),0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;transition:transform .1s}
 .bigmic svg{width:52px;height:52px}
 .bigmic:active{transform:translateY(5px);box-shadow:0 2px 0 var(--grassD)}
@@ -99,7 +102,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .miclbl{font-weight:800;font-size:20px}
 .langbtn{border:0;background:#eef6ff;color:var(--blueD);font-weight:700;font-size:14px;border-radius:99px;padding:4px 12px;min-height:34px;cursor:pointer}
 .heard{font-size:22px}
-.heard.live{font-size:clamp(26px,4vw,34px);font-weight:800;min-height:48px;background:#fff;border-radius:18px;padding:4px 18px;margin:4px 0 22px;box-shadow:0 3px 0 #e5e7eb;max-width:92vw}
+.heard.live{font-size:clamp(24px,3.4vw,32px);font-weight:800;min-height:52px;min-width:200px;background:#fff;border-radius:18px;padding:6px 18px;margin:0;box-shadow:0 3px 0 #e5e7eb;max-width:92vw}
 .heard.live.on{background:#fff3f3;box-shadow:0 3px 0 #ffd0d0}
 .heard{min-height:28px;font-weight:700;color:var(--blueD);text-align:center;padding:0 16px}
 .typebox{display:flex;gap:8px;max-width:520px;margin:4px auto 0;padding:0 16px}
@@ -154,19 +157,20 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   <div class="dname"><span id="dName">Agni</span><small id="dRank">Dragon Egg</small></div>
 </section>
 <div class="micbar">
-  <button class="bigmic" id="mainMic" type="button" aria-label="Tap and speak Hindi"><svg><use href="#g-mic"/></svg></button>
-  <div class="miclbl">बोलो! Bolo!</div>
-  <div class="heard live" id="mainHeard" aria-live="polite">Tap the mic, then say the gold word</div>
-  <button class="trysay" type="button" id="trySay" aria-label="Hear the word to say"></button>
-  <div class="combo" id="comboT"></div><div class="tmeter" id="talkMeter"></div>
-  <button class="langbtn" type="button"></button>
+  <div class="mcol mtry"><button class="trysay" type="button" id="trySay" aria-label="Hear the word to say"></button></div>
+  <div class="mcol mmic"><button class="bigmic" id="mainMic" type="button" aria-label="Tap and speak Hindi"><svg><use href="#g-mic"/></svg></button><div class="miclbl">बोलो! Bolo!</div></div>
+  <div class="mcol mheard"><div class="heard live" id="mainHeard" aria-live="polite">You said…</div><button class="langbtn" type="button"></button></div>
+  <div class="mrest"><div class="combo" id="comboT"></div><div class="tmeter" id="talkMeter"></div>
   <div class="micnote" id="mainNote" hidden></div>
-  <form class="typebox" id="mainType" hidden><input autocomplete="off" enterkeyhint="go" placeholder="Type the order instead…" aria-label="Type an order"><button class="btn g">Go</button></form>
+  <form class="typebox" id="mainType" hidden><input autocomplete="off" enterkeyhint="go" placeholder="Type the order instead…" aria-label="Type an order"><button class="btn g">Go</button></form></div>
 </div>
 <div class="orders"><h3>Orders your dragon knows — tap one to hear it, then SAY it to earn XP</h3><div class="chips" id="cmds"></div></div>
 
 <style>
 #talk{background:#e6f6ff}
+.vrec{background:#fff;border-radius:18px;padding:8px 16px;margin-top:16px;max-width:900px}.vrec summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+.vrl{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.vrl .hi{font-size:19px;font-weight:700;display:block}.vrl .ok{color:var(--grassD);font-weight:800;font-size:14px}
+.vrl .rec{width:52px;height:52px;border-width:4px;margin:0;box-shadow:0 3px 0 var(--rubyD)}.vrl .rec span{width:16px;height:16px}
 .talkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
 .tcard{cursor:pointer;border:0;border-radius:22px;padding:16px;text-align:center;background:#fff;box-shadow:0 5px 0 #c7e6f7;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s}
 .tcard:active{transform:translateY(5px);box-shadow:none}
@@ -181,6 +185,10 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 <section class="band" id="talk"><div class="wrap">
   <h2>Let's Talk! · बात करो!</h2><p class="lead">Real conversations. Chat with your dragon, or use the Time Phone to call a hero from history and ask them anything — out loud.</p>
   <div class="talkgrid" id="talkGrid"></div>
+  <h3 style="font-size:26px;margin:30px 0 4px">Family Talk · परिवार से बात</h3><p class="lead" style="margin-bottom:12px">Practise everyday Hindi with Mama, Dada, Ammachi and Appacha, then say it to them for real for a BIG reward.</p>
+  <div class="talkgrid" id="famGrid"></div>
+  <details class="vrec"><summary>For family: record your own voice for your character</summary><p class="en">Pick your name, tap a line, and record it in your voice. The game then plays your real voice instead of the iPad's. Recordings stay on this iPad.</p>
+   <div class="who2" id="vrWho"></div><div id="vrLines"></div></details>
 </div></section>
 
 <style>
@@ -535,10 +543,12 @@ let ttsWarned=false;const ROM={};
 function reg(hi,rom){if(hi&&rom&&!ROM[hi])ROM[hi]=rom}
 function pickVoices(){try{const all=speechSynthesis.getVoices();if(!voices.length){voices=all.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>rankVoice(b)-rankVoice(a));hiVoice=voices.find(v=>v.voiceURI===S.voice)||voices[0]||null}
   return{all,en:all.find(v=>/en[-_]IN/i.test(v.lang))||null}}catch(e){return{all:[],en:null}}}
-function speak(t,onend,rom){try{const ss=speechSynthesis;const pv=pickVoices();rom=rom||ROM[t];
+const FEM=/lekha|kiyara|veena|swara|kalpana|neerja|female|woman|aditi|priya|isha|sangeeta/i,MALE=/rishi|madhur|hemant|aditya|prabhat|male|man\b|arjun|ravi|aarav/i;
+function gVoice(list,g){if(!g)return null;const re=g==='f'?FEM:MALE;return list.find(v=>re.test(v.name))||null}
+function speak(t,onend,rom,o){try{o=o||{};const ss=speechSynthesis;const pv=pickVoices();rom=rom||ROM[t];
   const go=(mode,retry)=>{let txt=t,lang='hi-IN',voice=null;
-    if(mode==='hi'){voice=hiVoice}else{if(rom){txt=rom;lang=pv.en?pv.en.lang:'en-IN';voice=pv.en}}
-    const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=S.rate||.9;u.pitch=S.pitch||1;if(voice)u.voice=voice;
+    if(mode==='hi'){voice=gVoice(voices,o.g)||hiVoice}else{if(rom){txt=rom;const ens=pv.all.filter(v=>/en[-_]IN/i.test(v.lang));lang=pv.en?pv.en.lang:'en-IN';voice=gVoice(ens,o.g)||pv.en}}
+    const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=o.rate||S.rate||.9;u.pitch=o.pitch||S.pitch||1;if(voice)u.voice=voice;
     let started=false;u.onstart=()=>{started=true};u.onend=()=>{onend&&onend()};u.onerror=()=>{if(!started&&retry)retry()};window._utt=u;ss.speak(u);
     if(retry)setTimeout(()=>{if(!started&&!ss.speaking)retry()},1600)};
   const warn=()=>{if(!ttsWarned){ttsWarned=true;toast('No sound? Turn off Silent mode (bell in Control Center) and turn the volume up.')}onend&&onend()};
@@ -546,7 +556,7 @@ function speak(t,onend,rom){try{const ss=speechSynthesis;const pv=pickVoices();r
   const run=()=>go(first,()=>go(first==='hi'?'rom':'hi',warn));
   if(rec)rec.stopNow();if(ss.speaking||ss.pending)ss.cancel();if(ss.paused)ss.resume();run()}catch(e){onend&&onend()}}
 
-let unlocked=false;addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;ac();unlockEls();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
+let unlocked=false;addEventListener('pointerdown',e=>{if(unlocked||e.target.closest('.bigmic,.minimic'))return;unlocked=true;ac();unlockEls();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
 /* ---------- talk meter: seconds of Hindi spoken ---------- */
 const TALK_GOAL=180;
 function addTalk(secs){const d=dayKey();S.stats.talk=S.stats.talk||{};S.stats.talk[d]=(S.stats.talk[d]||0)+secs;save();drawTalkMeter()}
@@ -581,12 +591,12 @@ function listen(btn,heardEl,onDone){ac();if(rec){rec.stopNow();return}
     else{misses++;let m=ERRMSG[lastErr]||'I didn\'t catch that — tap the mic and try again!';
       if(misses>=3&&micLang==='hi-IN'){micLang='en-IN';LS.set('micLang',micLang);misses=0;m='Switched to English (India) listening — say the Roman words, like "udo". Change it back in Parents.';drawLangBtns()}
       if(heardEl)heardEl.textContent=m;onDone([],null)}drawMicStatus()};
-  rec={stopNow};btn.classList.add('on');if(heardEl)heardEl.classList.add('on');sfx.listen();audioMode('play-and-record');if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
+  rec={stopNow};btn.classList.add('on');if(heardEl)heardEl.classList.add('on');audioMode('play-and-record');if(heardEl)heardEl.textContent='Listening… speak now! (tap again to stop)';
   r.onresult=e=>{heard=true;lastT=[...e.results].map(x=>x[0].transcript).join(' ').trim();const res=e.results[e.results.length-1];alts=[...res].map(a=>a.transcript);
     if(heardEl)heardEl.textContent='“'+lastT+'”';clearTimeout(silT);silT=setTimeout(stopNow,res.isFinal?400:1300)};
   r.onerror=e=>{lastErr=e.error||'';if(/not-allowed|service-not-allowed/.test(lastErr)){micOK=false;micWhy=isIOS?'Speech is blocked. Turn on Siri and Dictation in Settings, and in Safari tap aA → Website Settings → Microphone → Allow; then reload.':'Microphone permission is off.'}
     if(lastErr==='language-not-supported'&&micLang!=='en-IN'){micLang='en-IN';LS.set('micLang',micLang);drawLangBtns()}};
-  r.onend=finish;
+  const t0=Date.now();r.onend=()=>{if(!heard&&lastErr==='aborted'&&Date.now()-t0<1500&&!btn.dataset.retried){btn.dataset.retried='1';try{r.start();return}catch(e){}}delete btn.dataset.retried;finish()};
   try{r.start()}catch(e){rec=null;btn.classList.remove('on');micOK=false;micWhy='Speech recognition could not start.';onDone(null,micWhy);return}
   capT=setTimeout(stopNow,9000);setTimeout(()=>{if(!heard&&!ended)stopNow()},6000)}
 function setLang(l){micLang=l;LS.set('micLang',l);misses=0;drawLangBtns();drawMicStatus();toast(l==='hi-IN'?'Listening in Hindi':'Listening in English (India) — say Roman words')}
@@ -623,9 +633,10 @@ const CMDS=[
 ];
 $('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.id}"><span class="hi">${c.hi}</span><span>${c.rom} · ${c.en}</span></button>`).join('');
 const hero=$('dragon');let dT;
-function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms)}
+let bT;function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms);clearTimeout(bT);bT=setTimeout(()=>{if(hero.className.includes('idle'))showTargetBubble()},ms+3500)}
 function bubble(hi,rom,en){reg(hi,rom);$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
 let TARGET=null;
+function showTargetBubble(){if(TARGET)bubble('बोलो: '+TARGET.hi+'!',`Bolo: "${TARGET.rom}"`,'Say it to make me '+TARGET.en.toLowerCase()+'!')}
 function nextTarget(){const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TARGET);TARGET=pick(pool.length?pool:CMDS);
   $('trySay').innerHTML=`<span class="spk"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><span class="lbl">SAY THIS to your dragon</span><span class="hi">${esc(TARGET.hi)}</span><span class="rom">"${esc(TARGET.rom)}" · ${esc(TARGET.en)}</span></span>`}
 $('trySay').onclick=()=>{ac();speak(TARGET.hi,null,TARGET.rom)};
@@ -852,6 +863,90 @@ function endQuiz(){const right=QR.res.filter(x=>x==='r'||x==='c').length,said=QR
   $('qs').innerHTML=`<div style="text-align:center"><p class="en" style="margin:0">${champ?'QUIZ CHAMPION! · क्विज़ चैंपियन!':'Round complete!'}</p><p style="font-size:56px;font-weight:800;margin:0;color:var(--orangeD)">${QR.pts} pts</p><p>${right}/10 right · ${said} said out loud${nb?' · NEW BEST!':''}${champ?' · +10 gems':''}</p><button class="btn o" type="button" id="qAgain" style="font-size:20px">Play again</button></div>`;
   if(champ)speak('शाबाश! क्विज़ चैंपियन!',null,'Shaabaash! Quiz champion!');QR=null;$('qAgain').onclick=()=>newQuiz()}
 for(const q of QZ)for(const o of q){const x=o.split('|');reg(x[0],x[1])}
+
+/* ---------- family talk ---------- */
+const FAM=[
+ {id:'mama',voice:{g:'f',pitch:1.2,rate:.92},name:'Mama',hi:'मम्मा',col:'#ff6fa8',av:'<circle cx="50" cy="56" r="27" fill="#c98e5a"/><path d="M20 58q0-40 30-40t30 40q-6-26-30-26T20 58z" fill="#2b1d14"/><circle cx="50" cy="40" r="3" fill="#ff4b4b"/><circle cx="41" cy="58" r="3.5" fill="#333"/><circle cx="59" cy="58" r="3.5" fill="#333"/><path d="M42 69q8 6 16 0" stroke="#b03a4a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  scenes:[{t:'Breakfast · नाश्ता',lines:[[['गुड मॉर्निंग! नाश्ते में क्या खाओगे?','Good morning! Naashte mein kya khaaoge?','Good morning! What will you have for breakfast?'],[['मुझे डोसा चाहिए।','Mujhe dosa chaahiye.','I want dosa.'],['मुझे टोस्ट चाहिए।','Mujhe toast chaahiye.','I want toast.'],['मुझे अप्पम चाहिए।','Mujhe appam chaahiye.','I want appam.']]],
+    [['दूध पियोगे या जूस?','Doodh piyoge ya juice?','Milk or juice?'],[['दूध, प्लीज़।','Doodh, please.','Milk, please.'],['जूस, प्लीज़।','Juice, please.','Juice, please.']]],
+    [['स्कूल बैग तैयार है?','School bag taiyaar hai?','Is your school bag ready?'],[['हाँ, तैयार है।','Haan, taiyaar hai.','Yes, it is ready.'],['नहीं, अभी नहीं।','Nahin, abhi nahin.','No, not yet.']]]],
+   end:['शाबाश! तुम्हारा दिन अच्छा हो!','Shaabaash! Tumhaara din achchha ho!','Well done! Have a good day!'],real:['मम्मा, मुझे भूख लगी है!','Mama, mujhe bhookh lagi hai!','Mama, I am hungry!']},
+   {t:'After school · स्कूल के बाद',lines:[[['स्कूल कैसा था?','School kaisa tha?','How was school?'],[['अच्छा था।','Achchha tha.','It was good.'],['बहुत मज़ेदार था!','Bahut mazedaar tha!','It was really fun!'],['थोड़ा बोरिंग था।','Thoda boring tha.','A bit boring.']]],
+    [['होमवर्क है?','Homework hai?','Do you have homework?'],[['हाँ, हिंदी का होमवर्क है।','Haan, Hindi ka homework hai.','Yes, Hindi homework.'],['नहीं, आज नहीं है।','Nahin, aaj nahin hai.','No, not today.']]],
+    [['क्या खाना है?','Kya khaana hai?','What do you want to eat?'],[['मुझे मैगी चाहिए!','Mujhe Maggi chaahiye!','I want Maggi!'],['मुझे फल चाहिए।','Mujhe phal chaahiye.','I want fruit.']]]],
+   end:['ठीक है! पहले होमवर्क, फिर खेल!','Theek hai! Pehle homework, phir khel!','Okay! Homework first, then play!'],real:['मम्मा, आज स्कूल अच्छा था!','Mama, aaj school achchha tha!','Mama, school was good today!']}]},
+ {id:'dada',voice:{g:'m',pitch:.75,rate:.9},name:'Dada',hi:'दादा',col:'#1cb0f6',av:'<circle cx="50" cy="56" r="27" fill="#b9814f"/><path d="M24 48q4-26 26-26t26 26q-8-14-26-14T24 48z" fill="#1d1d1d"/><path d="M38 66q12 8 24 0" stroke="#1d1d1d" stroke-width="4" fill="none"/><circle cx="41" cy="56" r="3.5" fill="#333"/><circle cx="59" cy="56" r="3.5" fill="#333"/><rect x="34" y="50" width="14" height="10" rx="3" fill="none" stroke="#333" stroke-width="2"/><rect x="52" y="50" width="14" height="10" rx="3" fill="none" stroke="#333" stroke-width="2"/>',
+  scenes:[{t:'Play time · खेल का समय',lines:[[['चलो, खेलने चलें?','Chalo, khelne chalein?','Shall we go and play?'],[['हाँ, चलो!','Haan, chalo!','Yes, let\'s go!'],['पाँच मिनट बाद।','Paanch minute baad.','In five minutes.']]],
+    [['क्या खेलोगे?','Kya kheloge?','What will you play?'],[['फ़ुटबॉल खेलेंगे।','Football khelenge.','Let\'s play football.'],['साइकिल चलाएँगे।','Cycle chalaayenge.','Let\'s ride bikes.']]],
+    [['कौन जीतेगा?','Kaun jeetega?','Who will win?'],[['मैं जीतूँगा!','Main jeetoonga!','I will win!'],['आप जीतोगे।','Aap jeetoge.','You will win.']]]],
+   end:['देखते हैं! चलो, जूते पहनो!','Dekhte hain! Chalo, joote pehno!','We\'ll see! Put your shoes on!'],real:['दादा, चलो खेलते हैं!','Dada, chalo khelte hain!','Dada, let\'s play!']},
+   {t:'Bedtime · सोने का समय',lines:[[['सोने का समय! दाँत साफ़ किए?','Sone ka samay! Daant saaf kiye?','Bedtime! Brushed your teeth?'],[['हाँ, कर लिए।','Haan, kar liye.','Yes, done.'],['अभी करता हूँ।','Abhi karta hoon.','Doing it now.']]],
+    [['कहानी सुनोगे?','Kahaani sunoge?','Want a story?'],[['हाँ, हनुमान की कहानी!','Haan, Hanuman ki kahaani!','Yes, a Hanuman story!'],['नहीं, मुझे नींद आ रही है।','Nahin, mujhe neend aa rahi hai.','No, I am sleepy.']]],
+    [['शुभ रात्रि, बेटा!','Shubh raatri, beta!','Good night, son!'],[['शुभ रात्रि, दादा!','Shubh raatri, Dada!','Good night, Dada!']]]],
+   end:['मीठे सपने!','Meethe sapne!','Sweet dreams!'],real:['शुभ रात्रि, दादा!','Shubh raatri, Dada!','Good night, Dada!']}]},
+ {id:'ammachi',voice:{g:'f',pitch:1.05,rate:.78},name:'Ammachi',hi:'अम्माची',col:'#a560e8',av:'<circle cx="50" cy="56" r="27" fill="#c98e5a"/><path d="M22 52q2-30 28-30t28 30q-6-18-28-18T22 52z" fill="#d9d9d9"/><circle cx="50" cy="22" r="8" fill="#d9d9d9"/><circle cx="41" cy="56" r="7" fill="none" stroke="#333" stroke-width="2"/><circle cx="59" cy="56" r="7" fill="none" stroke="#333" stroke-width="2"/><circle cx="41" cy="56" r="2.5" fill="#333"/><circle cx="59" cy="56" r="2.5" fill="#333"/><path d="M42 70q8 6 16 0" stroke="#7a3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  scenes:[{t:'Phone call · फ़ोन पर',lines:[[['हैलो बेटा! कैसे हो?','Hello beta! Kaise ho?','Hello dear! How are you?'],[['मैं ठीक हूँ, अम्माची। आप कैसे हो?','Main theek hoon, Ammachi. Aap kaise ho?','I\'m fine, Ammachi. How are you?'],['मैं अच्छा हूँ!','Main achchha hoon!','I\'m good!']]],
+    [['खाना खाया?','Khaana khaaya?','Have you eaten?'],[['हाँ, खा लिया।','Haan, kha liya.','Yes, I ate.'],['अभी खाऊँगा।','Abhi khaaoonga.','I\'ll eat now.']]],
+    [['मुझसे मिलने कब आओगे?','Mujhse milne kab aaoge?','When will you come to see me?'],[['जल्दी आऊँगा!','Jaldi aaoonga!','I\'ll come soon!'],['छुट्टियों में आऊँगा।','Chhuttiyon mein aaoonga.','I\'ll come in the holidays.']]],
+    [['अपना ध्यान रखना!','Apna dhyaan rakhna!','Take care of yourself!'],[['आप भी, अम्माची! बाय!','Aap bhi, Ammachi! Bye!','You too, Ammachi! Bye!']]]],
+   end:['बहुत प्यार, मेरे बच्चे!','Bahut pyaar, mere bachche!','Lots of love, my child!'],real:['अम्माची, मैं ठीक हूँ। आप कैसे हो?','Ammachi, main theek hoon. Aap kaise ho?','Ammachi, I\'m fine. How are you?']},
+   {t:'Cooking payasam · पायसम',lines:[[['आज मैं पायसम बना रही हूँ! तुम्हें मीठा पसंद है?','Aaj main payasam bana rahi hoon! Tumhe meetha pasand hai?','I\'m making payasam today! Do you like sweets?'],[['हाँ, बहुत पसंद है!','Haan, bahut pasand hai!','Yes, I love them!']]],
+    [['मेरी मदद करोगे?','Meri madad karoge?','Will you help me?'],[['हाँ, ज़रूर!','Haan, zaroor!','Yes, of course!'],['मैं चम्मच लाता हूँ।','Main chammach laata hoon.','I\'ll bring the spoon.']]],
+    [['कितनी चीनी डालूँ?','Kitni cheeni daaloon?','How much sugar shall I add?'],[['थोड़ी सी।','Thodi si.','Just a little.'],['बहुत सारी!','Bahut saari!','Lots!']]]],
+   end:['वाह! तुम तो अच्छे रसोइया हो!','Waah! Tum to achchhe rasoiya ho!','Wow! You\'re a good cook!'],real:['अम्माची, मुझे पायसम बहुत पसंद है!','Ammachi, mujhe payasam bahut pasand hai!','Ammachi, I love payasam!']}]},
+ {id:'appacha',voice:{g:'m',pitch:.65,rate:.78},name:'Appacha',hi:'अप्पाचा',col:'#2f9e5a',av:'<circle cx="50" cy="56" r="27" fill="#b9814f"/><path d="M26 44q6-18 24-18t24 18" stroke="#e0e0e0" stroke-width="6" fill="none"/><path d="M36 68q14 10 28 0" stroke="#e0e0e0" stroke-width="6" fill="none"/><circle cx="41" cy="55" r="3.5" fill="#333"/><circle cx="59" cy="55" r="3.5" fill="#333"/>',
+  scenes:[{t:'Morning walk · सुबह की सैर',lines:[[['चलो, सुबह की सैर पर चलते हैं!','Chalo, subah ki sair par chalte hain!','Let\'s go for a morning walk!'],[['हाँ, अप्पाचा, चलो!','Haan, Appacha, chalo!','Yes, Appacha, let\'s go!']]],
+    [['देखो, पेड़ पर क्या है?','Dekho, ped par kya hai?','Look, what\'s on the tree?'],[['एक चिड़िया है!','Ek chidiya hai!','A bird!'],['एक बंदर है!','Ek bandar hai!','A monkey!']]],
+    [['थक गए?','Thak gaye?','Tired?'],[['नहीं, मैं ठीक हूँ।','Nahin, main theek hoon.','No, I\'m fine.'],['हाँ, थोड़ा थक गया।','Haan, thoda thak gaya.','Yes, a little tired.']]]],
+   end:['चलो, घर चलकर चाय पीते हैं!','Chalo, ghar chalkar chaay peete hain!','Let\'s go home and have tea!'],real:['अप्पाचा, चलो सैर पर चलते हैं!','Appacha, chalo sair par chalte hain!','Appacha, let\'s go for a walk!']},
+   {t:'Old stories · पुरानी बातें',lines:[[['जब मैं छोटा था, हमारे पास टीवी नहीं था!','Jab main chhota tha, hamaare paas TV nahin tha!','When I was small, we had no TV!'],[['सच में? फिर आप क्या करते थे?','Sach mein? Phir aap kya karte the?','Really? Then what did you do?']]],
+    [['हम बाहर खेलते थे और कहानियाँ सुनते थे। तुम्हें कौन-सी कहानी पसंद है?','Hum baahar khelte the aur kahaaniyaan sunte the. Tumhe kaun-si kahaani pasand hai?','We played outside and listened to stories. Which story do you like?'],[['मुझे महाभारत पसंद है।','Mujhe Mahabharat pasand hai.','I like the Mahabharata.'],['मुझे सिकंदर की कहानी पसंद है।','Mujhe Sikandar ki kahaani pasand hai.','I like the story of Alexander.']]],
+    [['अगली बार तुम मुझे कहानी सुनाना!','Agli baar tum mujhe kahaani sunaana!','Next time, you tell me a story!'],[['ठीक है, अप्पाचा!','Theek hai, Appacha!','Okay, Appacha!']]]],
+   end:['शाबाश, मेरे शेर!','Shaabaash, mere sher!','Well done, my lion!'],real:['अप्पाचा, मुझे एक कहानी सुनाओ!','Appacha, mujhe ek kahaani sunaao!','Appacha, tell me a story!']}]}];
+for(const f of FAM){reg(f.hi,f.name);for(const s of f.scenes){reg(s.end[0],s.end[1]);reg(s.real[0],s.real[1]);for(const[l,h]of s.lines){reg(l[0],l[1]);for(const x of h)reg(x[0],x[1])}}}
+/* real family voices (IndexedDB) */
+let VKEYS=new Set();const vk=(fid,txt)=>fid+':'+txt;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('dq_voices',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function vPut(k,b){const d=await idb();await new Promise(r=>{const tx=d.transaction('v','readwrite');tx.objectStore('v').put(b,k);tx.oncomplete=r;tx.onerror=r});VKEYS.add(k)}
+async function vGet(k){const d=await idb();return new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+idb().then(d=>{const q=d.transaction('v').objectStore('v').getAllKeys();q.onsuccess=()=>{VKEYS=new Set(q.result);drawFam()}}).catch(()=>{});
+let famAudio=new Audio();
+async function famSay(fid,l,onend){if(VKEYS.has(vk(fid,l[0]))){try{const b=await vGet(vk(fid,l[0]));if(b){famAudio.src=URL.createObjectURL(b);famAudio.onended=()=>onend&&onend();await famAudio.play();return}}catch(e){}}speak(l[0],onend,l[1],(FAM.find(x=>x.id===fid)||{}).voice)}
+function drawFam(){$('famGrid').innerHTML=FAM.map(f=>{const n=f.scenes.reduce((a,s,i)=>a+((S.famDone||{})[f.id+i]?1:0),0);const rec=f.scenes.some(s=>s.lines.some(([l])=>VKEYS.has(vk(f.id,l[0]))));
+  return `<button class="tcard" data-f="${f.id}"><svg viewBox="0 0 100 100">${f.av}</svg><b>${f.name}</b><span class="hi">${f.hi}</span><small>${f.scenes.map(s=>s.t.split(' · ')[0]).join(' · ')}</small><span class="done">${n}/${f.scenes.length} scenes${rec?' · real voice':''}</span></button>`}).join('');
+  $('vrWho').innerHTML=FAM.map(f=>`<button class="btn ${f.id===vrWho?'on':''}" type="button" data-v="${f.id}">${f.name}</button>`).join('');drawVR()}
+$('famGrid').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;ac();const f=FAM.find(x=>x.id===b.dataset.f);const done=S.famDone||{};let si=f.scenes.findIndex((s,i)=>!done[f.id+i]);if(si<0)si=Math.floor(Math.random()*f.scenes.length);openFam(f,si)});
+function openFam(f,si){const sc=f.scenes[si];CH={fam:f,sc,si,step:0,tries:0,replies:0};$('ov').hidden=false;document.body.style.overflow='hidden';
+  $('pg').className='page chatpg';$('pg').innerHTML=`<div class="chathead" style="--hc:${f.col}"><svg viewBox="0 0 100 100">${f.av}</svg><div><b>${f.name} · ${f.hi}</b><span>${esc(sc.t)}</span></div><button class="btn x" type="button">Bye!</button></div>
+   <div class="msgs" id="msgs" aria-live="polite"></div>
+   <div class="chatfoot"><div class="hints" id="hints"></div><div class="footrow"><button class="minimic" type="button" id="chatMic" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="chatHeard">Tap a reply to hear it, then tap the mic and say it</span><button class="langbtn" type="button"></button>
+   <form id="chatType" hidden><input autocomplete="off" enterkeyhint="send" placeholder="Type in Hindi or Hinglish…" aria-label="Type your reply"><button class="btn g">Send</button></form></div></div>`;
+  drawLangBtns();$('chatMic').onclick=()=>listen($('chatMic'),$('chatHeard'),famHeard);
+  $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){logSaid(v,true);famHeard([v]);i.value=''}};
+  if(!micOK){$('chatType').hidden=false;$('chatHeard').hidden=true}famStep()}
+function famLine(l){const d=msg(l),id=CH.fam.id;d.querySelector('.say').onclick=()=>famSay(id,l);famSay(id,l)}
+function famStep(){const{fam,sc,step}=CH;if(step>=sc.lines.length){famLine(sc.end);
+    S.famDone=S.famDone||{};S.famDone[fam.id+CH.si]=true;addXP(20);addGems(4,$('msgs'));sfx.win();burst();gameDone();save();
+    const d=document.createElement('div');d.className='m win';d.innerHTML=`<span class="hi">Now say it to the REAL ${esc(fam.name)}!</span><span class="hi" style="font-size:26px;color:var(--grassD)">${esc(sc.real[0])}</span><span class="rom">${esc(sc.real[1])}</span><span class="en">${esc(sc.real[2])}</span><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="realHear">Hear it</button><button class="btn g" type="button" id="realOk">${esc(fam.name)} heard it! (+big reward)</button></div>`;
+    $('msgs').append(d);$('msgs').scrollTop=1e6;setHints([]);$('realHear').onclick=()=>speak(sc.real[0],null,sc.real[1]);
+    $('realOk').onclick=()=>{$('realOk').disabled=true;rollDay();S.q.talk+=3;addTalk(4);win($('realOk'),25,8,{say:true});thunder();pop('REAL HINDI!','You spoke to '+fam.name+'! +gems','gold');touchStreak();save();drawQuests()};drawFam();return}
+  CH.tries=0;const[l,h]=sc.lines[step];famLine(l);setHints(h)}
+function famHeard(alts){if(!alts||!alts.length)return;msg(alts[0],true);const[l,h]=CH.sc.lines[CH.step];const s=bestScore(alts,h.flatMap(x=>[x[0],x[1]]));CH.tries++;
+  if(s>=.45||CH.tries>=2||alts[0].trim().split(/\s+/).length>=3){reward($('chatMic'),s<.45);const ack=pick([['अच्छा!','Achchha!','Okay!'],['वाह!','Waah!','Wow!'],['ठीक है!','Theek hai!','Alright!'],['बहुत अच्छे!','Bahut achchhe!','Very good!']]);
+    setTimeout(()=>{famLine(ack);CH.step++;setTimeout(famStep,1600)},400)}
+  else{miss();famLine(['फिर से बोलो?','Phir se bolo?','Say it again?'])}}
+/* recorder for family voices */
+let vrWho='mama',vrRec=null;
+function drawVR(){const f=FAM.find(x=>x.id===vrWho);const lines=[];for(const s of f.scenes){for(const[l]of s.lines)lines.push(l);lines.push(s.end)}
+  $('vrLines').innerHTML=lines.map((l,i)=>`<div class="vrl"><div><span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span> ${VKEYS.has(vk(f.id,l[0]))?'<span class="ok">✓ your voice saved</span>':''}</div><div class="row"><button class="btn" type="button" data-vp="${i}">Play</button><button class="rec" type="button" data-vr="${i}" aria-label="Record"><span></span></button></div></div>`).join('');$('vrLines')._lines=lines}
+$('vrWho').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;vrWho=b.dataset.v;drawFam()};
+$('vrLines').addEventListener('click',async e=>{const lines=$('vrLines')._lines;const p=e.target.closest('[data-vp]'),r=e.target.closest('[data-vr]');
+  if(p){famSay(vrWho,lines[+p.dataset.vp])}
+  if(r){if(vrRec){vrRec.stop();return}const l=lines[+r.dataset.vr];if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording needs Safari');return}
+    audioMode('play-and-record');let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){toast('Microphone not allowed');wakeAudio();return}
+    const type=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'audio/webm';const mr=new MediaRecorder(st,{mimeType:type});const ch=[];mr.ondataavailable=x=>ch.push(x.data);
+    mr.onstop=async()=>{st.getTracks().forEach(x=>x.stop());vrRec=null;r.classList.remove('on');wakeAudio();await vPut(vk(vrWho,l[0]),new Blob(ch,{type}));toast('Saved! The game will use your voice.');drawFam()};
+    mr.start();vrRec=mr;r.classList.add('on');toast('Recording… say the line, then tap again');setTimeout(()=>{if(vrRec===mr)mr.stop()},15000)}});
 
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
@@ -1116,7 +1211,7 @@ for(const d of DUEL)reg(d[0],d[1]);for(const w of SC)reg(w[0],w[1]);reg('शा�
 
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawReport();if(!CUR){drawWho();$('who').hidden=false}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawReport();if(!CUR){drawWho();$('who').hidden=false}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
