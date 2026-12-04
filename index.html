@@ -64,7 +64,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 
 <style>
 .hero{position:relative;background:linear-gradient(var(--sky),var(--sky2) 70%);overflow:hidden}
-.hero svg.scene{display:block;width:100%;height:clamp(300px,40vw,500px)}
+.hero svg.scene{display:block;width:100%;height:clamp(250px,32vw,430px)}
 .cloud{animation:drift 40s linear infinite}.cloud.c2{animation-duration:60s}
 @keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1100px)}}
 .bubble{position:absolute;top:clamp(12px,3vw,26px);left:50%;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px 20px;text-align:center;width:max-content;max-width:min(92%,540px);box-shadow:0 6px 0 rgba(0,0,0,.08);border:3px solid #fff}
@@ -153,7 +153,8 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </section>
 <div class="micbar">
   <button class="bigmic" id="mainMic" type="button" aria-label="Tap and speak Hindi"><svg><use href="#g-mic"/></svg></button>
-  <div class="miclbl">बोलो! Bolo!</div>
+  <button class="trysay" type="button" id="trySay" aria-label="Hear the word to say"></button>
+  <div class="miclbl">बोलो! Bolo!</div><div class="combo" id="comboT"></div>
   <div class="heard" id="mainHeard" aria-live="polite"></div>
   <button class="langbtn" type="button"></button>
   <div class="micnote" id="mainNote" hidden></div>
@@ -382,6 +383,17 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
 .footrow{display:flex;align-items:center;gap:12px}
 .footrow .heard{flex:1;text-align:left;padding:0}
 .footrow form{display:flex;gap:6px;flex:1}.footrow input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:85;background:#fff;border-radius:24px;padding:14px 26px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.15);border:4px solid var(--grass);animation:popin 1.9s ease forwards;pointer-events:none;max-width:90vw}
+.pop b{display:block;font-size:clamp(28px,5vw,44px);line-height:1.1;color:var(--grassD)}.pop span{font-weight:800;font-size:20px;color:var(--orangeD)}
+.pop.gold{border-color:var(--gold);background:#fff8d6}.pop.gold b{color:#c27c00}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{transform:translate(-50%,-50%) scale(1.12);opacity:1}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+.flash{position:fixed;inset:0;z-index:84;pointer-events:none;display:grid;place-items:center;animation:flash 1.2s ease-out forwards}.flash svg{width:min(40vw,260px);animation:bolt .5s ease-out}
+@keyframes flash{0%{background:rgba(255,255,255,.95)}15%{background:rgba(255,240,150,.6)}100%{background:transparent;opacity:0}}@keyframes bolt{from{transform:translateY(-60vh) scale(1.4)}}
+.shake{animation:shake .08s linear 6}
+.trysay{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--gold);border-radius:20px;padding:8px 16px;box-shadow:0 4px 0 #f0e2b0;cursor:pointer;max-width:92vw}
+.trysay .lbl{font-size:13px;font-weight:800;color:var(--orangeD);text-transform:none}.trysay .hi{font-size:clamp(30px,5vw,40px);font-weight:800;line-height:1.1;display:block}
+.trysay .rom{font-size:17px;font-style:normal;font-weight:700;color:var(--blueD)}.trysay .spk{width:46px;height:46px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}
+.combo{font-weight:800;color:var(--orangeD);min-height:24px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;font-weight:800;padding:10px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.2);animation:pop .3s;max-width:92vw;text-align:center}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80;width:100%;height:100%}
 .flygem{position:fixed;z-index:81;width:30px;height:30px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-0.3,.7,1),opacity .8s}
@@ -428,7 +440,8 @@ function drawTop(){$('sStreak').textContent=S.streak;$('sGems').textContent=S.ge
 let AC=null;function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,t0,d,type='sine',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 const sfx={good(){tone(660,0,.15,'triangle');tone(990,.1,.25,'triangle')},coin(){tone(1320,0,.08,'square',.08);tone(1760,.07,.2,'square',.08)},bad(){tone(300,0,.18,'sine',.12);tone(240,.12,.25,'sine',.1)},
-  listen(){tone(520,0,.1,'sine',.12);tone(780,.08,.12,'sine',.12)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.16))},
+  listen(){tone(520,0,.1,'sine',.12);tone(780,.08,.12,'sine',.12)},
+  thunder(){const a=ac();if(!a)return;const L=a.sampleRate*1.6,b=a.createBuffer(1,L,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++){const k=i/L;d[i]=(Math.random()*2-1)*(k<.05?1:Math.pow(1-k,2))}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.6;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();[784,988,1175,1568].forEach((q,i)=>tone(q,.25+i*.09,.35,'triangle',.14))},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.16))},
   roar(){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=500;g.gain.value=.35;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}};
 const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(x=innerWidth/2,y=innerHeight/3,n=70){if(reduce)return;fx.width=innerWidth;fx.height=innerHeight;const C=['#58cc02','#1cb0f6','#ffc800','#ff9600','#ff4b4b','#ce82ff'];
@@ -439,6 +452,16 @@ function flyGems(from,n){sfx.coin();if(reduce)return;const t=$('pGems').getBound
   for(let i=0;i<n;i++){const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','flygem');g.innerHTML='<use href="#g-gem"/>';const sx=f.left+f.width/2+(Math.random()-.5)*60,sy=f.top+f.height/2+(Math.random()-.5)*30;
     g.style.left=sx+'px';g.style.top=sy+'px';document.body.append(g);setTimeout(()=>{g.style.transform=`translate(${t.left+10-sx}px,${t.top+4-sy}px) scale(.7)`;g.style.opacity='.3'},40+i*70);setTimeout(()=>g.remove(),1000+i*70)}}
 
+/* ---------- celebrations ---------- */
+let COMBO=0;const PRAISE=[['शाबाश','Shaabaash'],['वाह! कमाल','Waah! Kamaal'],['बहुत बढ़िया','Bahut badhiya'],['ज़बरदस्त','Zabardast'],['एकदम सही','Ekdam sahi'],['क्या बात है','Kya baat hai']];
+function pop(big,small,cls){document.querySelectorAll('.pop').forEach(x=>x.remove());const d=document.createElement('div');d.className='pop '+(cls||'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=big;d.querySelector('span').textContent=small||'';document.body.append(d);setTimeout(()=>d.remove(),1900)}
+function thunder(){sfx.thunder();if(!reduce){const f=document.createElement('div');f.className='flash';f.innerHTML='<svg viewBox="0 0 100 200"><path d="M60 0L10 110h34L30 200 90 70H54L72 0z" fill="#ffe14d" stroke="#ff9600" stroke-width="5" stroke-linejoin="round"/></svg>';document.body.append(f);setTimeout(()=>f.remove(),1200);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),500)}}
+function win(from,xp,gems,opts={}){COMBO++;const mult=Math.min(3,1+Math.floor((COMBO-1)/2));const X=Math.round(xp*mult*(opts.half?.5:1));addXP(X);
+  let G=gems+(COMBO%3===0?5:0);if(G)addGems(G,from);const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?S.kid:'';
+  if(COMBO%3===0){thunder();pop('THUNDER STRIKE!',`${COMBO} in a row · +${X} XP · +${G} gems`,'gold');burst(innerWidth/2,innerHeight/3,120)}
+  else{sfx.win();pop(`${opts.half?'Close enough! ':''}${pr[1]}${nm?' '+nm:''}!`,`+${X} XP`+(mult>1?`  ×${mult} combo`:'')+(G?`  +${G} gems`:''));burst(innerWidth/2,innerHeight/2.5,50)}
+  if(opts.say)setTimeout(()=>speak(pr[0]+(nm?' '+nm:'')+'!',null,pr[1]),350);return X}
+function miss(){if(COMBO>=3)toast('Combo ended at '+COMBO+' — start a new one!');COMBO=0;sfx.bad()}
 /* ---------- voice out ---------- */
 let voices=[],hiVoice=null;
 function rankVoice(v){let r=0;if(/premium/i.test(v.name))r+=4;if(/enhanced|neural|natural/i.test(v.name))r+=3;if(/google/i.test(v.name))r+=1;return r}
@@ -498,7 +521,18 @@ document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setLang(mi
 function drawMicStatus(){$('micStatus').textContent=(micOK?'Ready. Listening language: '+(micLang==='hi-IN'?'Hindi (hi-IN)':'Indian English (en-IN)')+'.':'Not available here — '+micWhy+' Typing works as a backup.')+(lastErr?' Last error: '+lastErr+'.':'')}
 const norm=s=>String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const kn=k=>String(k).toLowerCase().normalize('NFC');
-const has=(alts,keys)=>alts.some(a=>{const n=' '+norm(a)+' ';return keys.some(k=>n.includes(kn(k)))});
+const DV={'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऑ':'o'},DM={'ा':'aa','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॉ':'o','ॅ':'e'},
+ DC={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'},NUK={d:'r',dh:'rh',j:'z',ph:'f',k:'q',kh:'kh',g:'g'};
+function translit(s){s=String(s).normalize('NFD');let o='',pa=false,last='';
+  for(const ch of s){if(DC[ch]){if(pa)o+='a';last=DC[ch];o+=last;pa=true}else if(DM[ch]){pa=false;o+=DM[ch]}else if(ch==='्'){pa=false}else if(ch==='़'){if(NUK[last]){o=o.slice(0,-last.length)+NUK[last];last=NUK[last]}}
+   else if(DV[ch]){if(pa)o+='a';pa=false;o+=DV[ch]}else if(ch==='ं'||ch==='ँ'){if(pa)o+='a';pa=false;o+='n'}else if(ch==='ः'){o+='h'}else{pa=false;o+=ch}}return o}
+function pn(s){let x=String(s).toLowerCase();if(/[ऀ-ॿ]/.test(x))x=translit(x);
+  return x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,' ').replace(/ph/g,'f').replace(/w/g,'v').replace(/z/g,'j').replace(/q/g,'k').replace(/ck/g,'k').replace(/([bcdgjkpt])h/g,'$1').replace(/th/g,'t').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function score(utt,target){const T=pn(target),tw=T.split(' ').length,tt=T.replace(/ /g,'');if(tt.length<2)return 0;const U=pn(utt).split(' ').filter(Boolean);let best=0;
+  for(let w=Math.max(1,tw-1);w<=tw+1;w++)for(let i=0;i+w<=Math.max(U.length,w);i++){const seg=U.slice(i,i+w).join('');if(!seg)continue;best=Math.max(best,1-lev(seg,tt)/Math.max(seg.length,tt.length))}return best}
+function bestScore(alts,keys){let b=0;for(const a of alts)for(const k of keys){const n=' '+norm(a)+' ';if(n.includes(kn(k)))return 1;if(pn(k).replace(/ /g,'').length>=3)b=Math.max(b,score(a,k))}return b}
+const has=(alts,keys,th=0.6)=>bestScore(alts,keys)>=th;
 /* typed fallback helper: shows a type box when mic can't work */
 function showType(form,note,why){if(note){note.textContent=why;note.hidden=false}form.hidden=false;form.querySelector('input').focus()}
 
@@ -517,13 +551,19 @@ $('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.i
 const hero=$('dragon');let dT;
 function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms)}
 function bubble(hi,rom,en){reg(hi,rom);$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
-function doCmd(c,from){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();else sfx.good();setTimeout(()=>speak(c.r[0]),300);
-  rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,2);
-  if(repeat){toast('Try a DIFFERENT order for XP!')}else if(S.q.cmdXP<20){S.q.cmdXP++;addXP(4);if(S.q.cmdXP%3===0)addGems(1,from)}else toast('Dragon is tired of orders today — try a chat or a story!');
-  touchStreak();save();drawQuests()}
+let TARGET=null;
+function nextTarget(){const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TARGET);TARGET=pick(pool.length?pool:CMDS);
+  $('trySay').innerHTML=`<span class="spk"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><span class="lbl">SAY THIS to your dragon</span><span class="hi">${esc(TARGET.hi)}</span><span class="rom">"${esc(TARGET.rom)}" · ${esc(TARGET.en)}</span></span>`}
+$('trySay').onclick=()=>{ac();speak(TARGET.hi,null,TARGET.rom)};
+function drawCombo(){$('comboT').textContent=COMBO>=2?`${COMBO} in a row! ${COMBO%3===2?'One more for THUNDER!':''}`:''}
+function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();setTimeout(()=>speak(c.r[0],null,c.r[1]),900);
+  rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,3);
+  if(repeat){sfx.good();toast('Your dragon did it! New orders earn XP — try the gold one.')}else if(S.q.cmdXP<40){S.q.cmdXP++;win(from,c===TARGET?6:4,1,{half:close})}else toast('Dragon is sleepy from orders — try a chat or story for XP!');
+  nextTarget();drawCombo();touchStreak();save();drawQuests()}
 $('cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CMDS.find(x=>x.id===b.dataset.c);ac();speak(c.hi);bubble(c.hi+'?','Now SAY "'+c.rom+'" — tap the green mic!','Tapping only plays the word. Speaking earns XP.')});
 function dragonHeard(alts,why){if(alts===null){showType($('mainType'),$('mainNote'),why);return}if(!alts.length)return;
-  const c=CMDS.find(c=>has(alts,c.keys));if(c)doCmd(c,$('mainMic'));else{sfx.bad();mood('sit',1200);bubble('हम्म? समझ नहीं आया!','Hmm? Samajh nahin aaya!','I didn\'t get that. Try one of the orders below — like "udo"!')}}
+  let best=null,bs=0;for(const c of CMDS){const s=bestScore(alts,c.keys.concat([c.rom,c.hi]));if(s>bs){bs=s;best=c}}
+  if(best&&bs>=.5)doCmd(best,$('mainMic'),bs<.7);else{miss();drawCombo();mood('sit',1200);bubble('हम्म? फिर से बोलो!','Hmm? Phir se bolo!','Almost! Tap the gold word to hear it, then say it like that.')}}
 $('mainMic').onclick=()=>listen($('mainMic'),$('mainHeard'),dragonHeard);
 $('mainType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){$('mainHeard').textContent='“'+v+'”';logSaid(v,true);dragonHeard([v]);i.value=''}};
 
@@ -646,17 +686,17 @@ function setHints(list,onTap){const el=$('hints');el.innerHTML='';for(const x of
 function askStep(){const st=DRAGON_CHAT[CH.step];if(!st){const n=NM();say([`आज की बातें बहुत मज़ेदार थीं, ${n}! फिर मिलेंगे!`,`Aaj ki baatein bahut mazedaar thi, ${n}! Phir milenge!`,`That was so much fun, ${n}! See you again!`]);msg(['बातचीत पूरी! Chat complete!','+25 XP · +5 gems','Your dragon will remember what you told it.'],false,'win');
     S.chats++;gameDone();addXP(25);addGems(5,$('msgs'));sfx.win();burst();setHints([]);save();return}
   CH.tries=0;const l=st.ask();say(l);setHints(st.hints)}
-function reward(from){CH.replies++;rollDay();S.q.talk++;addXP(6);if(CH.replies%2===0)addGems(1,from);sfx.good();save();drawQuests()}
+function reward(from,close){CH.replies++;rollDay();S.q.talk++;win(from,6,CH.replies%2===0?1:0,{half:close});save();drawQuests()}
 function chatHeard(alts,why){if(alts===null){$('chatType').hidden=false;$('chatHeard').hidden=true;$('chatType').querySelector('input').focus();return}if(!alts.length)return;
   msg(alts[0],true);
   if(CH.h)return heroAnswer(alts);
   const st=DRAGON_CHAT[CH.step];const r=st.on(alts);
   if(r){reward($('chatMic'));mood(r[3]);setTimeout(()=>{say(r.slice(0,3));CH.step++;setTimeout(askStep,2600)},500)}
-  else{CH.tries++;if(CH.tries>=2){reward($('chatMic'));setTimeout(()=>{say(['कोई बात नहीं! अगला सवाल…','Koi baat nahin! Agla sawaal…','No worries! Next question…']);CH.step++;setTimeout(askStep,2000)},400)}
-   else{sfx.bad();setTimeout(()=>say(['हम्म? फिर से बोलो! नीचे वाले जवाब सुनकर देखो।','Hmm? Phir se bolo! Neeche waale jawaab sunkar dekho.','Hmm? Say it again! Tap an answer below to hear an example.']),400)}}}
+  else{CH.tries++;if(CH.tries>=2){reward($('chatMic'),true);setTimeout(()=>{say(['कोई बात नहीं! अगला सवाल…','Koi baat nahin! Agla sawaal…','No worries! Next question…']);CH.step++;setTimeout(askStep,2000)},400)}
+   else{miss();setTimeout(()=>say(['हम्म? फिर से बोलो! नीचे वाले जवाब सुनकर देखो।','Hmm? Phir se bolo! Neeche waale jawaab sunkar dekho.','Hmm? Say it again! Tap an answer below to hear an example.']),400)}}}
 function drawHeroHints(){const h=CH.h,done=S.asked[h.id]||[];setHints(h.qs.filter(q=>!done.includes(q.id)).concat(h.qs.filter(q=>done.includes(q.id))).map(q=>q.ask))}
-function heroAnswer(alts){const h=CH.h;const q=PRIO.map(id=>h.qs.find(x=>x.id===id)).find(q=>has(alts,q.keys));
-  if(!q){sfx.bad();setTimeout(()=>say(['हम्म… यह सवाल मुश्किल है! नीचे से कोई सवाल पूछो।','Hmm… yeh sawaal mushkil hai! Neeche se koi sawaal poochho.','Hmm… that\'s a tricky one! Ask one of the questions below.']),400);return}
+function heroAnswer(alts){const h=CH.h;let q=PRIO.map(id=>h.qs.find(x=>x.id===id)).find(q=>has(alts,q.keys,.75));if(!q){let bs=0;for(const x of h.qs){const s=bestScore(alts,x.keys.concat([x.ask[1],x.ask[0]]));if(s>bs){bs=s;q=x}}if(bs<.5)q=null}
+  if(!q){miss();setTimeout(()=>say(['हम्म… यह सवाल मुश्किल है! नीचे से कोई सवाल पूछो।','Hmm… yeh sawaal mushkil hai! Neeche se koi sawaal poochho.','Hmm… that\'s a tricky one! Ask one of the questions below.']),400);return}
   reward($('chatMic'));const done=S.asked[h.id]=S.asked[h.id]||[];const fresh=!done.includes(q.id);if(fresh){done.push(q.id);if(q.word&&!S.hoard.some(w=>w[0]===q.word[0])){S.hoard.push(q.word);drawHoard()}}
   setTimeout(()=>{say(q.a);if(fresh&&q.word)setTimeout(()=>msg(['नया शब्द: '+q.word[0],q.word[1]+' = '+q.word[2],'Gold coin added to your hoard!'],false,'win'),300);
     if(fresh&&done.length===h.qs.length){setTimeout(()=>{msg([h.hi+' के सारे सवाल पूछ लिए!','All questions asked!','+30 XP · +10 gems · Interview master!'],false,'win');addXP(30);addGems(10,$('msgs'));sfx.win();burst()},1500)}
@@ -682,8 +722,8 @@ function drawRef(){const{items,i}=REF,pg=$('pg');const head=`<div class="ph"><h3
   const reveal=()=>{if(!shown){shown=true;$('refAns').hidden=false;speak(w[0],null,w[1])}};
   $('refShow').onclick=reveal;$('refNext').onclick=()=>{REF.i++;drawRef()};
   $('refMic').onclick=()=>listen($('refMic'),$('refHeard'),alts=>{if(!alts||!alts.length||done)return;
-    if(has(alts,[w[0],w[1]])){done=true;if(!shown)REF.ok++;$('refFb').textContent=shown?'Good! Say it once more tomorrow.':'शाबाश! You remembered! +5 XP';if(!shown){addXP(5);addGems(1,$('refMic'))}sfx.good();reveal()}
-    else{sfx.bad();$('refFb').textContent='Close! Tap "Show me" to hear it, then say it again.'}})}
+    if(has(alts,[w[0],w[1]],.5)){done=true;if(!shown)REF.ok++;$('refFb').textContent=shown?'Good! Say it once more tomorrow.':'You remembered!';if(!shown)win($('refMic'),5,1,{say:true});else sfx.good();reveal()}
+    else{miss();$('refFb').textContent='Close! Tap "Show me" to hear it, then say it again.'}})}
 
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things in a chat or Time Phone call',5],['learn','Finish a story or get 5 World answers right',5]];
@@ -768,9 +808,8 @@ function renderStep(){const{m,i}=M,n=m.scenes.length,steps=n+2;const head=`<div 
     $('hideEn').onchange=e=>{M.hideEn=e.target.checked;LS.set('hideEn',M.hideEn);renderStep()};
     $('nx').onclick=()=>{if(M.hideEn)addXP(2);M.i++;renderStep()};
     if(sp){let tries=0;const done=(alts,why)=>{const fb=$('spFb');if(alts===null){$('stType').hidden=false;$('stType').querySelector('input').focus();return}if(!alts.length)return;tries++;
-      if(has(alts,sp.keys)){fb.textContent='शाबाश! Perfect Hindi! +10 XP';sfx.good();burst(innerWidth/2,innerHeight/2,40);addXP(10);addGems(2,$('stMic'));$('nx').disabled=false;$('nx').textContent='Next';speak('शाबाश!')}
-      else if(tries>=2){fb.textContent='बहुत अच्छी कोशिश! Great try! +5 XP';addXP(5);$('nx').disabled=false;$('nx').textContent='Next'}
-      else{sfx.bad();fb.textContent='Almost! Tap Listen, then say the Hindi words again.'}};
+      const sc=bestScore(alts,sp.keys.concat([line.rom,line.hi]));if(sc>=.5||tries>=2){const X=win($('stMic'),10,2,{say:true,half:sc<.5});fb.textContent=sc>=.5?'Perfect Hindi! +'+X+' XP':'Close enough! +'+X+' XP';$('nx').disabled=false;$('nx').textContent='Next'}
+      else{miss();fb.textContent='Almost! Tap Listen, then say it again — next try counts.'}};
       $('stMic').onclick=()=>listen($('stMic'),$('stHeard'),done);drawLangBtns();$('stType').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){logSaid(v,true);done([v])}};if(!micOK)$('stType').hidden=false}
   }else if(i===n){const q=m.quiz,[qh,qr,qe]=q[0].split('|');const opts=shuffle(q.slice(1));
     pg.innerHTML=head+`<div class="scene"><span class="hi">${esc(qh)}</span><span class="rom">${esc(qr)}</span><span class="en">${esc(qe)}</span></div><div class="opts">${opts.map(o=>{const[a,b]=o.split('|');return `<button class="btn" type="button" data-o="${esc(o)}"><span class="hi">${esc(a)}</span><span>${esc(b)}</span></button>`}).join('')}</div><p class="fb" id="qFb"></p><div class="nav2"><span></span><button class="btn g" type="button" id="nx" disabled>Claim relic</button></div>`;
@@ -822,7 +861,7 @@ $('exO').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else{sfx.bad();$('exFb').textContent='The answer is '+exAns+'. Say it out loud to remember it!';$('exSay').hidden=false}
   $('exScore').textContent=exRight+' right this session'});
 $('exMic').onclick=()=>listen($('exMic'),$('exSayT'),(alts,why)=>{if(alts===null){$('exSayT').textContent=why;return}if(!alts.length)return;const a=exCur[1].split('|');const keys=[exAns,a[1].split(' (')[0]];
-  if(has(alts,keys)){addGems(2,$('exMic'));addXP(3);sfx.good();$('exSay').hidden=true;$('exFb').textContent='Perfect pronunciation! +2 gems'}else{sfx.bad();$('exSayT').textContent='Close! Say: '+exAns}});
+  if(has(alts,keys,.5)){win($('exMic'),3,2,{say:true});$('exSay').hidden=true;$('exFb').textContent='Great pronunciation!'}else{miss();$('exSayT').textContent='Close! Say: '+exAns}});
 $('exNext').onclick=()=>nextEx();
 
 /* ---------- secret scroll ---------- */
@@ -902,7 +941,7 @@ for(const d of DUEL)reg(d[0],d[1]);for(const w of SC)reg(w[0],w[1]);reg('शा�
 
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();drawReport();if(!CUR){drawWho();$('who').hidden=false}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();drawReport();if(!CUR){drawWho();$('who').hidden=false}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
