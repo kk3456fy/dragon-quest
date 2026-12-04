@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dragon Quest">
+<title>Dragon Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, sunny, game-show fun for an 11-year-old — never babyish: dragons, heroes, gems, leagues.
+   IDEA: a sunny dragon kingdom; every section is a bright game card with chunky buttons, and the dragon reacts to everything.
+   PICTURE: a big live dragon in a sunny sky with drifting clouds and ruins, obeying spoken Hindi; a giant mic button below.
+   COLOUR and TYPE: sky blue, grass green, sunshine gold, flame orange, ruby; white cards; Baloo 2 everywhere (Latin + Devanagari).
+   LAYOUT: sticky stat bar, hero scene + giant mic, then colourful bands; conversations open as full-screen chat. */
+:root{color-scheme:light;--sky:#5ec8f8;--sky2:#c9efff;--grass:#58cc02;--grassD:#46a302;--blue:#1cb0f6;--blueD:#1899d6;--gold:#ffc800;--goldD:#e0a800;--orange:#ff9600;--orangeD:#e07f00;--ruby:#ff4b4b;--rubyD:#d93a3a;--ink:#2b2f3a;--muted:#6b7280;--card:#fff;--bg:#fff9ef;--line:#e5e7eb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+.btn{cursor:pointer;min-height:50px;border:0;border-radius:16px;padding:8px 18px;font-weight:800;font-size:17px;letter-spacing:.02em;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line),0 0 0 2px var(--line) inset;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--line),0 0 0 2px var(--line) inset}
+.btn.g{background:var(--grass);color:#fff;box-shadow:0 4px 0 var(--grassD)}.btn.b{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blueD)}
+.btn.o{background:var(--orange);color:#fff;box-shadow:0 4px 0 var(--orangeD)}.btn.y{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--goldD)}
+.btn.g:active,.btn.b:active,.btn.o:active,.btn.y:active{box-shadow:none}
+.btn:disabled{opacity:.5;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h2{font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.rom{color:var(--muted);font-style:italic;font-size:15px}.en{color:var(--muted);font-size:15px}
+.band{padding:clamp(28px,4vw,52px) max(4vw,16px)}.wrap{max-width:1100px;margin:auto}.lead{color:var(--muted);margin:0 0 18px;max-width:62ch}
+.gem{width:1.1em;height:1.1em;vertical-align:-.18em}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="g-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#3fd0ff"/><path d="M2 9h20L12 21z" fill="#1c8fd6"/><path d="M6 3l3 6h6l3-6z" fill="#a8ecff"/><path d="M9 9l3 12 3-12z" fill="#29b1ec"/></symbol>
+<symbol id="g-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffc800"/></symbol>
+<symbol id="g-xp" viewBox="0 0 24 24"><path d="M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffc800" stroke="#e0a800" stroke-width="1"/></symbol>
+<symbol id="g-mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="g-chest" viewBox="0 0 64 56"><path d="M6 24h52v26a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#b8642a"/><path d="M6 24c0-12 10-20 26-20s26 8 26 20z" fill="#d97b34"/><rect x="6" y="22" width="52" height="6" fill="#ffc800"/><rect x="28" y="4" width="8" height="50" fill="#ffc800"/><rect x="26" y="26" width="12" height="12" rx="2" fill="#7a3d12"/><circle cx="32" cy="31" r="2" fill="#ffc800"/></symbol>
+</defs></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 12px;padding:8px max(4vw,14px);flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:4px;font-weight:800;font-size:18px;border-radius:99px;padding:2px 12px 2px 6px;background:#f3f4f6;white-space:nowrap}
+.pill svg{width:26px;height:26px}.pill.f{color:var(--orange)}.pill.gm{color:var(--blue)}.pill.x{color:var(--goldD)}
+.pill.bump{animation:bump .4s}@keyframes bump{40%{transform:scale(1.25)}}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,14px) 8px;max-width:1100px;margin:auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:5px 12px;border-radius:99px;background:#f3f4f6}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+</style>
+<header class="top">
+  <div class="wrap"><div class="brand" id="brand">Dragon Quest</div>
+    <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
+    <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
+    <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
+  <nav class="nav"><a href="#dragon">Dragon</a><a href="#talk">Talk</a><a href="#quests">Quests</a><a href="#portal">Stories</a><a href="#league">League</a><a href="#explorer">World</a><a href="#scroll">Secret Scroll</a><a href="#hoard">Hoard</a><a href="#shop">Shop</a><a href="#papa">Papa Duel</a><a href="#setup">Parents</a></nav>
+</header>
+
+<style>
+.hero{position:relative;background:linear-gradient(var(--sky),var(--sky2) 70%);overflow:hidden}
+.hero svg.scene{display:block;width:100%;height:clamp(300px,50vh,500px)}
+.cloud{animation:drift 40s linear infinite}.cloud.c2{animation-duration:60s}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1100px)}}
+.bubble{position:absolute;top:clamp(12px,3vw,26px);left:50%;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px 20px;text-align:center;width:max-content;max-width:min(92%,540px);box-shadow:0 6px 0 rgba(0,0,0,.08);border:3px solid #fff}
+.bubble::after{content:"";position:absolute;bottom:-14px;left:50%;border:14px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-14px}
+.bubble .hi{font-size:clamp(22px,4vw,30px);line-height:1.25;display:block;font-weight:800}
+.dname{position:absolute;bottom:14px;left:max(4vw,16px);background:#fff;border-radius:16px;padding:4px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.dname small{display:block;font-size:13px;color:var(--muted);font-weight:700;line-height:1.1}
+/* dragon animation */
+.idle #drg{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+.wing{transform-origin:22% 92%;transform-box:fill-box;animation:flap 1.4s ease-in-out infinite}@keyframes flap{50%{transform:rotate(-16deg) scaleY(.85)}}
+.fly #drg{animation:fly 2.2s ease-in-out}.fly .wing{animation-duration:.3s}
+@keyframes fly{30%{transform:translate(50px,-120px) rotate(-8deg)}70%{transform:translate(-40px,-90px) rotate(6deg)}}
+.spin #drg{animation:spin 1.2s ease-in-out;transform-origin:50% 55%;transform-box:fill-box}@keyframes spin{to{transform:rotate(360deg)}}
+.dance #drg{animation:dance .5s ease-in-out 4}@keyframes dance{25%{transform:rotate(-7deg) translateX(-12px)}75%{transform:rotate(7deg) translateX(12px)}}
+.roar #drg{animation:shake .1s linear 12}@keyframes shake{50%{transform:translateX(5px)}}
+.sit #drg{animation:sit 2s ease-in-out}@keyframes sit{40%,70%{transform:translateY(26px) scaleY(.9)}}
+.happy #drg{animation:hop .45s ease-out 3}@keyframes hop{50%{transform:translateY(-34px)}}
+#flame{opacity:0;transform-origin:0 50%;transform-box:fill-box}
+.fire #flame{animation:flame 1.8s ease-out}@keyframes flame{10%{opacity:1;transform:scaleX(.3)}40%,70%{opacity:1;transform:scaleX(1.1)}100%{opacity:0;transform:scaleX(1.3)}}
+#zzz,#fish,#mouthO,#eyeShut,#blush{opacity:0}
+.sleep #zzz,.sleep #eyeShut{opacity:1}.sleep #eyeOpen{opacity:0}.sleep .wing{animation:none}
+.happy #blush,.dance #blush{opacity:.8}
+.eat #fish{animation:fish 1.6s ease-in}@keyframes fish{0%{opacity:1;transform:translate(120px,-80px)}70%{opacity:1;transform:translate(0,0)}100%{opacity:0}}
+.roar #mouthO,.fire #mouthO{opacity:1}
+.micbar{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-58px;padding-bottom:6px;z-index:2}
+.bigmic{width:112px;height:112px;border-radius:50%;border:6px solid #fff;background:var(--grass);box-shadow:0 7px 0 var(--grassD),0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;transition:transform .1s}
+.bigmic svg{width:52px;height:52px}
+.bigmic:active{transform:translateY(5px);box-shadow:0 2px 0 var(--grassD)}
+.bigmic.on{background:var(--ruby);box-shadow:0 7px 0 var(--rubyD);animation:ring 1.1s infinite}
+@keyframes ring{0%{box-shadow:0 7px 0 var(--rubyD),0 0 0 0 rgba(255,75,75,.5)}100%{box-shadow:0 7px 0 var(--rubyD),0 0 0 26px rgba(255,75,75,0)}}
+.miclbl{font-weight:800;font-size:20px}
+.heard{min-height:28px;font-weight:700;color:var(--blueD);text-align:center;padding:0 16px}
+.typebox{display:flex;gap:8px;max-width:520px;margin:4px auto 0;padding:0 16px}
+.typebox input{flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);padding:6px 14px;font-size:18px;background:#fff}
+.micnote{max-width:620px;margin:6px auto 0;background:#fff3cd;border-radius:14px;padding:8px 14px;font-size:15px;text-align:center}
+.orders{padding:14px max(4vw,16px) 26px}
+.orders h3{margin:0 0 8px;font-size:18px;text-align:center;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-width:1100px;margin:auto}
+.chips button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:10px 14px;min-height:64px}
+.chips .hi{font-size:23px;font-weight:800}.chips span{font-size:13px;color:var(--muted);font-weight:600}
+</style>
+<section id="dragon" class="hero idle" aria-label="Your dragon">
+  <svg class="scene" viewBox="0 0 900 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A friendly dragon flying over green hills on a sunny day">
+    <circle cx="790" cy="80" r="52" fill="#fff3a8"/><circle cx="790" cy="80" r="40" fill="#ffd93b"/>
+    <g class="cloud" fill="#fff"><ellipse cx="120" cy="90" rx="60" ry="24"/><ellipse cx="160" cy="76" rx="40" ry="26"/><ellipse cx="90" cy="80" rx="30" ry="20"/></g>
+    <g class="cloud c2" fill="#fff" opacity=".9"><ellipse cx="420" cy="50" rx="50" ry="18"/><ellipse cx="450" cy="40" rx="32" ry="20"/></g>
+    <path d="M0 360L140 270 250 330 380 240 500 320 620 250 760 330 900 280V460H0z" fill="#8fd96b"/>
+    <path d="M0 400L160 340 300 390 430 330 580 400 700 350 900 390V460H0z" fill="#58cc02"/>
+    <g fill="#e8dcc0"><rect x="60" y="356" width="150" height="10"/><rect x="66" y="366" width="12" height="54"/><rect x="100" y="366" width="12" height="54"/><rect x="134" y="366" width="12" height="54"/><rect x="168" y="366" width="12" height="54"/><path d="M55 356h160l-80-26z"/></g>
+    <g fill="#d9876b"><path d="M720 420v-70l30-40 30 40v70z"/><path d="M732 350h36l-18-56z" fill="#ff9600"/></g>
+    <path d="M0 430Q450 405 900 430V460H0z" fill="#46a302"/>
+    <g transform="translate(250 60)">
+     <g id="drg">
+      <path d="M140 230Q60 270 20 220Q0 195 30 186L18 170 50 176Q60 200 90 214" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5" stroke-linejoin="round"/>
+      <g class="wing"><path d="M180 170L140 40 175 80 205 20 230 85 272 50 262 170z" fill="var(--dWing,#1f8f80)" stroke="#1b4a42" stroke-width="5" stroke-linejoin="round"/><path d="M175 80L195 165M205 20 222 165M230 85 245 165" stroke="#1b4a42" stroke-width="3"/></g>
+      <ellipse cx="210" cy="220" rx="100" ry="58" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5"/>
+      <ellipse cx="222" cy="240" rx="66" ry="30" fill="var(--dBelly,#ffc800)"/>
+      <path d="M160 268v26h26v-22M240 270v24h26v-28" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M140 180l10-22 14 16 10-24 14 18 12-22 14 20" fill="none" stroke="var(--dBelly,#ffc800)" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M280 200Q300 150 320 130" stroke="var(--dBody,#2fb39a)" stroke-width="46" stroke-linecap="round" fill="none"/>
+      <path d="M318 104l-14-34 26 22M346 98l4-36 14 30" fill="var(--dBelly,#ffc800)" stroke="#1b4a42" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="345" cy="128" rx="46" ry="36" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5"/>
+      <ellipse cx="392" cy="142" rx="34" ry="22" fill="var(--dBody,#2fb39a)" stroke="#1b4a42" stroke-width="5"/>
+      <circle cx="410" cy="134" r="4" fill="#1b4a42"/>
+      <ellipse id="blush" cx="372" cy="146" rx="9" ry="5" fill="#ff7a9a"/>
+      <g id="eyeOpen"><circle cx="352" cy="118" r="16" fill="#fff" stroke="#1b4a42" stroke-width="3"/><circle cx="357" cy="119" r="9" fill="#1b2420"/><circle cx="360" cy="114" r="3.5" fill="#fff"/></g>
+      <path id="eyeShut" d="M338 120q14 10 28 0" stroke="#1b4a42" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M372 156q20 10 40-2" stroke="#1b4a42" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse id="mouthO" cx="400" cy="156" rx="14" ry="9" fill="#7a1a2a"/>
+      <g id="hatCrown" hidden><path d="M318 96l6-30 14 18 10-24 10 24 14-18 4 32z" fill="#ffc800" stroke="#8a6a12" stroke-width="3"/><circle cx="348" cy="84" r="4" fill="#ff4b4b"/></g>
+      <g id="hatHelm" hidden><path d="M308 108q4-46 46-46t42 40z" fill="#d9b04a" stroke="#6b4f12" stroke-width="3"/><path d="M330 62q24-40 54-8-28-6-54 8z" fill="#ff4b4b"/></g>
+      <g id="hatWiz" hidden><path d="M316 100l34-72 26 74z" fill="#1cb0f6" stroke="#0c5a80" stroke-width="3"/><circle cx="350" cy="58" r="4" fill="#ffc800"/><circle cx="342" cy="82" r="3" fill="#ffc800"/></g>
+      <g id="glasses" hidden><circle cx="352" cy="118" r="18" fill="none" stroke="#111" stroke-width="5"/><path d="M370 118h18" stroke="#111" stroke-width="5"/></g>
+      <path id="flame" d="M425 150Q470 120 520 140Q560 120 600 150Q560 170 600 186Q540 182 520 168Q470 186 425 160z" fill="#ff9600" stroke="#ff4b4b" stroke-width="4"/>
+      <text id="zzz" x="390" y="80" fill="#fff" stroke="#1b4a42" stroke-width="1.5" font-family="Baloo 2" font-weight="800" font-size="40">Z z z</text>
+      <g id="fish"><path d="M410 150q20-16 40 0-20 16-40 0zM450 150l14-10v20z" fill="#9fd8ff" stroke="#2a6a8a" stroke-width="2"/></g>
+     </g>
+    </g>
+  </svg>
+  <div class="bubble" aria-live="polite"><span class="hi" id="bHi">नमस्ते! मुझे हिंदी में हुक्म दो!</span><span class="rom" id="bRom">Namaste! Mujhe Hindi mein hukm do!</span> <span class="en" id="bEn">Hello! Tap the green mic and give me an order in Hindi!</span></div>
+  <div class="dname"><span id="dName">Agni</span><small id="dRank">Dragon Egg</small></div>
+</section>
+<div class="micbar">
+  <button class="bigmic" id="mainMic" type="button" aria-label="Tap and speak Hindi"><svg><use href="#g-mic"/></svg></button>
+  <div class="miclbl">बोलो! Bolo!</div>
+  <div class="heard" id="mainHeard" aria-live="polite"></div>
+  <div class="micnote" id="mainNote" hidden></div>
+  <form class="typebox" id="mainType" hidden><input autocomplete="off" enterkeyhint="go" placeholder="Type the order instead…" aria-label="Type an order"><button class="btn g">Go</button></form>
+</div>
+<div class="orders"><h3>Orders your dragon knows — tap one to hear it, then SAY it to earn XP</h3><div class="chips" id="cmds"></div></div>
+
+<style>
+#talk{background:#e6f6ff}
+.talkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.tcard{cursor:pointer;border:0;border-radius:22px;padding:16px;text-align:center;background:#fff;box-shadow:0 5px 0 #c7e6f7;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s}
+.tcard:active{transform:translateY(5px);box-shadow:none}
+.tcard svg{width:96px;height:96px}
+.tcard b{font-size:20px;line-height:1.1}.tcard .hi{font-size:18px;font-weight:700;color:var(--blueD)}
+.tcard small{color:var(--muted);font-size:14px;line-height:1.3}
+.tcard .done{font-size:13px;font-weight:800;color:var(--grassD)}
+.tcard.big{grid-column:span 2;background:linear-gradient(135deg,#2fb39a,#1cb0f6);color:#fff;box-shadow:0 5px 0 #138a77}
+.tcard.big small,.tcard.big .hi{color:#eafffb}
+@media(max-width:480px){.tcard.big{grid-column:auto}}
+</style>
+<section class="band" id="talk"><div class="wrap">
+  <h2>Let's Talk! · बात करो!</h2><p class="lead">Real conversations. Chat with your dragon, or use the Time Phone to call a hero from history and ask them anything — out loud.</p>
+  <div class="talkgrid" id="talkGrid"></div>
+</div></section>
+
+<style>
+#quests{background:#fff6d6}
+.quests{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.quests{grid-template-columns:1fr}}
+.qlist{display:grid;gap:10px}
+.qi{background:#fff;border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;box-shadow:0 4px 0 #f0e2b0}
+.qi b{font-size:18px}.qi .meter{grid-column:1/-1;height:16px;border-radius:9px;background:#f1f1f1;overflow:hidden}
+.qi .meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .6s;border-radius:9px}
+.qi.done .meter i{background:var(--grass)}
+.chest{background:#fff;border-radius:22px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #f0e2b0}
+.chest svg{width:clamp(110px,18vw,150px);height:auto}
+.chest.ready svg{animation:wobble 1.2s ease-in-out infinite}
+@keyframes wobble{20%{transform:rotate(-7deg) scale(1.05)}40%{transform:rotate(7deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(0)}}
+</style>
+<section class="band" id="quests"><div class="wrap">
+  <h2>Daily Quests</h2><p class="lead">Finish all three to open today's treasure chest. Come back tomorrow to keep your fire streak burning.</p>
+  <div class="quests"><div class="qlist" id="qlist"></div>
+    <div class="chest" id="chest"><svg viewBox="0 0 64 56"><use href="#g-chest"/></svg><b id="chestT">Locked</b><span class="en" id="chestS">Complete all 3 quests</span><button class="btn y" id="chestBtn" disabled>Open chest</button></div></div>
+</div></section>
+
+<style>
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.ms{cursor:pointer;border:0;position:relative;text-align:left;display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:22px;background:var(--c1);box-shadow:0 6px 0 var(--c2);min-height:180px;color:#fff;transition:transform .1s}
+.ms:active{transform:translateY(6px);box-shadow:none}
+.ms .era{font-size:13px;font-weight:700;opacity:.9}
+.ms .t{font-size:24px;line-height:1.05;font-weight:800}
+.ms .hi{font-size:20px;font-weight:700}
+.ms .rel{margin-top:auto;font-size:14px;font-weight:800;background:rgba(0,0,0,.18);border-radius:10px;padding:2px 10px;align-self:flex-start}
+.ms .medal{position:absolute;right:12px;top:12px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;background:rgba(255,255,255,.25)}
+.ms.got .medal{background:var(--gold);color:var(--ink);box-shadow:0 0 0 4px #fff}
+</style>
+<section class="band" id="portal"><div class="wrap">
+  <h2>Story Portal</h2><p class="lead">Jump into legends. Listen, then speak when the hero needs you. Win the relic!</p>
+  <div class="missions" id="missions"></div>
+</div></section>
+
+<style>
+#league{background:#fff0e0}
+.league{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+@media(max-width:760px){.league{grid-template-columns:1fr}}
+.badge{border-radius:24px;padding:20px;text-align:center;background:#fff;box-shadow:0 5px 0 #f3d5b5}
+.badge svg{width:110px;height:110px}.badge b{display:block;font-size:26px}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:32px 42px 1fr auto;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:8px 12px;font-weight:700}
+.board li.me{background:var(--grass);color:#fff;transform:scale(1.02)}
+.board li.cut{margin-bottom:12px;box-shadow:0 8px 0 -4px var(--grass)}
+.board .pos{font-weight:800;text-align:center}
+.board .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.board .x{font-weight:800;white-space:nowrap}
+</style>
+<section class="band" id="league"><div class="wrap">
+  <h2>Weekly League</h2><p class="lead">Speak Hindi to earn XP and climb. Top 3 on Sunday night move up a league. Papa is in your league too!</p>
+  <div class="league"><div class="badge" id="lgBadge"></div><ol class="board" id="board"></ol></div>
+  <p class="en" style="margin-top:12px">Rivals other than Papa are game characters who play at their own pace.</p>
+</div></section>
+
+<style>
+#explorer{background:#eafbe0}
+.qcard{background:#fff;border-radius:24px;padding:clamp(16px,3vw,28px);max-width:860px;box-shadow:0 5px 0 #cdeebc}
+.qq .hi{font-size:clamp(24px,4vw,32px);line-height:1.3;display:block;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0}
+.opts button{text-align:left;line-height:1.25;font-size:18px;padding:10px 14px;min-height:60px}
+.opts button .hi{font-size:22px;display:block;font-weight:800}.opts button span{font-size:14px;color:var(--muted);font-weight:600}
+.opts .ok{background:#d7ffb8;box-shadow:0 4px 0 var(--grass),0 0 0 2px var(--grass) inset}
+.opts .no{background:#ffdfe0;box-shadow:0 4px 0 var(--ruby),0 0 0 2px var(--ruby) inset}
+.fb{min-height:28px;font-weight:800;color:var(--grassD)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.minimic{width:60px;height:60px;border-radius:50%;border:0;background:var(--grass);box-shadow:0 4px 0 var(--grassD);display:grid;place-items:center;cursor:pointer;flex:none}
+.minimic svg{width:28px;height:28px}.minimic.on{background:var(--ruby);box-shadow:0 4px 0 var(--rubyD);animation:ring 1.1s infinite}
+</style>
+<section class="band" id="explorer"><div class="wrap">
+  <h2>World Explorer</h2><p class="lead">Mountains, oceans, pyramids and empires in Hindi. Pick the answer, then SAY it for bonus gems.</p>
+  <div class="qcard"><div class="qq" id="exQ"></div><div class="opts" id="exO"></div>
+    <div class="row" id="exSay" hidden><button class="minimic" type="button" id="exMic" aria-label="Say the answer"><svg><use href="#g-mic"/></svg></button><b id="exSayT">Say it for +2 gems!</b></div>
+    <p class="fb" id="exFb"></p><div class="row"><button class="btn g" id="exNext">Next question</button><span class="en" id="exScore"></span></div></div>
+</div></section>
+
+<style>
+#scroll{background:#f7eedb}
+.scroll{background:#fffaf0;border-radius:14px 14px 26px 26px;padding:clamp(18px,3vw,30px);max-width:860px;box-shadow:0 6px 0 #e3cf9f;border-top:16px solid #e3b65a}
+.scroll .word{font-size:clamp(54px,12vw,96px);text-align:center;line-height:1.15;font-weight:800;color:#7a4a12}
+.pieces{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pieces span{background:#fff;border:3px solid var(--gold);border-radius:14px;padding:4px 12px;text-align:center;font-size:24px;font-weight:800;line-height:1.2;animation:pop .35s backwards}
+.pieces small{display:block;font-size:14px;color:var(--muted);font-weight:700}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+</style>
+<section class="band" id="scroll"><div class="wrap">
+  <h2>The Secret Scroll</h2><p class="lead">English words hidden in Hindi letters. Crack the code like a spy.</p>
+  <div class="scroll"><div class="word" id="scW"></div><div class="opts" id="scO"></div><div class="pieces" id="scP"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn g" id="scNext">Next scroll</button><button class="btn" id="scHear">Hear it</button></div></div>
+</div></section>
+
+<style>
+#hoard{background:#fff8e1}
+.hoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.coin{cursor:pointer;border:0;background:radial-gradient(circle at 30% 25%,#fff2a8,#ffc800 55%,#e0a800);border-radius:20px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;box-shadow:0 4px 0 #b88a00}
+.coin .hi{font-size:24px;font-weight:800}.coin span{font-size:13px;font-weight:700;color:#5a4300}
+</style>
+<section class="band" id="hoard"><div class="wrap">
+  <h2>Dragon's Hoard</h2><p class="lead">Dragons collect treasure. You collect words. Stories and chats add gold coins — tap one to hear it.</p>
+  <div class="row" style="margin-bottom:12px"><b id="hoardN">0 words</b></div>
+  <div class="hoard" id="hoardG"></div>
+</div></section>
+
+<style>
+#shop{background:#ffe9f0}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.item{background:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;box-shadow:0 4px 0 #f5c6d6}
+.item .sw{width:100%;height:56px;border-radius:14px}
+.item b{font-size:17px}.item button{margin-top:auto;width:100%}
+.item.on{box-shadow:0 4px 0 var(--grass),0 0 0 3px var(--grass) inset}
+.namebox{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.namebox input{min-height:50px;border-radius:14px;border:2px solid var(--line);padding:8px 14px;font-size:17px;flex:0 1 240px;background:#fff}
+</style>
+<section class="band" id="shop"><div class="wrap">
+  <h2>Gem Shop</h2><p class="lead">Spend gems on your dragon. A streak shield saves your fire if you miss a day.</p>
+  <div class="shop" id="shopG"></div>
+  <div class="namebox"><input id="nmDragon" aria-label="Dragon name" placeholder="Dragon name"><input id="nmKid" aria-label="Your name" placeholder="Your name"><button class="btn y" id="nmSave">Save names</button></div>
+  <p class="en">Hindi dragon names: अग्नि Agni (fire) · तूफ़ान Toofan (storm) · बिजली Bijli (lightning) · वायु Vayu (wind)</p>
+</div></section>
+
+<style>
+#papa{background:#e6f6ff}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;max-width:860px}
+.vs div{background:#fff;border-radius:20px;padding:12px;text-align:center;box-shadow:0 4px 0 #c7e6f7}
+.vs b{display:block;font-size:52px;line-height:1.1}
+.duel{background:#fff;border-radius:22px;padding:20px;text-align:center;max-width:860px;box-shadow:0 4px 0 #c7e6f7}
+.duel .hi{font-size:clamp(24px,4.5vw,32px);line-height:1.3;display:block;font-weight:800}
+.rules{max-width:70ch;color:var(--muted);font-size:15px;padding-left:20px}
+</style>
+<section class="band" id="papa"><div class="wrap">
+  <h2 id="duelT">Papa vs me</h2><p class="lead">Dinner-table duel: five minutes, Hindi only. Catch the other using English and you score. Papa's points count in the League.</p>
+  <div class="vs"><div>Papa<b id="sp">0</b><button class="btn b" data-p="papa">+1 Papa</button></div><div><span id="kidL">Me</span><b id="sk">0</b><button class="btn g" data-p="kid">+1 me</button></div></div>
+  <div class="duel" id="duel"></div>
+  <div class="row" style="margin-top:12px"><button class="btn y" id="dNext">Next question</button><button class="btn" id="dHear">Hear it</button></div>
+  <ul class="rules"><li>Don't know a word? Ask "हिंदी में क्या कहते हैं?" (Hindi mein kya kehte hain?). No point lost.</li><li>Teach Papa a new word: 2 points.</li><li>Loser makes the hot chocolate.</li></ul>
+</div></section>
+
+<style>
+#setup{background:#f3f4f6}
+#setup .vset,#setup details{background:#fff;border-radius:18px;padding:14px 18px;max-width:860px;margin-bottom:12px}
+#setup .vset{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#setup select{min-height:48px;border-radius:12px;border:2px solid var(--line);padding:6px 10px;max-width:100%;background:#fff}
+#setup .vset label{display:flex;align-items:center;gap:8px;font-weight:700}
+#setup .vset p{flex-basis:100%;margin:0}
+#setup summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+#setup li{margin-bottom:6px}
+</style>
+<section class="band" id="setup"><div class="wrap">
+  <h2>For Papa</h2>
+  <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button>
+    <label>Speed <input type="range" id="vRate" min="0.6" max="1.2" step="0.05"></label><label>Pitch <input type="range" id="vPitch" min="0.7" max="1.4" step="0.05"></label>
+    <p class="en" id="vNote"></p></div>
+  <details open><summary>Microphone status</summary><p id="micStatus"></p></details>
+  <details><summary>iPad setup (once)</summary><ol>
+    <li>Open the game's web address in a normal Safari tab. The mic does not work inside the Claude app, inside other apps' browsers, or from a Home Screen icon — use a Safari bookmark instead.</li>
+    <li>Settings → Siri: turn Siri on. Settings → General → Keyboard: turn on Enable Dictation and add the Hindi keyboard. Safari's speech recognition needs these.</li>
+    <li>The first time the green mic is tapped, Safari asks for the microphone. Tap Allow. If it was refused before: in Safari tap aA → Website Settings → Microphone → Allow.</li>
+    <li>For a more natural voice: Settings → Accessibility → Spoken Content → Voices → Hindi → download Lekha (Enhanced), reload, and pick it above. Some iPads don't show downloaded voices to Safari; if so, the standard voice is used.</li>
+    <li>Progress is saved in this iPad's Safari only.</li></ol></details>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(20,30,40,.6);display:grid;place-items:center;padding:10px;overflow-y:auto}
+.page{background:#fff;border-radius:26px;width:min(760px,100%);padding:clamp(16px,4vw,32px);position:relative;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ph h3{margin:0;font-size:clamp(20px,3.4vw,26px)}
+.dots{display:flex;gap:5px;margin-bottom:16px}.dots i{flex:1;height:10px;border-radius:6px;background:#eee}.dots i.on{background:var(--grass)}
+.scene .hi{font-size:clamp(26px,5vw,36px);line-height:1.35;display:block;font-weight:800}
+.scene .rom,.scene .en{display:block;font-size:17px;margin-top:4px}
+.nav2{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap;align-items:center}
+.relic{text-align:center}.relic .medal{width:120px;height:120px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffc800 60%,#e0a800);display:grid;place-items:center;font-size:56px;font-weight:800;box-shadow:0 6px 0 #b88a00;animation:pop .5s}
+label.tg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}label.tg input{width:22px;height:22px}
+.speakrow{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+/* chat */
+.chatpg{display:flex;flex-direction:column;height:min(88vh,820px);padding:0;overflow:hidden}
+.chathead{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--hc,#2fb39a);color:#fff}
+.chathead svg{width:56px;height:56px;flex:none;background:#fff;border-radius:50%}
+.chathead b{font-size:20px;line-height:1.1;display:block}.chathead span{font-size:14px;opacity:.9}
+.chathead .btn{margin-left:auto;min-height:44px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb}
+.m{max-width:85%;border-radius:20px;padding:8px 14px;background:#fff;box-shadow:0 3px 0 #e5e7eb;animation:pop .25s}
+.m.me{align-self:flex-end;background:#d7ffb8;box-shadow:0 3px 0 #b6e895}
+.m .hi{font-size:21px;line-height:1.35;font-weight:700;display:block}
+.m .rom,.m .en{display:block;font-size:14px}
+.m .say{border:0;background:#eef6ff;border-radius:10px;font-weight:800;font-size:13px;padding:3px 10px;margin-top:4px;cursor:pointer;min-height:32px}
+.m.win{background:#fff6d6;box-shadow:0 3px 0 #f0e2b0;align-self:center;text-align:center;font-weight:800}
+.chatfoot{padding:10px 14px 14px;border-top:2px solid var(--line);display:grid;gap:8px}
+.hints{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hints button{flex:none;border:0;border-radius:14px;background:#eef6ff;padding:6px 12px;text-align:left;line-height:1.2;cursor:pointer;min-height:48px}
+.hints b{display:block;font-size:17px}.hints span{font-size:12px;color:var(--muted)}
+.footrow{display:flex;align-items:center;gap:12px}
+.footrow .heard{flex:1;text-align:left;padding:0}
+.footrow form{display:flex;gap:6px;flex:1}.footrow input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;font-weight:800;padding:10px 20px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.2);animation:pop .3s;max-width:92vw;text-align:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80;width:100%;height:100%}
+.flygem{position:fixed;z-index:81;width:30px;height:30px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-0.3,.7,1),opacity .8s}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div class="page" id="pg"></div></div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const LS={get(k,d){try{const v=localStorage.getItem('dq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dq_'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+
+/* ---------- state ---------- */
+const S=Object.assign({gems:30,xpTotal:0,week:'',wxp:0,papaW:0,league:0,streak:0,lastDay:'',shields:0,owned:['c0'],color:'c0',hat:'',dragon:'Agni',kid:'Hero',done:{},hoard:[],q:{},duel:{papa:0,kid:0},prof:{},asked:{},chats:0,voice:'',rate:.9,pitch:1.05},LS.get('state',{}));
+S.q=Object.assign({day:'',cmd:0,talk:0,learn:0,chest:false,cmdXP:0,last:[]},S.q);
+const save=()=>LS.set('state',S);
+const LEAGUES=[['Bronze','कांस्य','#cd7f32',1],['Silver','रजत','#9aa7b0',1.4],['Gold','स्वर्ण','#ffc800',1.9],['Ruby','माणिक','#ff4b4b',2.5],['Diamond','हीरा','#1cb0f6',3.2]];
+function rollWeek(){const wk=dayKey(weekStart());if(S.week!==wk){if(S.week){const pos=standings().findIndex(r=>r.me);if(pos>-1&&pos<3&&S.league<4){S.league++;setTimeout(()=>{toast('Promoted to '+LEAGUES[S.league][0]+' League!');burst()},900)}}S.week=wk;S.wxp=0;S.papaW=0;save()}}
+function rollDay(){const t=dayKey();if(S.q.day!==t){S.q={day:t,cmd:0,talk:0,learn:0,chest:false,cmdXP:0,last:[]};save()}}
+function touchStreak(){const t=dayKey();if(S.lastDay===t)return;const y=new Date();y.setDate(y.getDate()-1);
+  if(S.lastDay===dayKey(y))S.streak++;else if(S.lastDay&&S.shields>0){S.shields--;S.streak++;toast('Streak shield used! Fire saved.')}else S.streak=1;S.lastDay=t;save();drawTop();bump('pStreak')}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function addXP(n){S.xpTotal+=n;S.wxp+=n;save();drawTop();drawLeague();bump('pXP')}
+function addGems(n,from){S.gems+=n;save();flyGems(from,Math.min(n,6));setTimeout(()=>{drawTop();bump('pGems')},800)}
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,2400)}
+const RANKS=[[0,'Dragon Egg'],[80,'Hatchling'],[250,'Sky Flyer'],[600,'Fire Breather'],[1200,'Storm Rider'],[2500,'Legend of the Skies']];
+function drawTop(){$('sStreak').textContent=S.streak;$('sGems').textContent=S.gems;$('sXP').textContent=S.wxp;
+  let r=RANKS[0][1];for(const[x,n]of RANKS)if(S.xpTotal>=x)r=n;$('dRank').textContent=r+' · '+S.xpTotal+' XP';$('dName').textContent=S.dragon;
+  $('brand').textContent=S.kid+"'s Dragon Quest";document.title=S.kid+"'s Dragon Quest";$('kidL').textContent=S.kid;$('duelT').textContent='Papa vs '+S.kid}
+
+/* ---------- juice: sound, confetti, flying gems ---------- */
+let AC=null;function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,t0,d,type='sine',v=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const sfx={good(){tone(660,0,.15,'triangle');tone(990,.1,.25,'triangle')},coin(){tone(1320,0,.08,'square',.08);tone(1760,.07,.2,'square',.08)},bad(){tone(300,0,.18,'sine',.12);tone(240,.12,.25,'sine',.1)},
+  listen(){tone(520,0,.1,'sine',.12);tone(780,.08,.12,'sine',.12)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.16))},
+  roar(){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=500;g.gain.value=.35;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}};
+const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x=innerWidth/2,y=innerHeight/3,n=70){if(reduce)return;fx.width=innerWidth;fx.height=innerHeight;const C=['#58cc02','#1cb0f6','#ffc800','#ff9600','#ff4b4b','#ce82ff'];
+  for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*5,c:pick(C),a:Math.random()*6,l:90});if(!fxOn){fxOn=true;requestAnimationFrame(stepFx)}}
+function stepFx(){fctx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.a);fctx.fillStyle=p.c;fctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);fctx.restore()}
+  if(parts.length)requestAnimationFrame(stepFx);else{fxOn=false;fctx.clearRect(0,0,fx.width,fx.height)}}
+function flyGems(from,n){sfx.coin();if(reduce)return;const t=$('pGems').getBoundingClientRect();const f=from&&from.getBoundingClientRect?from.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  for(let i=0;i<n;i++){const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','flygem');g.innerHTML='<use href="#g-gem"/>';const sx=f.left+f.width/2+(Math.random()-.5)*60,sy=f.top+f.height/2+(Math.random()-.5)*30;
+    g.style.left=sx+'px';g.style.top=sy+'px';document.body.append(g);setTimeout(()=>{g.style.transform=`translate(${t.left+10-sx}px,${t.top+4-sy}px) scale(.7)`;g.style.opacity='.3'},40+i*70);setTimeout(()=>g.remove(),1000+i*70)}}
+
+/* ---------- voice out ---------- */
+let voices=[],hiVoice=null;
+function rankVoice(v){let r=0;if(/premium/i.test(v.name))r+=4;if(/enhanced|neural|natural/i.test(v.name))r+=3;if(/google/i.test(v.name))r+=1;return r}
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>rankVoice(b)-rankVoice(a));hiVoice=voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;drawVoices()}catch(e){}}
+function speak(t,onend){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=S.rate||.9;u.pitch=S.pitch||1;if(hiVoice)u.voice=hiVoice;if(onend)u.onend=onend;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+
+/* ---------- voice in: one mic engine ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const isIOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let micOK=!!SR&&!inFrame,micWhy=!SR?'This browser has no speech recognition. Use Safari on iPad (iPadOS 14.5 or later) or Chrome.':inFrame?'The mic is blocked because the game is open inside another app or page. Open it from its own web address in Safari.':'';
+let rec=null;
+function listen(btn,heardEl,onDone){ac();if(rec){try{rec.stop()}catch(e){}return}
+  if(!micOK){onDone(null,micWhy);return}
+  try{speechSynthesis.cancel()}catch(e){}
+  let r;try{r=new SR();r.lang='hi-IN';r.interimResults=!isIOS;r.maxAlternatives=5;r.continuous=false}catch(e){micOK=false;micWhy='Speech recognition could not start on this device.';onDone(null,micWhy);return}
+  rec=r;let finalAlts=null,started=false;btn.classList.add('on');sfx.listen();if(heardEl)heardEl.textContent='Listening… सुन रहा हूँ…';
+  r.onstart=()=>{started=true};
+  r.onresult=e=>{const res=e.results[e.results.length-1];const t=[...e.results].map(x=>x[0].transcript).join(' ');if(heardEl)heardEl.textContent='“'+t+'”';if(res.isFinal)finalAlts=[...res].map(a=>a.transcript).concat([t])};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){micOK=false;micWhy='Microphone permission is off. In Safari tap aA → Website Settings → Microphone → Allow, then reload.'}};
+  r.onend=()=>{rec=null;btn.classList.remove('on');if(finalAlts){onDone(finalAlts)}else if(!micOK){onDone(null,micWhy)}else{if(heardEl)heardEl.textContent='I didn\'t catch that — tap the mic and try again!';onDone([],null)}drawMicStatus()};
+  try{r.start()}catch(e){rec=null;btn.classList.remove('on');micOK=false;micWhy='Speech recognition could not start.';onDone(null,micWhy)}
+  setTimeout(()=>{if(rec===r&&!started){try{r.abort()}catch(e){}}},4000)}
+function drawMicStatus(){$('micStatus').textContent=micOK?'Ready: the green mic listens in Hindi (hi-IN).':'Not available here — '+micWhy+' Typing works as a backup.'}
+const norm=s=>String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const kn=k=>String(k).toLowerCase().normalize('NFC');
+const has=(alts,keys)=>alts.some(a=>{const n=' '+norm(a)+' ';return keys.some(k=>n.includes(kn(k)))});
+/* typed fallback helper: shows a type box when mic can't work */
+function showType(form,note,why){if(note){note.textContent=why;note.hidden=false}form.hidden=false;form.querySelector('input').focus()}
+
+/* ---------- dragon ---------- */
+const CMDS=[
+ {id:'fly',hi:'उड़ो',rom:'udo',en:'Fly',keys:['उड़','उड','udo','uddo','udd','oodo','fly'],r:['मैं आसमान में उड़ रहा हूँ!','Main aasmaan mein ud raha hoon!','I\'m flying in the sky!']},
+ {id:'fire',hi:'आग उगलो',rom:'aag uglo',en:'Breathe fire',keys:['आग','आंग','aag','agni','fire','uglo'],r:['फ़ूऊऊ! देखो कितनी आग!','Phooo! Dekho kitni aag!','Whoosh! Look at all that fire!']},
+ {id:'sleep',hi:'सो जाओ',rom:'so jao',en:'Sleep',keys:['सो जा','सोजा','so ja','soja','sojao','sleep','नींद','neend'],r:['शुभ रात्रि… ज़्ज़्ज़…','Shubh raatri… zzz…','Good night… zzz…']},
+ {id:'sit',hi:'बैठो',rom:'baitho',en:'Sit',keys:['बैठ','baith','baitho','betho','sit'],r:['ठीक है, मैं बैठ गया।','Theek hai, main baith gaya.','Okay, I sat down.']},
+ {id:'spin',hi:'घूमो',rom:'ghoomo',en:'Spin',keys:['घूम','घुम','ghoom','ghum','spin'],r:['वाह! चक्कर आ गया!','Waah! Chakkar aa gaya!','Wow! I\'m dizzy!']},
+ {id:'dance',hi:'नाचो',rom:'naacho',en:'Dance',keys:['नाच','naach','nach','dance'],r:['देखो मेरा डांस!','Dekho mera dance!','Watch my dance!']},
+ {id:'roar',hi:'दहाड़ो',rom:'dahaado',en:'Roar',keys:['दहाड़','दहाड','dahaad','dahad','roar'],r:['रोऽऽऽर! मैं सबसे ताक़तवर हूँ!','Roooar! Main sabse taakatwar hoon!','ROAR! I am the strongest!']},
+ {id:'eat',hi:'मछली खाओ',rom:'machhli khao',en:'Eat a fish',keys:['मछली','खाओ','खा लो','machli','machhli','khao','kha lo','eat','fish'],r:['म्म्म! मछली बहुत स्वादिष्ट है!','Mmm! Machhli bahut swaadisht hai!','Yum! The fish is delicious!']}
+];
+$('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.id}"><span class="hi">${c.hi}</span><span>${c.rom} · ${c.en}</span></button>`).join('');
+const hero=$('dragon');let dT;
+function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms)}
+function bubble(hi,rom,en){$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
+function doCmd(c,from){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();else sfx.good();setTimeout(()=>speak(c.r[0]),300);
+  rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,2);
+  if(repeat){toast('Try a DIFFERENT order for XP!')}else if(S.q.cmdXP<20){S.q.cmdXP++;addXP(4);if(S.q.cmdXP%3===0)addGems(1,from)}else toast('Dragon is tired of orders today — try a chat or a story!');
+  touchStreak();save();drawQuests()}
+$('cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CMDS.find(x=>x.id===b.dataset.c);ac();speak(c.hi);bubble(c.hi+'?','Now SAY "'+c.rom+'" — tap the green mic!','Tapping only plays the word. Speaking earns XP.')});
+function dragonHeard(alts,why){if(alts===null){showType($('mainType'),$('mainNote'),why);return}if(!alts.length)return;
+  const c=CMDS.find(c=>has(alts,c.keys));if(c)doCmd(c,$('mainMic'));else{sfx.bad();mood('sit',1200);bubble('हम्म? समझ नहीं आया!','Hmm? Samajh nahin aaya!','I didn\'t get that. Try one of the orders below — like "udo"!')}}
+$('mainMic').onclick=()=>listen($('mainMic'),$('mainHeard'),dragonHeard);
+$('mainType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){$('mainHeard').textContent='“'+v+'”';dragonHeard([v]);i.value=''}};
+
+/* ---------- conversations ---------- */
+const NUMS={'पाँच':5,'पांच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'ग्यारह':11,'बारह':12,'तेरह':13,'चौदह':14,'पंद्रह':15,'paanch':5,'panch':5,'chhah':6,'saat':7,'aath':8,'nau':9,'das':10,'gyarah':11,'gyaarah':11,'gyara':11,'barah':12,'baarah':12,'terah':13,'eleven':11,'twelve':12,'ten':10};
+const FOODS=[['pizza',['पिज़्ज़ा','पिज्जा','पिज़ा','pizza'],'पिज़्ज़ा'],['dosa',['डोसा','dosa'],'डोसा'],['biryani',['बिरयानी','biryani'],'बिरयानी'],['pasta',['पास्ता','pasta'],'पास्ता'],['momos',['मोमो','momo'],'मोमो'],['chocolate',['चॉकलेट','चोकलेट','chocolate'],'चॉकलेट'],['ice cream',['आइसक्रीम','आइस क्रीम','ice cream','icecream'],'आइसक्रीम'],['paratha',['पराठा','paratha','parantha'],'पराठा'],['idli',['इडली','idli'],'इडली'],['burger',['बर्गर','burger'],'बर्गर'],['samosa',['समोसा','samosa'],'समोसा'],['noodles',['नूडल्स','मैगी','noodles','maggi'],'नूडल्स'],['rice',['चावल','राइस','chawal','rice'],'चावल'],['mango',['आम','aam','mango'],'आम'],['fries',['फ्राइज़','फ्राइज','fries'],'फ्राइज़'],['pani puri',['पानी पूरी','गोलगप्पे','pani puri','golgappe'],'पानी पूरी']];
+const COLORS=[['red',['लाल','रेड','laal','lal','red'],'लाल','#ff4b4b','#ffd0a0','#b32424'],['blue',['नीला','नीले','ब्लू','neela','nila','blue'],'नीला','#1cb0f6','#c9efff','#0c6fa0'],['green',['हरा','हरे','ग्रीन','hara','green'],'हरा','#58cc02','#e0ff9a','#2f7a00'],['yellow',['पीला','येलो','peela','pila','yellow'],'पीला','#ffc800','#fff6c2','#c09000'],['black',['काला','ब्लैक','kaala','kala','black'],'काला','#3a3f4a','#ffc800','#16181d'],['white',['सफ़ेद','सफेद','व्हाइट','safed','white'],'सफ़ेद','#f2f2f2','#ffd0e0','#a0a0a0'],['orange',['नारंगी','ऑरेंज','संतरी','narangi','orange'],'नारंगी','#ff9600','#ffe0a0','#b86a00'],['purple',['बैंगनी','जामुनी','पर्पल','baingani','purple'],'बैंगनी','#a560e8','#f0d8ff','#6a2fb0'],['pink',['गुलाबी','पिंक','gulabi','pink'],'गुलाबी','#ff86b8','#ffe0ee','#c0457a']];
+const YES=['हाँ','हां',' हा ',' जी','बिल्कुल','ज़रूर','जरूर','haan',' han ',' ha ','yes',' ya ','bilkul','zaroor',' ok','ओके','चलो','chalo'],NO=['नहीं','नही',' ना ','nahi','nahin',' na ',' no ',' नो '];
+const STOP=['मेरा','नाम','है','हैं','मैं','हूँ','हूं','mera','naam','name','hai','main','hoon','my','is','i','am','the','का','की'];
+function grabName(alts){for(const a of alts){const w=norm(a).split(' ').filter(x=>x&&!STOP.includes(x));if(w.length)return w[0].charAt(0).toUpperCase()+w[0].slice(1)}return null}
+function grabNum(alts){for(const a of alts){const m=a.match(/\d+/);if(m)return +m[0];const n=' '+norm(a)+' ';for(const k in NUMS)if(n.includes(' '+k+' '))return NUMS[k]}return null}
+const findIn=(alts,list)=>list.find(x=>has(alts,x[1]));
+function setDragonColor(c){const r=document.documentElement.style;r.setProperty('--dBody',c[3]);r.setProperty('--dBelly',c[4]);r.setProperty('--dWing',c[5])}
+const NM=()=>S.prof.name||S.kid;
+
+/* chat with the dragon: steps with handlers */
+const DRAGON_CHAT=[
+ {ask:()=>['नमस्ते! मैं '+S.dragon+' हूँ। तुम्हारा नाम क्या है?','Namaste! Main '+S.dragon+' hoon. Tumhaara naam kya hai?','Hi! I\'m '+S.dragon+'. What\'s your name?'],hints:[['मेरा नाम '+S.kid+' है।','Mera naam '+S.kid+' hai.','My name is '+S.kid+'.']],
+  on(a){const n=grabName(a);if(!n)return null;S.prof.name=n;if(S.kid==='Hero'){S.kid=n;drawTop()}return[`वाह, ${n}! कितना शानदार नाम है!`,`Waah, ${n}! Kitna shaandaar naam hai!`,`Wow, ${n}! What a great name!`,'happy']}},
+ {ask:()=>['तुम कितने साल के हो?','Tum kitne saal ke ho?','How old are you?'],hints:[['मैं ग्यारह साल का हूँ।','Main gyaarah saal ka hoon.','I am eleven years old.']],
+  on(a){const n=grabNum(a);if(!n)return null;S.prof.age=n;return[`${n} साल! और मैं? मैं पाँच सौ साल का हूँ! हा हा!`,`${n} saal! Aur main? Main paanch sau saal ka hoon! Ha ha!`,`${n} years! And me? I'm five hundred years old! Ha ha!`,'dance']}},
+ {ask:()=>['तुम्हें कौन-सा खाना सबसे ज़्यादा पसंद है?','Tumhe kaun-sa khaana sabse zyaada pasand hai?','What food do you like most?'],hints:[['मुझे पिज़्ज़ा पसंद है।','Mujhe pizza pasand hai.','I like pizza.'],['मुझे डोसा पसंद है।','Mujhe dosa pasand hai.','I like dosa.']],
+  on(a){const f=findIn(a,FOODS);if(!f)return has(a,['पसंद','pasand'])?['अच्छा! वह तो मैंने कभी नहीं खाया। मुझे भी खिलाना!','Achchha! Woh to maine kabhi nahin khaaya. Mujhe bhi khilaana!','Oh! I\'ve never eaten that. Share it with me!','happy']:null;S.prof.food=f[2];return[`${f[2]}! मुझे भी पसंद है! पर मैं उसे अपनी आग से गरम करता हूँ!`,`${f[0]}! Mujhe bhi pasand hai! Par main use apni aag se garam karta hoon!`,`${f[0]}! I like it too! But I heat it with my fire breath!`,'fire']}},
+ {ask:()=>['तुम्हारा पसंदीदा रंग कौन-सा है? देखो क्या होता है!','Tumhaara pasandeeda rang kaun-sa hai? Dekho kya hota hai!','What\'s your favourite colour? Watch what happens!'],hints:[['मेरा पसंदीदा रंग नीला है।','Mera pasandeeda rang neela hai.','My favourite colour is blue.'],['लाल','Laal','Red']],
+  on(a){const c=findIn(a,COLORS);if(!c)return null;S.prof.color=c[0];setDragonColor(c);return[`जादू! अब मैं ${c[2]} ड्रैगन हूँ!`,`Jaadu! Ab main ${c[0]} dragon hoon!`,`Magic! Now I'm a ${c[0]} dragon!`,'spin']}},
+ {ask:()=>['क्या तुम मेरी पीठ पर बैठकर उड़ना चाहोगे? हाँ या ना?','Kya tum meri peeth par baithkar udna chaahoge? Haan ya na?','Do you want to ride on my back and fly? Yes or no?'],hints:[['हाँ, चलो उड़ते हैं!','Haan, chalo udte hain!','Yes, let\'s fly!'],['नहीं, मुझे डर लगता है।','Nahin, mujhe dar lagta hai.','No, I\'m scared.']],
+  on(a){if(has(a,NO))return['कोई बात नहीं! मैं धीरे-धीरे उड़ूँगा, पक्का!','Koi baat nahin! Main dheere-dheere udoonga, pakka!','No problem! I\'ll fly slowly, promise!','sit'];if(has(a,YES))return['पकड़ के बैठो! ऊपर… और ऊपर… वूऊऊश!','Pakad ke baitho! Oopar… aur oopar… whoooosh!','Hold on tight! Up… and up… whoosh!','fly'];return null}},
+ {ask:()=>['आज स्कूल कैसा था?','Aaj school kaisa tha?','How was school today?'],hints:[['अच्छा था।','Achchha tha.','It was good.'],['बोरिंग था।','Boring tha.','It was boring.'],['आज छुट्टी है!','Aaj chhutti hai!','Today is a holiday!']],
+  on(a){if(has(a,['बोर','boring','bore','बुरा','bura','खराब','ख़राब','kharab']))return['ओह! चलो एक चुटकुला सुनो: ड्रैगन स्कूल क्यों नहीं जाता? क्योंकि वह किताबें जला देता है!','Oh! Chalo ek chutkula suno: Dragon school kyon nahin jaata? Kyonki woh kitaabein jala deta hai!','Oh! Here\'s a joke: why doesn\'t a dragon go to school? Because he burns the books!','roar'];
+   if(has(a,['छुट्टी','chhutti','holiday']))return['छुट्टी! मेरा भी पसंदीदा दिन!','Chhutti! Mera bhi pasandeeda din!','A holiday! My favourite day too!','dance'];return['बहुत बढ़िया! तुमने आज क्या सीखा?… अरे, मुझे बाद में बताना!','Bahut badhiya! Tumne aaj kya seekha?… Arre, mujhe baad mein bataana!','Great! What did you learn? Tell me later!','happy']}},
+ {ask:()=>['मुझे एक नया हिंदी शब्द सिखाओ, गुरुजी!','Mujhe ek naya Hindi shabd sikhaao, guruji!','Teach me a new Hindi word, teacher!'],hints:[['तलवार','Talwaar','Sword'],['बादल','Baadal','Cloud'],['तितली','Titli','Butterfly']],
+  on(a){const w=(a[0]||'').trim().split(/\s+/).slice(-1)[0];if(!w)return null;return[`"${w}"! वाह, आज मैंने कुछ नया सीखा। शुक्रिया, ${NM()} गुरुजी!`,`"${w}"! Waah, aaj maine kuchh naya seekha. Shukriya, ${NM()} guruji!`,`"${w}"! Today I learned something new. Thank you, teacher ${NM()}!`,'happy']}}
+];
+const QS={
+ who:{k:['कौन हो','कौन हैं','कौन है','aap kaun','kaun ho','kaun hai','who are'],ask:['आप कौन हैं?','Aap kaun hain?','Who are you?']},
+ from:{k:['कहाँ','कहां','kahan','kahaan','where'],ask:['आप कहाँ से हैं?','Aap kahaan se hain?','Where are you from?']},
+ age:{k:['उम्र','उमर','umr','umar','कितने साल','kitne saal','how old',' age'],ask:['आपकी उम्र क्या है?','Aapki umr kya hai?','How old are you?']},
+ likes:{k:['पसंद','pasand',' like'],ask:['आपको क्या पसंद है?','Aapko kya pasand hai?','What do you like?']},
+ friend:{k:['दोस्त','मित्र','dost','mitr','friend'],ask:['आपका दोस्त कौन है?','Aapka dost kaun hai?','Who is your friend?']},
+ fear:{k:['डर','डरते',' dar ','darr','fear','scared','afraid'],ask:['आपको किससे डर लगता है?','Aapko kisse dar lagta hai?','What are you afraid of?']},
+ power:{k:['शक्ति','ताक़त','ताकत','shakti','taakat','takat','power'],ask:['आपकी शक्ति क्या है?','Aapki shakti kya hai?','What is your power?']},
+ food:{k:['खाते','खाना','khaate','khate','khana','khaana','food',' eat'],ask:['आप क्या खाते हैं?','Aap kya khaate hain?','What do you eat?']}
+};
+const SHOW=['who','from','age','likes','friend','fear','power','food'],PRIO=['friend','fear','power','food','likes','age','from','who'];
+const HERO=(id,name,hi,rom,col,av,ans)=>({id,name,hi,rom,col,av,qs:SHOW.map(q=>({id:q,keys:QS[q].k,ask:QS[q].ask,a:ans[q][0],word:ans[q][1]}))});
+const HEROES=[
+ HERO('alex','Alexander','सिकंदर','Sikandar','#d97b34','<circle cx="50" cy="56" r="28" fill="#f1c27d"/><path d="M22 52q0-32 28-32t28 32h-8q0-22-20-22t-20 22z" fill="#d9a83a"/><path d="M30 22q20-26 44-4-22-4-44 4z" fill="#ff4b4b"/><circle cx="41" cy="58" r="3.5" fill="#333"/><circle cx="59" cy="58" r="3.5" fill="#333"/><path d="M42 70q8 5 16 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>',{
+  who:[['मैं सिकंदर हूँ, मकदूनिया का राजा। लोग मुझे "सिकंदर महान" कहते हैं!','Main Sikandar hoon, Makduniya ka raja. Log mujhe "Sikandar Mahaan" kehte hain!','I\'m Alexander, king of Macedonia. People call me Alexander the Great!'],['महान','mahaan','great']],
+  from:[['मैं मकदूनिया से हूँ, जो यूनान के पास है।','Main Makduniya se hoon, jo Yunaan ke paas hai.','I\'m from Macedonia, near Greece.'],['पास','paas','near']],
+  age:[['मैं सिर्फ़ बीस साल की उम्र में राजा बना, और बत्तीस साल तक जिया।','Main sirf bees saal ki umr mein raja bana, aur battees saal tak jiya.','I became king at just 20 and lived to 32.'],['उम्र','umr','age']],
+  likes:[['मुझे घुड़सवारी और नई-नई जगहें देखना पसंद है।','Mujhe ghudsawaari aur nayi-nayi jagahein dekhna pasand hai.','I love horse riding and seeing new places.'],['घुड़सवारी','ghudsawaari','horse riding']],
+  friend:[['मेरा सबसे अच्छा दोस्त मेरा घोड़ा बुसेफ़ेलस था। मैंने उसके नाम पर एक शहर बसाया!','Mera sabse achchha dost mera ghoda Bucephalus tha. Maine uske naam par ek shehar basaaya!','My best friend was my horse Bucephalus. I named a city after him!'],['शहर','shehar','city']],
+  fear:[['मुझे डर था कि जीतने के लिए दुनिया में कुछ बचेगा ही नहीं!','Mujhe dar tha ki jeetne ke liye duniya mein kuchh bachega hi nahin!','I feared there\'d be nothing left in the world to conquer!'],['डर','dar','fear']],
+  power:[['मेरी ताक़त थी मेरी सेना, और मेरे गुरु अरस्तू का ज्ञान।','Meri taakat thi meri sena, aur mere guru Arastu ka gyaan.','My strength was my army and my teacher Aristotle\'s wisdom.'],['सेना','sena','army']],
+  food:[['हम रोटी, जैतून और अंगूर खाते थे।','Hum roti, jaitoon aur angoor khaate the.','We ate bread, olives and grapes.'],['अंगूर','angoor','grapes']]}),
+ HERO('hanuman','Hanuman','हनुमान','Hanuman','#ff7a1a','<circle cx="21" cy="56" r="7" fill="#ff9a3c"/><circle cx="79" cy="56" r="7" fill="#ff9a3c"/><circle cx="50" cy="58" r="28" fill="#ff9a3c"/><ellipse cx="50" cy="67" rx="16" ry="12" fill="#ffd2a1"/><path d="M30 34l6-16 8 10 6-14 6 14 8-10 6 16z" fill="#ffc800" stroke="#c09000" stroke-width="2"/><circle cx="41" cy="54" r="3.5" fill="#333"/><circle cx="59" cy="54" r="3.5" fill="#333"/><path d="M43 70q7 5 14 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>',{
+  who:[['मैं हनुमान हूँ, पवन-पुत्र और श्री राम का भक्त।','Main Hanuman hoon, Pavan-putra aur Shri Ram ka bhakt.','I\'m Hanuman, son of the wind god and devotee of Rama.'],['भक्त','bhakt','devotee']],
+  from:[['किष्किंधा से! लोग मानते हैं वह कर्नाटक में हम्पी के पास है — तुम्हारे बेंगलुरु से ज़्यादा दूर नहीं!','Kishkindha se! Log maante hain woh Karnataka mein Hampi ke paas hai — tumhaare Bengaluru se zyaada door nahin!','From Kishkindha! People believe it\'s near Hampi in Karnataka — not far from your Bengaluru!'],['दूर','door','far']],
+  age:[['कहते हैं मैं चिरंजीवी हूँ — यानी हमेशा रहने वाला!','Kehte hain main chiranjeevi hoon — yaani hamesha rehne waala!','They say I\'m chiranjeevi — I live forever!'],['हमेशा','hamesha','forever']],
+  likes:[['मुझे राम जी का नाम लेना और मीठे फल खाना पसंद है।','Mujhe Ram ji ka naam lena aur meethe phal khaana pasand hai.','I love saying Rama\'s name and eating sweet fruit.'],['फल','phal','fruit']],
+  friend:[['सुग्रीव मेरे दोस्त हैं, और जाम्बवान — एक बुद्धिमान भालू!','Sugreev mere dost hain, aur Jaambvaan — ek buddhimaan bhaalu!','Sugriva is my friend, and Jambavan — a wise bear!'],['भालू','bhaalu','bear']],
+  fear:[['डर? मुझे किसी से डर नहीं लगता! बहादुर बनो, बस!','Dar? Mujhe kisi se dar nahin lagta! Bahaadur bano, bas!','Fear? I\'m not scared of anyone! Just be brave!'],['बहादुर','bahaadur','brave']],
+  power:[['मैं उड़ सकता हूँ, पहाड़ उठा सकता हूँ, और बहुत बड़ा या बहुत छोटा हो सकता हूँ!','Main ud sakta hoon, pahaad utha sakta hoon, aur bahut bada ya bahut chhota ho sakta hoon!','I can fly, lift mountains, and become huge or tiny!'],['पहाड़','pahaad','mountain']],
+  food:[['मुझे फल पसंद हैं। बचपन में मैंने सूरज को आम समझकर पकड़ने की कोशिश की थी!','Mujhe phal pasand hain. Bachpan mein maine sooraj ko aam samajhkar pakadne ki koshish ki thi!','I love fruit. As a baby I tried to grab the sun, thinking it was a mango!'],['सूरज','sooraj','sun']]}),
+ HERO('arjun','Arjuna','अर्जुन','Arjun','#2f9e5a','<path d="M12 18q42 32 0 72" stroke="#8a5a2b" stroke-width="5" fill="none"/><line x1="12" y1="18" x2="12" y2="90" stroke="#555" stroke-width="1.5"/><circle cx="52" cy="58" r="27" fill="#c98e5a"/><path d="M34 36l5-12 7 8 6-12 6 12 7-8 5 12z" fill="#1cb0f6" stroke="#0c6fa0" stroke-width="2"/><circle cx="43" cy="58" r="3.5" fill="#333"/><circle cx="61" cy="58" r="3.5" fill="#333"/><path d="M45 70q7 5 14 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>',{
+  who:[['मैं अर्जुन हूँ, पाँच पांडव भाइयों में तीसरा।','Main Arjun hoon, paanch Paandav bhaaiyon mein teesra.','I\'m Arjuna, third of the five Pandava brothers.'],['भाई','bhaai','brother']],
+  from:[['मैं हस्तिनापुर के महल में बड़ा हुआ।','Main Hastinapur ke mahal mein bada hua.','I grew up in the palace of Hastinapur.'],['महल','mahal','palace']],
+  age:[['मैं महाभारत के ज़माने का हूँ — बहुत, बहुत पुराना!','Main Mahabharat ke zamaane ka hoon — bahut, bahut puraana!','I\'m from the age of the Mahabharata — very, very old!'],['पुराना','puraana','old']],
+  likes:[['मुझे तीरंदाज़ी सबसे ज़्यादा पसंद है।','Mujhe teerandaazi sabse zyaada pasand hai.','I love archery most of all.'],['तीरंदाज़ी','teerandaazi','archery']],
+  friend:[['श्री कृष्ण मेरे सबसे अच्छे दोस्त और मेरे सारथी थे।','Shri Krishna mere sabse achchhe dost aur mere saarathi the.','Krishna was my best friend and my charioteer.'],['सारथी','saarathi','charioteer']],
+  fear:[['मुझे अपने ही परिवार से लड़ने में डर लगा था। तब कृष्ण ने मुझे गीता का ज्ञान दिया।','Mujhe apne hi parivaar se ladne mein dar laga tha. Tab Krishna ne mujhe Geeta ka gyaan diya.','I was afraid to fight my own family. Then Krishna taught me the Gita.'],['परिवार','parivaar','family']],
+  power:[['मेरा धनुष गांडीव, और मेरा ध्यान।','Mera dhanush Gaandeev, aur mera dhyaan.','My bow Gandiva, and my focus.'],['धनुष','dhanush','bow']],
+  food:[['हम चावल, दाल, फल और दूध खाते थे।','Hum chaawal, daal, phal aur doodh khaate the.','We ate rice, dal, fruit and milk.'],['दूध','doodh','milk']]}),
+ HERO('perseus','Perseus','पर्सियस','Perseus','#1c7fd6','<circle cx="50" cy="58" r="27" fill="#f1c27d"/><path d="M24 50q0-28 26-28t26 28z" fill="#b8c4cc"/><path d="M24 40l-16-10 4 16zM76 40l16-10-4 16z" fill="#fff" stroke="#9aa7b0" stroke-width="2"/><circle cx="41" cy="60" r="3.5" fill="#333"/><circle cx="59" cy="60" r="3.5" fill="#333"/><path d="M43 71q7 5 14 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>',{
+  who:[['मैं पर्सियस हूँ, यूनान की कहानियों का वीर।','Main Perseus hoon, Yunaan ki kahaaniyon ka veer.','I\'m Perseus, a hero of Greek stories.'],['वीर','veer','hero']],
+  from:[['मैं यूनान से हूँ, आर्गोस नाम के शहर से।','Main Yunaan se hoon, Argos naam ke shehar se.','From Greece, a city called Argos.'],['यूनान','Yunaan','Greece']],
+  age:[['मेरी कहानी हज़ारों साल पुरानी है!','Meri kahaani hazaaron saal puraani hai!','My story is thousands of years old!'],['हज़ार','hazaar','thousand']],
+  likes:[['मुझे रोमांच पसंद है — और मेरे उड़ने वाले जूते!','Mujhe romaanch pasand hai — aur mere udne waale joote!','I love adventure — and my flying sandals!'],['रोमांच','romaanch','adventure']],
+  friend:[['देवी एथेना और देवता हर्मीस ने मेरी मदद की।','Devi Athena aur devta Hermes ne meri madad ki.','The goddess Athena and the god Hermes helped me.'],['देवी','devi','goddess']],
+  fear:[['मेडूसा की आँखें! एक नज़र, और तुम पत्थर बन जाओ!','Medusa ki aankhein! Ek nazar, aur tum patthar ban jaao!','Medusa\'s eyes! One look and you turn to stone!'],['नज़र','nazar','a look, glance']],
+  power:[['मेरी चमकती ढाल, और मेरा तेज़ दिमाग़।','Meri chamakti dhaal, aur mera tez dimaag.','My shining shield and my quick brain.'],['दिमाग़','dimaag','brain']],
+  food:[['हम रोटी, जैतून और शहद खाते थे।','Hum roti, jaitoon aur shahad khaate the.','We ate bread, olives and honey.'],['शहद','shahad','honey']]}),
+ HERO('genghis','Genghis Khan','चंगेज़ ख़ान','Changez Khan','#8a5a2b','<circle cx="50" cy="58" r="27" fill="#e0b48a"/><path d="M20 48q2-26 30-28t30 28z" fill="#8a5a2b"/><rect x="18" y="42" width="64" height="12" rx="6" fill="#c9a27a"/><circle cx="41" cy="60" r="3.5" fill="#333"/><circle cx="59" cy="60" r="3.5" fill="#333"/><path d="M38 72q12-6 24 0" stroke="#333" stroke-width="4" fill="none"/>',{
+  who:[['मैं चंगेज़ ख़ान हूँ। बचपन में मेरा नाम तेमुजिन था।','Main Changez Khan hoon. Bachpan mein mera naam Temujin tha.','I\'m Genghis Khan. As a boy my name was Temujin.'],['बचपन','bachpan','childhood']],
+  from:[['मैं मंगोलिया के बड़े-बड़े घास के मैदानों से हूँ।','Main Mongolia ke bade-bade ghaas ke maidaanon se hoon.','I\'m from the huge grasslands of Mongolia.'],['घास','ghaas','grass']],
+  age:[['मेरा जन्म लगभग साढ़े आठ सौ साल पहले हुआ था।','Mera janm lagbhag saadhe aath sau saal pehle hua tha.','I was born about 850 years ago.'],['सौ','sau','hundred']],
+  likes:[['मुझे घोड़े और खुला आसमान बहुत पसंद है।','Mujhe ghode aur khula aasmaan bahut pasand hai.','I love horses and the open sky.'],['आसमान','aasmaan','sky']],
+  friend:[['मेरे वफ़ादार साथी और मेरे तेज़ घोड़े मेरे दोस्त थे।','Mere wafaadaar saathi aur mere tez ghode mere dost the.','My loyal companions and my fast horses were my friends.'],['साथी','saathi','companion']],
+  fear:[['बचपन में मुझे कुत्तों से डर लगता था! सच में!','Bachpan mein mujhe kutton se dar lagta tha! Sach mein!','As a boy I was scared of dogs! Really!'],['कुत्ता','kutta','dog']],
+  power:[['मेरी ताक़त थी तेज़ घुड़सवार और "याम" डाक-सेवा।','Meri taakat thi tez ghudsawaar aur "Yam" daak-seva.','My power was fast riders and the Yam postal relay.'],['घुड़सवार','ghudsawaar','horse rider']],
+  food:[['हम दूध, दही और मांस खाते थे। घोड़ी का दूध भी पीते थे!','Hum doodh, dahi aur maans khaate the. Ghodi ka doodh bhi peete the!','We had milk, yogurt and meat — even mare\'s milk!'],['दही','dahi','yogurt']]})
+];
+
+function avatar(h){return `<svg viewBox="0 0 100 100" aria-hidden="true">${h.av}</svg>`}
+const dragonAv='<circle cx="50" cy="54" r="34" fill="#2fb39a" stroke="#1b4a42" stroke-width="4"/><path d="M30 26l6 14M70 26l-6 14" stroke="#ffc800" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="42" cy="51" r="4"/><circle cx="64" cy="51" r="4"/><path d="M38 68q12 9 24 0" stroke="#1b4a42" stroke-width="4" fill="none" stroke-linecap="round"/>';
+function drawTalk(){const asked=h=>(S.asked[h.id]||[]).length;
+  $('talkGrid').innerHTML=`<button class="tcard big" data-t="dragon"><svg viewBox="0 0 100 100">${dragonAv}</svg><b>Chat with ${esc(S.dragon)}</b><span class="hi">ड्रैगन से बात करो</span><small>Tell your dragon about you — say your favourite colour and watch the magic!</small></button>`+
+  HEROES.map(h=>`<button class="tcard" data-t="${h.id}">${avatar(h)}<b>${esc(h.name)}</b><span class="hi">${h.hi}</span><small>Time Phone call</small><span class="done">${asked(h)}/${h.qs.length} questions asked</span></button>`).join('')}
+$('talkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ac();b.dataset.t==='dragon'?openChat(null):openChat(HEROES.find(h=>h.id===b.dataset.t))});
+
+let CH=null;
+function openChat(h){CH={h,step:0,tries:0,replies:0};$('ov').hidden=false;document.body.style.overflow='hidden';
+  const name=h?h.name:S.dragon,sub=h?'Time Phone · ask them anything in Hindi':'Your dragon friend';
+  $('pg').className='page chatpg';$('pg').innerHTML=`<div class="chathead" style="--hc:${h?h.col:'#2fb39a'}">${h?avatar(h):`<svg viewBox="0 0 100 100">${dragonAv}</svg>`}<div><b>${esc(name)}</b><span>${sub}</span></div><button class="btn x" type="button" aria-label="End call">${h?'Hang up':'Bye!'}</button></div>
+   <div class="msgs" id="msgs" aria-live="polite"></div>
+   <div class="chatfoot"><div class="hints" id="hints"></div><div class="footrow"><button class="minimic" type="button" id="chatMic" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="chatHeard">Tap the mic and speak Hindi</span>
+   <form id="chatType" hidden><input autocomplete="off" enterkeyhint="send" placeholder="Type in Hindi or Hinglish…" aria-label="Type your reply"><button class="btn g">Send</button></form></div></div>`;
+  $('chatMic').onclick=()=>listen($('chatMic'),$('chatHeard'),chatHeard);
+  $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){chatHeard([v]);i.value=''}};
+  if(!micOK){$('chatType').hidden=false;$('chatHeard').hidden=true}
+  if(h){say([`हैलो! मैं ${h.hi} बोल रहा हूँ। मुझसे कुछ भी पूछो!`,`Hello! Main ${h.rom} bol raha hoon. Mujhse kuchh bhi poochho!`,`Hello! This is ${h.name}. Ask me anything!`]);drawHeroHints()}
+  else askStep()}
+function closeChat(){$('ov').hidden=true;document.body.style.overflow='';$('pg').className='page';try{speechSynthesis.cancel()}catch(e){}if(rec)try{rec.abort()}catch(e){}
+  if(CH&&CH.replies){touchStreak();drawTalk();drawQuests()}CH=null;applyLook()}
+function msg(l,me,cls){const d=document.createElement('div');d.className='m'+(me?' me':'')+(cls?' '+cls:'');
+  if(me)d.textContent=l;else{d.innerHTML='<span class="hi"></span><span class="rom"></span><span class="en"></span><button class="say" type="button">Hear again</button>';d.querySelector('.hi').textContent=l[0];d.querySelector('.rom').textContent=l[1];d.querySelector('.en').textContent=l[2];d.querySelector('.say').onclick=()=>speak(l[0])}
+  $('msgs').append(d);$('msgs').scrollTop=1e6;return d}
+function say(l){msg(l);speak(l[0])}
+function setHints(list,onTap){const el=$('hints');el.innerHTML='';for(const x of list){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=x[0];b.querySelector('span').textContent=x[1]+' · '+x[2];b.onclick=()=>{speak(x[0]);onTap&&onTap(x)};el.append(b)}}
+function askStep(){const st=DRAGON_CHAT[CH.step];if(!st){const n=NM();say([`आज की बातें बहुत मज़ेदार थीं, ${n}! फिर मिलेंगे!`,`Aaj ki baatein bahut mazedaar thi, ${n}! Phir milenge!`,`That was so much fun, ${n}! See you again!`]);msg(['बातचीत पूरी! Chat complete!','+25 XP · +5 gems','Your dragon will remember what you told it.'],false,'win');
+    S.chats++;addXP(25);addGems(5,$('msgs'));sfx.win();burst();setHints([]);save();return}
+  CH.tries=0;const l=st.ask();say(l);setHints(st.hints)}
+function reward(from){CH.replies++;rollDay();S.q.talk++;addXP(6);if(CH.replies%2===0)addGems(1,from);sfx.good();save();drawQuests()}
+function chatHeard(alts,why){if(alts===null){$('chatType').hidden=false;$('chatHeard').hidden=true;$('chatType').querySelector('input').focus();return}if(!alts.length)return;
+  msg(alts[0],true);
+  if(CH.h)return heroAnswer(alts);
+  const st=DRAGON_CHAT[CH.step];const r=st.on(alts);
+  if(r){reward($('chatMic'));mood(r[3]);setTimeout(()=>{say(r.slice(0,3));CH.step++;setTimeout(askStep,2600)},500)}
+  else{CH.tries++;if(CH.tries>=2){reward($('chatMic'));setTimeout(()=>{say(['कोई बात नहीं! अगला सवाल…','Koi baat nahin! Agla sawaal…','No worries! Next question…']);CH.step++;setTimeout(askStep,2000)},400)}
+   else{sfx.bad();setTimeout(()=>say(['हम्म? फिर से बोलो! नीचे वाले जवाब सुनकर देखो।','Hmm? Phir se bolo! Neeche waale jawaab sunkar dekho.','Hmm? Say it again! Tap an answer below to hear an example.']),400)}}}
+function drawHeroHints(){const h=CH.h,done=S.asked[h.id]||[];setHints(h.qs.filter(q=>!done.includes(q.id)).concat(h.qs.filter(q=>done.includes(q.id))).map(q=>q.ask))}
+function heroAnswer(alts){const h=CH.h;const q=PRIO.map(id=>h.qs.find(x=>x.id===id)).find(q=>has(alts,q.keys));
+  if(!q){sfx.bad();setTimeout(()=>say(['हम्म… यह सवाल मुश्किल है! नीचे से कोई सवाल पूछो।','Hmm… yeh sawaal mushkil hai! Neeche se koi sawaal poochho.','Hmm… that\'s a tricky one! Ask one of the questions below.']),400);return}
+  reward($('chatMic'));const done=S.asked[h.id]=S.asked[h.id]||[];const fresh=!done.includes(q.id);if(fresh){done.push(q.id);if(q.word&&!S.hoard.some(w=>w[0]===q.word[0])){S.hoard.push(q.word);drawHoard()}}
+  setTimeout(()=>{say(q.a);if(fresh&&q.word)setTimeout(()=>msg(['नया शब्द: '+q.word[0],q.word[1]+' = '+q.word[2],'Gold coin added to your hoard!'],false,'win'),300);
+    if(fresh&&done.length===h.qs.length){setTimeout(()=>{msg([h.hi+' के सारे सवाल पूछ लिए!','All questions asked!','+30 XP · +10 gems · Interview master!'],false,'win');addXP(30);addGems(10,$('msgs'));sfx.win();burst()},1500)}
+    save();drawHeroHints()},500)}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('.x'))(CH?closeChat():closeMission())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)(CH?closeChat():closeMission())});
+
+/* ---------- quests ---------- */
+const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things in a chat or Time Phone call',5],['learn','Finish a story or get 5 World answers right',5]];
+function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
+  $('qlist').innerHTML=QDEF.map(([k,t,n])=>{const v=Math.min(S.q[k],n);return `<div class="qi ${v>=n?'done':''}"><b>${t}</b><span>${v}/${n}</span><div class="meter"><i style="width:${v/n*100}%"></i></div></div>`}).join('');
+  $('chest').classList.toggle('ready',all&&!S.q.chest);$('chestBtn').disabled=!all||S.q.chest;
+  $('chestT').textContent=S.q.chest?'Opened today':all?'Ready to open!':'Locked';$('chestS').textContent=S.q.chest?'New chest tomorrow':all?'Tap to claim your treasure':'Complete all 3 quests'}
+$('chestBtn').onclick=()=>{if(S.q.chest)return;const g=10+Math.floor(Math.random()*4)*5+(S.streak>=7?10:0);S.q.chest=true;sfx.win();burst();addGems(g,$('chestBtn'));addXP(20);toast('Treasure! +'+g+' gems');save();drawQuests()};
+
+/* ---------- story missions ---------- */
+const L=(hi,rom,en)=>({hi,rom,en});
+const MISSIONS=[
+ {id:'alex',t:'Alexander the Great',hi:'सिकंदर',era:'326 BCE · Greece to India',c:['#7a4a1c','#c9822e'],medal:'सि',relic:'Alexander\'s helmet',
+  scenes:[L('बहुत पहले, यूनान के पास मकदूनिया में एक लड़का था — सिकंदर।','Bahut pehle, Yunaan ke paas Makduniya mein ek ladka tha — Sikandar.','Long ago, in Macedonia near Greece, there was a boy — Alexander.'),
+   L('उसके गुरु थे अरस्तू, और उसका घोड़ा था बुसेफ़ेलस।','Uske guru the Arastu, aur uska ghoda tha Bucephalus.','His teacher was Aristotle, and his horse was Bucephalus.'),
+   L('सिकंदर पूरी दुनिया जीतना चाहता था। चलते-चलते वह भारत तक आ गया।','Sikandar poori duniya jeetna chaahta tha. Chalte-chalte woh Bhaarat tak aa gaya.','He wanted to conquer the whole world. He marched all the way to India.'),
+   L('झेलम नदी के पास उसकी लड़ाई राजा पोरस से हुई।','Jhelum nadi ke paas uski ladaai Raja Porus se hui.','Near the Jhelum river he fought King Porus.'),
+   L('सिकंदर ने पूछा: "तुम्हारे साथ कैसा व्यवहार करूँ?" पोरस बोले: "जैसा एक राजा दूसरे राजा के साथ करता है!"','Sikandar ne poochha: "Tumhaare saath kaisa vyavahaar karoon?" Porus bole: "Jaisa ek raja doosre raja ke saath karta hai!"','Alexander asked, "How should I treat you?" Porus said, "As a king treats another king!"'),
+   {speak:L('अब तुम पोरस हो! ज़ोर से बोलो: "मैं राजा हूँ!"','Ab tum Porus ho! Zor se bolo: "Main raja hoon!"','Now you are Porus! Say it loudly: "I am a king!"'),keys:['राजा','raja','rajah','king']},
+   L('सिकंदर को यह जवाब बहुत पसंद आया। उसके सैनिक थक गए थे, इसलिए वह वापस लौट गया।','Sikandar ko yeh jawaab bahut pasand aaya. Uske sainik thak gaye the, isliye woh vaapas laut gaya.','Alexander loved the answer. His soldiers were tired, so he turned back.')],
+  quiz:['पोरस किस नदी के पास लड़े?|Porus kis nadi ke paas lade?|Near which river did Porus fight?','झेलम|Jhelum','गंगा|Ganga','नील|Nile','कावेरी|Kaveri'],
+  words:[['राजा','raja','king'],['नदी','nadi','river'],['घोड़ा','ghoda','horse'],['दुनिया','duniya','world'],['लड़ाई','ladaai','battle']]},
+ {id:'medusa',t:'Perseus and Medusa',hi:'पर्सियस और मेडूसा',era:'Greek myth',c:['#1d4f6e','#3f8fb0'],medal:'मे',relic:'The mirror shield',
+  scenes:[L('यूनान की कहानियों में एक राक्षसी थी — मेडूसा।','Yunaan ki kahaaniyon mein ek raakshasi thi — Medusa.','In the stories of Greece there was a monster — Medusa.'),
+   L('उसके बाल साँप थे! जो उसकी आँखों में देखता, वह पत्थर बन जाता।','Uske baal saanp the! Jo uski aankhon mein dekhta, woh patthar ban jaata.','Her hair was snakes! Anyone who looked into her eyes turned to stone.'),
+   {speak:L('मेडूसा के बाल किसके बने थे? बोलो!','Medusa ke baal kiske bane the? Bolo!','What was Medusa\'s hair made of? Say it!'),keys:['साँप','सांप','saanp','sanp','saap','snake']},
+   L('वीर पर्सियस को देवताओं ने तोहफ़े दिए — उड़ने वाले जूते और चमकती ढाल।','Veer Perseus ko devtaaon ne tohfe diye — udne waale joote aur chamakti dhaal.','The gods gave brave Perseus gifts — flying sandals and a shining shield.'),
+   L('पर्सियस ने मेडूसा को सीधे नहीं देखा। उसने ढाल में उसकी परछाईं देखी।','Perseus ne Medusa ko seedhe nahin dekha. Usne dhaal mein uski parchhaayin dekhi.','Perseus never looked at Medusa directly. He watched her reflection in the shield.'),
+   L('इस चालाकी से पर्सियस जीत गया! दिमाग़, ताक़त से बड़ा है।','Is chaalaaki se Perseus jeet gaya! Dimaag, taakat se bada hai.','With this trick Perseus won! Brains beat strength.')],
+  quiz:['पर्सियस ने मेडूसा को कहाँ देखा?|Perseus ne Medusa ko kahaan dekha?|Where did Perseus look at Medusa?','ढाल में|dhaal mein (in the shield)','पानी में|paani mein (in water)','आसमान में|aasmaan mein (in the sky)','किताब में|kitaab mein (in a book)'],
+  words:[['साँप','saanp','snake'],['पत्थर','patthar','stone'],['ढाल','dhaal','shield'],['आँख','aankh','eye'],['चालाकी','chaalaaki','clever trick']]},
+ {id:'hanuman',t:'Hanuman\'s Great Leap',hi:'हनुमान की छलाँग',era:'Ramayana',c:['#a3361a','#ef7d22'],medal:'ह',relic:'Hanuman\'s mace',
+  scenes:[L('रावण सीता जी को लंका ले गया। राम जी बहुत दुखी थे।','Raavan Sita ji ko Lanka le gaya. Ram ji bahut dukhi the.','Ravana took Sita away to Lanka. Rama was very sad.'),
+   L('बीच में था विशाल समुद्र। कौन इसे पार करेगा?','Beech mein tha vishaal samudra. Kaun ise paar karega?','In between lay a vast ocean. Who would cross it?'),
+   L('जाम्बवान ने हनुमान को याद दिलाया: "तुम्हारे अंदर बहुत शक्ति है!"','Jaambvaan ne Hanuman ko yaad dilaaya: "Tumhaare andar bahut shakti hai!"','Jambavan reminded Hanuman: "You have great power inside you!"'),
+   {speak:L('तुम हनुमान हो! ज़ोर से बोलो: "मैं समुद्र पार करूँगा!"','Tum Hanuman ho! Zor se bolo: "Main samudra paar karoonga!"','You are Hanuman! Say it loudly: "I will cross the ocean!"'),keys:['समुद्र','samudra','samundar','पार','paar','ocean']},
+   L('हनुमान बड़े होते गए… और एक छलाँग में समुद्र पार कर गए!','Hanuman bade hote gaye… aur ek chhalaang mein samudra paar kar gaye!','Hanuman grew bigger and bigger… and crossed the ocean in a single leap!'),
+   L('अशोक वाटिका में उन्होंने सीता जी को राम जी की अँगूठी दी।','Ashok Vaatika mein unhone Sita ji ko Ram ji ki angoothi di.','In the Ashok garden he gave Sita Rama\'s ring.'),
+   L('फिर अपनी जलती पूँछ से उन्होंने पूरी लंका में आग लगा दी!','Phir apni jalti poonchh se unhone poori Lanka mein aag laga di!','Then with his burning tail he set all of Lanka on fire!')],
+  quiz:['हनुमान ने सीता जी को क्या दिया?|Hanuman ne Sita ji ko kya diya?|What did Hanuman give Sita?','अँगूठी|angoothi (ring)','फूल|phool (flower)','खाना|khaana (food)','किताब|kitaab (book)'],
+  words:[['समुद्र','samudra','ocean'],['छलाँग','chhalaang','leap'],['शक्ति','shakti','power'],['पूँछ','poonchh','tail'],['आग','aag','fire']]},
+ {id:'arjun',t:'Arjuna and the Bird\'s Eye',hi:'अर्जुन और चिड़िया की आँख',era:'Mahabharata',c:['#3b5a1e','#7da33a'],medal:'अ',relic:'Arjuna\'s bow',
+  scenes:[L('गुरु द्रोण अपने शिष्यों को तीर चलाना सिखाते थे।','Guru Drona apne shishyon ko teer chalaana sikhaate the.','Guru Drona taught his students archery.'),
+   L('एक दिन उन्होंने पेड़ पर लकड़ी की एक चिड़िया रखी।','Ek din unhone ped par lakdi ki ek chidiya rakhi.','One day he placed a wooden bird on a tree.'),
+   L('उन्होंने पूछा: "तुम्हें क्या दिख रहा है?" एक ने कहा: "पेड़, पत्ते, आसमान…"','Unhone poochha: "Tumhe kya dikh raha hai?" Ek ne kaha: "Ped, patte, aasmaan…"','He asked, "What do you see?" One said, "The tree, the leaves, the sky…"'),
+   {speak:L('तुम अर्जुन हो। गुरु जी पूछ रहे हैं — तुम्हें क्या दिख रहा है?','Tum Arjun ho. Guru ji poochh rahe hain — tumhe kya dikh raha hai?','You are Arjuna. Your guru asks: what do you see?'),keys:['आँख','आंख','aankh','ankh','चिड़िया','चिडिया','chidiya','eye','bird'],model:'मुझे सिर्फ़ चिड़िया की आँख दिख रही है।'},
+   L('अर्जुन बोले: "मुझे सिर्फ़ चिड़िया की आँख दिख रही है।"','Arjun bole: "Mujhe sirf chidiya ki aankh dikh rahi hai."','Arjuna said: "I see only the bird\'s eye."'),
+   L('तीर सीधा निशाने पर! ध्यान ही असली शक्ति है।','Teer seedha nishaane par! Dhyaan hi asli shakti hai.','The arrow hit the target! Focus is the real power.')],
+  quiz:['अर्जुन को क्या दिखा?|Arjun ko kya dikha?|What did Arjuna see?','चिड़िया की आँख|chidiya ki aankh (bird\'s eye)','पूरा पेड़|poora ped (whole tree)','नीला आसमान|neela aasmaan (blue sky)','बादल|baadal (clouds)'],
+  words:[['तीर','teer','arrow'],['चिड़िया','chidiya','bird'],['पेड़','ped','tree'],['निशाना','nishaana','target'],['ध्यान','dhyaan','focus']]},
+ {id:'genghis',t:'Genghis Khan',hi:'चंगेज़ ख़ान',era:'1206 CE · Mongolia',c:['#4b3a6b','#8a6bb8'],medal:'चं',relic:'Yam rider\'s badge',
+  scenes:[L('मंगोलिया के घास के मैदानों में तेमुजिन नाम का एक लड़का रहता था।','Mongolia ke ghaas ke maidaanon mein Temujin naam ka ek ladka rehta tha.','On the grasslands of Mongolia lived a boy named Temujin.'),
+   L('उसका बचपन बहुत मुश्किल था, पर वह कभी हार नहीं मानता था।','Uska bachpan bahut mushkil tha, par woh kabhi haar nahin maanta tha.','His childhood was very hard, but he never gave up.'),
+   {speak:L('ज़ोर से बोलो: "मैं कभी हार नहीं मानूँगा!"','Zor se bolo: "Main kabhi haar nahin maanoonga!"','Say it loudly: "I will never give up!"'),keys:['हार','haar','har nahi','kabhi','कभी','give up']},
+   L('बड़ा होकर उसने सब क़बीलों को एक किया और "चंगेज़ ख़ान" कहलाया।','Bada hokar usne sab kabeelon ko ek kiya aur "Changez Khan" kehlaaya.','Grown up, he united all the tribes and was called Genghis Khan.'),
+   L('मंगोल बच्चे बहुत छोटी उम्र में ही घोड़ा चलाना सीख जाते थे।','Mongol bachche bahut chhoti umr mein hi ghoda chalaana seekh jaate the.','Mongol children learned to ride horses when they were very small.'),
+   L('उन्होंने घुड़सवारों की डाक-सेवा बनाई — "याम"। ख़बर हवा की तरह उड़ती थी!','Unhone ghudsawaaron ki daak-seva banaayi — "Yam". Khabar hawa ki tarah udti thi!','They built a relay post of riders — the Yam. News flew like the wind!'),
+   L('मंगोल साम्राज्य ज़मीन पर फैला इतिहास का सबसे बड़ा जुड़ा हुआ साम्राज्य बना।','Mongol saamraajya zameen par phaila itihaas ka sabse bada juda hua saamraajya bana.','The Mongol Empire became the largest connected land empire in history.')],
+  quiz:['मंगोलों की घुड़सवार डाक-सेवा का नाम?|Mongolon ki ghudsawaar daak-seva ka naam?|What was the Mongol rider post called?','याम|Yam','रथ|Rath','जहाज़|Jahaaz','रेल|Rail'],
+  words:[['मैदान','maidaan','plain, field'],['ख़बर','khabar','news'],['साम्राज्य','saamraajya','empire'],['इतिहास','itihaas','history'],['मुश्किल','mushkil','difficult']]},
+ {id:'jesus',t:'The Christmas Story',hi:'यीशु की कहानी',era:'About 2,000 years ago',c:['#1f4a3c','#b8323f'],medal:'यी',relic:'The shining star',
+  scenes:[L('लगभग दो हज़ार साल पहले, बेतलेहेम नाम के एक छोटे शहर में यीशु का जन्म हुआ।','Lagbhag do hazaar saal pehle, Betlehem naam ke ek chhote shehar mein Yeeshu ka janm hua.','About two thousand years ago, Jesus was born in a small town called Bethlehem.'),
+   L('कहानी कहती है कि उनका जन्म जानवरों की चरनी के पास हुआ, और आसमान में एक तारा चमका।','Kahaani kehti hai ki unka janm jaanwaron ki charni ke paas hua, aur aasmaan mein ek taara chamka.','The story says he was born beside an animals\' manger, and a star shone in the sky.'),
+   L('इसी दिन की याद में दुनिया भर में लोग क्रिसमस मनाते हैं।','Isi din ki yaad mein duniya bhar mein log Christmas manaate hain.','People all over the world celebrate Christmas to remember this day.'),
+   L('यीशु ने सिखाया: "अपने पड़ोसी से प्यार करो" — चाहे वह कोई भी हो।','Yeeshu ne sikhaaya: "Apne padosi se pyaar karo" — chaahe woh koi bhi ho.','Jesus taught: "Love your neighbour" — whoever they are.'),
+   L('उनकी एक कहानी में, एक अजनबी ने रास्ते में घायल आदमी की मदद की।','Unki ek kahaani mein, ek ajnabi ne raaste mein ghaayal aadmi ki madad ki.','In one of his stories, a stranger helped a hurt man by the road.'),
+   {speak:L('किसी की मदद करनी हो तो पूछो: "क्या मैं आपकी मदद करूँ?"','Kisi ki madad karni ho to poochho: "Kya main aapki madad karoon?"','To help someone, ask: "Can I help you?"'),keys:['मदद','madad','help']}],
+  quiz:['यीशु का जन्म कहाँ हुआ?|Yeeshu ka janm kahaan hua?|Where was Jesus born?','बेतलेहेम|Betlehem (Bethlehem)','रोम|Rome','एथेंस|Athens','दिल्ली|Delhi'],
+  words:[['जन्म','janm','birth'],['तारा','taara','star'],['पड़ोसी','padosi','neighbour'],['मदद','madad','help'],['प्यार','pyaar','love']]}
+];
+function drawMissions(){$('missions').innerHTML=MISSIONS.map(m=>`<button type="button" class="ms ${S.done[m.id]?'got':''}" data-m="${m.id}" style="--c1:${m.c[1]};--c2:${m.c[0]}"><span class="medal">${m.medal}</span><span class="era">${esc(m.era)}</span><span class="t">${esc(m.t)}</span><span class="hi">${m.hi}</span><span class="rel">${S.done[m.id]?'Relic won · replay':'Win: '+esc(m.relic)}</span></button>`).join('')}
+$('missions').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){ac();openMission(MISSIONS.find(m=>m.id===b.dataset.m))}});
+let M=null;
+function openMission(m){M={m,i:0,hideEn:LS.get('hideEn',false)};$('ov').hidden=false;$('pg').className='page';document.body.style.overflow='hidden';renderStep()}
+function closeMission(){$('ov').hidden=true;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}M=null}
+function renderStep(){const{m,i}=M,n=m.scenes.length,steps=n+2;const head=`<div class="ph"><h3>${esc(m.t)}</h3><button class="btn x" type="button" aria-label="Close">✕</button></div><div class="dots">${Array.from({length:steps},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;const pg=$('pg');
+  if(i<n){const s=m.scenes[i],sp=s.speak,line=sp||s;
+    pg.innerHTML=head+`<div class="scene"><span class="hi">${esc(line.hi)}</span><span class="rom">${esc(line.rom)}</span>${M.hideEn?'':`<span class="en">${esc(line.en)}</span>`}</div>`+
+     (sp?`<div class="speakrow"><button class="minimic" type="button" id="stMic" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard" style="text-align:left">Tap the mic and say it!</span></div><form class="row" id="stType" hidden style="margin-top:8px"><input style="flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px" autocomplete="off" aria-label="Type it"><button class="btn g">Go</button></form><p class="fb" id="spFb"></p>`:'')+
+     `<div class="nav2"><button class="btn" type="button" id="hear">Listen</button><label class="tg"><input type="checkbox" id="hideEn" ${M.hideEn?'checked':''}>Hide English (+2 XP a page)</label><button class="btn g" type="button" id="nx" ${sp?'disabled':''}>${sp?'Speak first…':'Next'}</button></div>`;
+    $('hear').onclick=()=>speak(line.hi);speak(line.hi);
+    $('hideEn').onchange=e=>{M.hideEn=e.target.checked;LS.set('hideEn',M.hideEn);renderStep()};
+    $('nx').onclick=()=>{if(M.hideEn)addXP(2);M.i++;renderStep()};
+    if(sp){let tries=0;const done=(alts,why)=>{const fb=$('spFb');if(alts===null){$('stType').hidden=false;$('stType').querySelector('input').focus();return}if(!alts.length)return;tries++;
+      if(has(alts,sp.keys)){fb.textContent='शाबाश! Perfect Hindi! +10 XP';sfx.good();burst(innerWidth/2,innerHeight/2,40);addXP(10);addGems(2,$('stMic'));$('nx').disabled=false;$('nx').textContent='Next';speak('शाबाश!')}
+      else if(tries>=2){fb.textContent='बहुत अच्छी कोशिश! Great try! +5 XP';addXP(5);$('nx').disabled=false;$('nx').textContent='Next'}
+      else{sfx.bad();fb.textContent='Almost! Tap Listen, then say the Hindi words again.'}};
+      $('stMic').onclick=()=>listen($('stMic'),$('stHeard'),done);$('stType').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)done([v])};if(!micOK)$('stType').hidden=false}
+  }else if(i===n){const q=m.quiz,[qh,qr,qe]=q[0].split('|');const opts=shuffle(q.slice(1));
+    pg.innerHTML=head+`<div class="scene"><span class="hi">${esc(qh)}</span><span class="rom">${esc(qr)}</span><span class="en">${esc(qe)}</span></div><div class="opts">${opts.map(o=>{const[a,b]=o.split('|');return `<button class="btn" type="button" data-o="${esc(o)}"><span class="hi">${esc(a)}</span><span>${esc(b)}</span></button>`}).join('')}</div><p class="fb" id="qFb"></p><div class="nav2"><span></span><button class="btn g" type="button" id="nx" disabled>Claim relic</button></div>`;
+    pg.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.o===q[1];
+      if(ok){b.classList.add('ok');for(const x of pg.querySelectorAll('.opts button'))x.disabled=true;$('qFb').textContent='सही जवाब! Correct!';sfx.good();speak(q[1].split('|')[0]);$('nx').disabled=false}
+      else{b.classList.add('no');b.disabled=true;sfx.bad();$('qFb').textContent='Not that one — try another!'}};
+    $('nx').onclick=()=>{M.i++;renderStep()};
+  }else{const first=!S.done[m.id];S.done[m.id]=true;const have=new Set(S.hoard.map(w=>w[0]));let nw=0;for(const w of m.words)if(!have.has(w[0])){S.hoard.push(w);nw++}
+    rollDay();S.q.learn=Math.max(S.q.learn,5);const g=first?20:3;save();addXP(first?30:5);addGems(g,$('pg'));touchStreak();drawQuests();drawMissions();drawHoard();sfx.win();burst();
+    pg.innerHTML=head+`<div class="relic"><div class="medal">${m.medal}</div><h3>${first?'Relic won!':'Story replayed!'}</h3><p>${esc(m.relic)} · +${g} gems · +${first?30:5} XP</p><p class="en">${nw} new gold coins for your hoard:</p><div class="pieces">${m.words.map(w=>`<span>${esc(w[0])}<small>${esc(w[1])} · ${esc(w[2])}</small></span>`).join('')}</div><div class="nav2" style="justify-content:center"><button class="btn g" type="button" id="nx">Back to the portal</button></div></div>`;
+    speak('शाबाश!');$('nx').onclick=closeMission}}
+
+/* ---------- league ---------- */
+const RIVALS=[['Athena_11','#ce82ff'],['DragonRider','#ff4b4b'],['ArjunTheArcher','#58cc02'],['Zara.Explorer','#1cb0f6'],['MongolMax','#ff9600'],['Pharaoh_Ani','#e0a800'],['Captain Leo','#2fb39a'],['Vikram_07','#ff86b8'],['Mira Storm','#6b7280']];
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function standings(){const ws=weekStart(),now=new Date(),days=Math.min(7,(now-ws)/864e5),mult=LEAGUES[S.league][3];
+  const rows=RIVALS.map(([n,c])=>{const rate=(10+hash(S.week+n)*30)*mult;return{n,c,x:Math.round(rate*days*(.75+.5*hash(n+dayKey()))),av:n[0]}});
+  rows.push({n:'Papa',c:'#1899d6',x:S.papaW,av:'P'});rows.push({n:S.kid,c:'#46a302',x:S.wxp,av:S.kid[0],me:true});return rows.sort((a,b)=>b.x-a.x||(a.me?-1:1))}
+const badgeSVG=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l36 16v28c0 22-16 38-36 44C30 88 14 72 14 50V22z" fill="${c}" stroke="#fff" stroke-width="5"/><path d="M50 26l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff"/></svg>`;
+function drawLeague(){const lg=LEAGUES[S.league],rows=standings(),me=rows.findIndex(r=>r.me);const end=weekStart();end.setDate(end.getDate()+7);const left=Math.max(0,Math.ceil((end-new Date())/864e5));
+  $('lgBadge').innerHTML=badgeSVG(lg[2])+`<b>${lg[0]} League</b><span style="font-size:20px;font-weight:700">${lg[1]} लीग</span><p style="font-size:22px;font-weight:800;margin:6px 0">You are #${me+1}</p><p class="en">${left} day${left==1?'':'s'} left · ${me<3?(S.league<4?'In the promotion zone!':'Top of Diamond!'):'Earn '+(rows[2].x-S.wxp+1)+' more XP to reach the top 3'}</p>`;
+  $('board').innerHTML=rows.map((r,i)=>`<li class="${r.me?'me':''} ${i===2?'cut':''}"><span class="pos">${i+1}</span><span class="av" style="background:${r.c}">${esc(r.av)}</span><span>${esc(r.n)}</span><span class="x">${r.x} XP</span></li>`).join('')}
+
+/* ---------- explorer ---------- */
+const EX=[['दुनिया का सबसे ऊँचा पहाड़ कौन-सा है?|Duniya ka sabse ooncha pahaad kaun-sa hai?|Highest mountain in the world?','माउंट एवरेस्ट|Mount Everest','माउंट फ़ूजी|Mount Fuji','ओलंपस पर्वत|Mount Olympus','कैलाश पर्वत|Mount Kailash'],
+ ['सबसे बड़ा महासागर कौन-सा है?|Sabse bada mahaasaagar kaun-sa hai?|Biggest ocean?','प्रशांत महासागर|Prashaant (Pacific)','हिंद महासागर|Hind (Indian)','अटलांटिक महासागर|Atlantic','आर्कटिक महासागर|Arctic'],
+ ['हिंदी में ग्रीस को क्या कहते हैं?|Hindi mein Greece ko kya kehte hain?|What is Greece called in Hindi?','यूनान|Yunaan','मिस्र|Misr','रूस|Roos','चीन|Cheen'],
+ ['पिरामिड वाले देश मिस्र को अंग्रेज़ी में क्या कहते हैं?|Pyramid waale desh Misr ko angrezi mein kya kehte hain?|"Misr", land of the pyramids, is…','मिस्र = Egypt|Egypt','मिस्र = Iran|Iran','मिस्र = Italy|Italy','मिस्र = Mexico|Mexico'],
+ ['सहारा रेगिस्तान किस महाद्वीप में है?|Sahara registaan kis mahaadweep mein hai?|Which continent is the Sahara Desert in?','अफ़्रीका|Africa','एशिया|Asia','यूरोप|Europe','ऑस्ट्रेलिया|Australia'],
+ ['मंगोलिया किस महाद्वीप में है?|Mongolia kis mahaadweep mein hai?|Which continent is Mongolia in?','एशिया|Asia','अफ़्रीका|Africa','यूरोप|Europe','दक्षिण अमेरिका|South America'],
+ ['कौन-सा महाद्वीप बर्फ़ से ढका है?|Kaun-sa mahaadweep barf se dhaka hai?|Which continent is covered in ice?','अंटार्कटिका|Antarctica','अफ़्रीका|Africa','यूरोप|Europe','एशिया|Asia'],
+ ['दुनिया में कितने महाद्वीप हैं?|Duniya mein kitne mahaadweep hain?|How many continents are there?','सात|saat (7)','पाँच|paanch (5)','नौ|nau (9)','दस|das (10)'],
+ ['कंगारू किस देश में रहते हैं?|Kangaroo kis desh mein rehte hain?|Kangaroos live in which country?','ऑस्ट्रेलिया|Australia','भारत|Bhaarat (India)','चीन|Cheen (China)','रूस|Roos (Russia)'],
+ ['नक्शे पर जूते जैसा दिखने वाला देश कौन-सा है?|Nakshe par joote jaisa dikhne waala desh kaun-sa hai?|Which country looks like a boot on the map?','इटली|Italy','चीन|Cheen (China)','मिस्र|Misr (Egypt)','भारत|Bhaarat (India)'],
+ ['भारत की सबसे लंबी नदी कौन-सी है?|Bhaarat ki sabse lambi nadi kaun-si hai?|Longest river in India?','गंगा|Ganga','यमुना|Yamuna','कावेरी|Kaveri','नर्मदा|Narmada'],
+ ['जापान की राजधानी क्या है?|Japan ki raajdhaani kya hai?|Capital of Japan?','टोक्यो|Tokyo','बीजिंग|Beijing','सियोल|Seoul','बैंकॉक|Bangkok'],
+ ['चीन की महान दीवार किस देश में है?|Cheen ki mahaan deewaar kis desh mein hai?|The Great Wall is in which country?','चीन|Cheen (China)','जापान|Japan','मंगोलिया|Mongolia','भारत|Bhaarat (India)'],
+ ['भारत की राजधानी क्या है?|Bhaarat ki raajdhaani kya hai?|Capital of India?','नई दिल्ली|Nayi Dilli','मुंबई|Mumbai','बेंगलुरु|Bengaluru','कोलकाता|Kolkata'],
+ ['कर्नाटक की राजधानी क्या है?|Karnataka ki raajdhaani kya hai?|Capital of Karnataka?','बेंगलुरु|Bengaluru','मैसूरु|Mysuru','चेन्नई|Chennai','हैदराबाद|Hyderabad'],
+ ['ओलंपिक खेल सबसे पहले किस देश में हुए?|Olympic khel sabse pehle kis desh mein hue?|Where were the first Olympic Games?','यूनान|Yunaan (Greece)','रोम|Rome','चीन|Cheen (China)','अमेरिका|America']];
+let exDeck=shuffle(EX),exI=-1,exRight=0,exCur=null,exAns='';
+function nextEx(silent){exI=(exI+1)%exDeck.length;if(exI===0)exDeck=shuffle(EX);const q=exDeck[exI];exCur=q;const[h,r,e]=q[0].split('|');
+  $('exQ').innerHTML=`<span class="hi">${esc(h)}</span><span class="rom">${esc(r)}</span> <span class="en">${esc(e)}</span>`;$('exFb').textContent='';$('exSay').hidden=true;
+  $('exO').innerHTML=shuffle(q.slice(1)).map(o=>{const[a,b]=o.split('|');return `<button class="btn" type="button" data-o="${esc(o)}"><span class="hi">${esc(a)}</span><span>${esc(b)}</span></button>`}).join('');if(!silent)speak(h)}
+$('exO').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.o===exCur[1];
+  for(const x of $('exO').children){if(x.dataset.o===exCur[1])x.classList.add('ok');else if(x===b)x.classList.add('no');x.disabled=true}
+  exAns=exCur[1].split('|')[0].replace(/^.*= /,'');speak(exAns);
+  if(ok){exRight++;sfx.good();rollDay();S.q.learn++;save();addXP(3);touchStreak();drawQuests();$('exFb').textContent='सही! Correct! Now SAY "'+exAns+'" for 2 gems!';$('exSay').hidden=false}
+  else{sfx.bad();$('exFb').textContent='The answer is '+exAns+'. Say it out loud to remember it!';$('exSay').hidden=false}
+  $('exScore').textContent=exRight+' right this session'});
+$('exMic').onclick=()=>listen($('exMic'),$('exSayT'),(alts,why)=>{if(alts===null){$('exSayT').textContent=why;return}if(!alts.length)return;const a=exCur[1].split('|');const keys=[exAns,a[1].split(' (')[0]];
+  if(has(alts,keys)){addGems(2,$('exMic'));addXP(3);sfx.good();$('exSay').hidden=true;$('exFb').textContent='Perfect pronunciation! +2 gems'}else{sfx.bad();$('exSayT').textContent='Close! Say: '+exAns}});
+$('exNext').onclick=()=>nextEx();
+
+/* ---------- secret scroll ---------- */
+const SC=[['ड्रैगन','dragon',[['ड्रै','dra'],['ग','ga'],['न','n']]],['पिरामिड','pyramid',[['पि','pi'],['रा','raa'],['मि','mi'],['ड','d']]],['ओलंपिक','Olympic',[['ओ','o'],['लं','lam'],['पि','pi'],['क','k']]],['मेडूसा','Medusa',[['मे','me'],['डू','doo'],['सा','saa']]],['ज़्यूस','Zeus',[['ज़्यू','zyoo'],['स','s']]],['वाइकिंग','Viking',[['वा','vaa'],['इ','i'],['किं','kin'],['ग','g']]],['डायनासोर','dinosaur',[['डा','daa'],['य','y'],['ना','naa'],['सो','so'],['र','r']]],['नाइट','knight',[['ना','naa'],['इ','i'],['ट','t']]],['कैसल','castle',[['कै','kai'],['स','sa'],['ल','l']]],['ग्लोब','globe',[['ग्लो','glo'],['ब','b']]],['रोबोट','robot',[['रो','ro'],['बो','bo'],['ट','t']]],['हेलिकॉप्टर','helicopter',[['हे','he'],['लि','li'],['कॉ','ko'],['प्','p'],['ट','ta'],['र','r']]],['आइसक्रीम','ice cream',[['आ','aa'],['इ','i'],['स','s'],['क्री','kree'],['म','m']]],['चॉकलेट','chocolate',[['चॉ','cho'],['क','k'],['ले','le'],['ट','t']]],['ममी','mummy',[['म','ma'],['मी','mee']]],['स्पेसशिप','spaceship',[['स्पे','spe'],['स','s'],['शि','shi'],['प','p']]]];
+let scDeck=shuffle(SC),scI=-1;
+function nextScroll(){scI=(scI+1)%scDeck.length;const c=scDeck[scI];$('scW').textContent=c[0];$('scP').innerHTML='';
+  $('scO').innerHTML=shuffle([c[1],...shuffle(SC.filter(x=>x!==c)).slice(0,3).map(x=>x[1])]).map(o=>`<button class="btn" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  $('scO').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ok=b.dataset.o===c[1];
+    for(const x of $('scO').children){if(x.dataset.o===c[1])x.classList.add('ok');else if(x===b)x.classList.add('no');x.disabled=true}
+    $('scP').innerHTML=c[2].map((p,i)=>`<span style="animation-delay:${i*.12}s">${esc(p[0])}<small>${esc(p[1])}</small></span>`).join('');speak(c[0]);if(ok){sfx.good();addXP(2)}else sfx.bad()}}
+$('scNext').onclick=nextScroll;$('scHear').onclick=()=>speak($('scW').textContent);
+
+/* ---------- hoard ---------- */
+function drawHoard(){$('hoardN').textContent=S.hoard.length+' gold word'+(S.hoard.length==1?'':'s');
+  $('hoardG').innerHTML=S.hoard.length?S.hoard.map((w,i)=>`<button type="button" class="coin" data-i="${i}"><span class="hi">${esc(w[0])}</span><span>${esc(w[1])} · ${esc(w[2])}</span></button>`).join(''):'<p class="en">Empty! Finish a story or ask a hero questions to win gold words.</p>'}
+$('hoardG').addEventListener('click',e=>{const b=e.target.closest('.coin');if(b)speak(S.hoard[+b.dataset.i][0])});
+
+/* ---------- shop ---------- */
+const SHOP=[{id:'c0',t:'Jade dragon',p:0,k:'color',v:['#2fb39a','#f4c34f','#1f6f66']},{id:'c1',t:'Ruby dragon',p:40,k:'color',v:['#d6404f','#f4c34f','#8a1f2c']},{id:'c2',t:'Sapphire dragon',p:60,k:'color',v:['#3a6fd8','#a8ecff','#22408a']},{id:'c3',t:'Golden dragon',p:120,k:'color',v:['#e2b23a','#fff1b8','#a07818']},{id:'c4',t:'Shadow dragon',p:150,k:'color',v:['#3a3f4a','#c9a3ff','#1c1f26']},
+ {id:'hatCrown',t:'Royal crown',p:50,k:'hat'},{id:'hatHelm',t:'Greek warrior helmet',p:70,k:'hat'},{id:'hatWiz',t:'Wizard hat',p:70,k:'hat'},{id:'glasses',t:'Smart glasses',p:30,k:'hat'},{id:'shield',t:'Streak shield',p:25,k:'shield'}];
+function applyLook(){const c=SHOP.find(s=>s.id===S.color)||SHOP[0],r=document.documentElement.style;r.setProperty('--dBody',c.v[0]);r.setProperty('--dBelly',c.v[1]);r.setProperty('--dWing',c.v[2]);for(const h of['hatCrown','hatHelm','hatWiz','glasses'])$(h).hidden=S.hat!==h;if(S.color==='c0'&&S.prof.color){const k=COLORS.find(x=>x[0]===S.prof.color);if(k)setDragonColor(k)}}
+function drawShop(){$('shopG').innerHTML=SHOP.map(s=>{const own=S.owned.includes(s.id),on=S.color===s.id||S.hat===s.id;
+  const sw=s.k==='color'?`<div class="sw" style="background:linear-gradient(120deg,${s.v[0]} 55%,${s.v[1]} 55% 75%,${s.v[2]} 75%)"></div>`:'';
+  const lbl=s.k==='shield'?`Buy · ${s.p}`:own?(on?(s.k==='hat'?'Take off':'Wearing'):'Wear'):`Buy · ${s.p}`;
+  return `<div class="item ${on?'on':''}">${sw}<b>${esc(s.t)}</b><span class="en">${s.k==='shield'?'You have '+S.shields:own?'Owned':''}</span><button type="button" class="btn ${own&&s.k!=='shield'?'':'b'}" data-s="${s.id}" ${on&&s.k==='color'?'disabled':''}>${lbl}${own&&s.k!=='shield'?'':' <svg class="gem"><use href="#g-gem"/></svg>'}</button></div>`}).join('')}
+$('shopG').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.s);
+  const own=S.owned.includes(s.id);if(!own||s.k==='shield'){if(S.gems<s.p){sfx.bad();toast('Need '+(s.p-S.gems)+' more gems!');return}S.gems-=s.p;if(s.k==='shield')S.shields++;else S.owned.push(s.id);sfx.win();burst();toast('Bought: '+s.t)}
+  if(s.k==='color')S.color=s.id;if(s.k==='hat')S.hat=(own&&S.hat===s.id)?'':s.id;save();applyLook();drawShop();drawTop();
+  if(s.k!=='shield'){$('dragon').scrollIntoView({behavior:'smooth'});setTimeout(()=>mood('happy',1500),500)}});
+$('nmDragon').value=S.dragon;$('nmKid').value=S.kid;
+$('nmSave').onclick=()=>{const d=$('nmDragon').value.trim().slice(0,18),k=$('nmKid').value.trim().slice(0,18);if(d)S.dragon=d;if(k)S.kid=k;save();drawTop();drawLeague();drawTalk();toast('Names saved!')};
+
+/* ---------- Papa duel ---------- */
+const DUEL=[['अगर तुम्हारे पास एक ड्रैगन होता, तो उसका नाम क्या होता?','Agar tumhaare paas ek dragon hota, to uska naam kya hota?','If you had a dragon, what would you name it?'],['तुम किससे मिलना चाहोगे — सिकंदर या चंगेज़ ख़ान? क्यों?','Tum kisse milna chaahoge — Sikandar ya Changez Khan? Kyon?','Who would you rather meet — Alexander or Genghis Khan? Why?'],['हनुमान जी की कौन-सी शक्ति तुम्हें चाहिए?','Hanuman ji ki kaun-si shakti tumhe chaahiye?','Which of Hanuman\'s powers would you want?'],['अगर टाइम मशीन हो, तो तुम किस ज़माने में जाओगे?','Agar time machine ho, to tum kis zamaane mein jaaoge?','With a time machine, which era would you visit?'],['आज स्कूल में सबसे मज़ेदार क्या हुआ?','Aaj school mein sabse mazedaar kya hua?','What was the funniest thing at school today?'],['दुनिया का कौन-सा देश घूमना चाहोगे?','Duniya ka kaun-sa desh ghoomna chaahoge?','Which country would you like to visit?'],['एक कहानी सुनाओ — सिर्फ़ तीन वाक्यों में!','Ek kahaani sunaao — sirf teen vaakyon mein!','Tell a story — in just three sentences!'],['मुझे एक नया हिंदी शब्द सिखाओ!','Mujhe ek naya Hindi shabd sikhaao!','Teach me a new Hindi word!'],['तुम्हारा पसंदीदा जानवर कौन-सा है?','Tumhaara pasandeeda jaanwar kaun-sa hai?','What\'s your favourite animal?'],['अगर तुम एक दिन के लिए पापा बनो, तो क्या करोगे?','Agar tum ek din ke liye Papa bano, to kya karoge?','If you were Papa for a day, what would you do?'],['मेडूसा से कैसे बचोगे?','Medusa se kaise bachoge?','How would you escape Medusa?'],['आज खाने में क्या है? तुम्हें क्या पसंद है?','Aaj khaane mein kya hai? Tumhe kya pasand hai?','What\'s for dinner? What do you like?'],['अर्जुन और पर्सियस की लड़ाई हो, तो कौन जीतेगा?','Arjun aur Perseus ki ladaai ho, to kaun jeetega?','If Arjuna fought Perseus, who would win?'],['अपने कमरे की तीन चीज़ों के नाम हिंदी में बताओ।','Apne kamre ki teen cheezon ke naam Hindi mein batao.','Name three things in your room in Hindi.']];
+let dDeck=shuffle(DUEL),dI=-1;
+function nextDuel(){dI=(dI+1)%dDeck.length;const d=dDeck[dI];$('duel').innerHTML=`<span class="hi">${esc(d[0])}</span><span class="rom">${esc(d[1])}</span> <span class="en">${esc(d[2])}</span>`}
+function drawDuel(){$('sp').textContent=S.duel.papa;$('sk').textContent=S.duel.kid}
+document.querySelector('.vs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;ac();S.duel[b.dataset.p]++;if(b.dataset.p==='papa')S.papaW+=10;else{S.wxp+=10;S.xpTotal+=10}sfx.coin();save();drawDuel();drawTop();drawLeague()});
+$('dNext').onclick=nextDuel;$('dHear').onclick=()=>speak(dDeck[dI][0]);
+
+/* ---------- voice settings ---------- */
+function drawVoices(){const sel=$('vSel');if(!voices.length){sel.innerHTML='<option>Device default Hindi voice</option>';$('vNote').textContent='No Hindi voice found yet: download one on the iPad (see setup), then reload.';return}
+  sel.innerHTML=voices.map(v=>`<option value="${esc(v.voiceURI)}" ${hiVoice&&v.voiceURI===hiVoice.voiceURI?'selected':''}>${esc(v.name)}${rankVoice(v)>=3?' ★':''}</option>`).join('');
+  $('vNote').textContent=voices.some(v=>rankVoice(v)>=3)?'★ = high-quality voice. The app remembers your pick.':'Tip: download Lekha (Enhanced) on the iPad for a far more natural voice.'}
+$('vSel').onchange=e=>{S.voice=e.target.value;hiVoice=voices.find(v=>v.voiceURI===S.voice)||hiVoice;save();speak('नमस्ते! मैं तुम्हारी हिंदी दोस्त हूँ।')};
+$('vTest').onclick=()=>speak('नमस्ते '+S.kid+'! चलो, ड्रैगन के साथ उड़ते हैं!');
+$('vRate').value=S.rate;$('vPitch').value=S.pitch;
+$('vRate').onchange=e=>{S.rate=+e.target.value;save();speak('यह मेरी नई रफ़्तार है।')};
+$('vPitch').onchange=e=>{S.pitch=+e.target.value;save();speak('यह मेरी नई आवाज़ है।')};
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}catch(e){}
+
+/* ---------- init ---------- */
+rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();
+if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
+if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
+}
+</script>
+</body>
+</html>
