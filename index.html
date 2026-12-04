@@ -59,7 +59,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
-  <nav class="nav"><a href="#chron">Story</a><a href="#dragon">Dragon</a><a href="#talk">Talk</a><a href="#quiz">Quiz Show</a><a href="#quests">Quests</a><a href="#portal">Stories</a><a href="#league">League</a><a href="#explorer">World</a><a href="#scroll">Secret Scroll</a><a href="#hoard">Hoard</a><a href="#shop">Shop</a><a href="#papa">Family</a><a href="#postcard">Postcards</a><a href="#setup">Parents</a></nav>
+  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
 </header>
 
 <style>
@@ -71,6 +71,9 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .bubble.side{left:max(3vw,14px);transform:none;max-width:min(42%,460px);text-align:left;width:auto}.bubble.side::after{left:auto;right:-24px;bottom:auto;top:30px;border:14px solid transparent;border-left-color:#fff;border-right:0;margin:0}
 .bubble::after{content:"";position:absolute;bottom:-14px;left:50%;border:14px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-14px}
 .bubble .hi{font-size:clamp(22px,4vw,30px);line-height:1.25;display:block;font-weight:800}
+.placechip{position:absolute;top:12px;right:max(3vw,14px);background:rgba(0,0,0,.45);color:#fff;font-weight:800;font-size:14px;border-radius:99px;padding:4px 12px}
+.herorider{position:absolute;left:clamp(150px,22vw,330px);bottom:6px;width:clamp(70px,10vw,120px)}.herorider svg{width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+@media(max-width:600px){.herorider{left:auto;right:8px;width:64px}}
 .dname{position:absolute;bottom:14px;left:max(4vw,16px);background:#fff;border-radius:16px;padding:4px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 .dname small{display:block;font-size:13px;color:var(--muted);font-weight:700;line-height:1.1}
 /* dragon animation */
@@ -234,6 +237,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   </svg>
   <div class="bubble side" id="bubble" aria-live="polite"><span class="hi" id="bHi">नमस्ते! मुझे हिंदी में हुक्म दो!</span><span class="rom" id="bRom">Namaste! Mujhe Hindi mein hukm do!</span> <span class="en" id="bEn">Hello! Tap the green mic and give me an order in Hindi!</span></div>
   <div class="dname"><span id="dName">Agni</span><small id="dRank">Dragon Egg</small></div>
+  <div class="placechip" id="placeChip"></div><div class="herorider" id="heroRider"></div>
 </section>
 <div class="micbar">
   <div class="mcol mtry"><button class="trysay" type="button" id="trySay" aria-label="Hear the word to say"></button></div>
@@ -244,6 +248,25 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   <form class="typebox" id="mainType" hidden><input autocomplete="off" enterkeyhint="go" placeholder="Type the order instead…" aria-label="Type an order"><button class="btn g">Go</button></form></div>
 </div>
 <div class="orders"><h3>Orders your dragon knows — tap one to hear it, then SAY it to earn XP</h3><div class="chips" id="cmds"></div></div>
+
+<style>
+#camp{background:#fff9ef}.campg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.campg a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 4px 0 var(--line),0 0 0 2px var(--line) inset}
+.campg a b{font-size:19px}.campg a span{font-size:14px;color:var(--muted)}.campg a .hi{font-size:17px;color:var(--blueD);font-weight:700}
+</style>
+<section class="band" id="camp"><div class="wrap"><h2>Camp games</h2><p class="lead">Between chapters, practise at camp. Every Hindi word you speak here makes your dragon stronger for the next battle.</p>
+ <div class="campg">
+  <a href="#talk"><b>Talk to heroes</b><span class="hi">बात करो</span><span>Call Alexander, Hanuman, Arjuna… and your family</span></a>
+  <a href="#quiz"><b>Quiz Show</b><span class="hi">क्विज़ शो</span><span>Heroes, myths and the world — say answers for double points</span></a>
+  <a href="#quests"><b>Daily quests</b><span class="hi">आज के काम</span><span>Finish 3 to open the treasure chest</span></a>
+  <a href="#portal"><b>Legend scrolls</b><span class="hi">कहानियाँ</span><span>Hanuman, Arjuna, Medusa, Genghis Khan</span></a>
+  <a href="#papa"><b>Family games</b><span class="hi">परिवार</span><span>Guess Who and home missions</span></a>
+  <a href="#postcard"><b>Voice postcards</b><span class="hi">आवाज़ की चिट्ठी</span><span>Send Hindi messages to Ammachi and Appacha</span></a>
+  <a href="#explorer"><b>World explorer</b><span class="hi">दुनिया</span><span>Mountains, oceans and empires</span></a>
+  <a href="#scroll"><b>Secret scroll</b><span class="hi">गुप्त लिपि</span><span>Crack English words in Hindi letters</span></a>
+  <a href="#hoard"><b>Word hoard</b><span class="hi">ख़ज़ाना</span><span>Every Hindi word you have won</span></a>
+  <a href="#shop"><b>Dragon shop</b><span class="hi">दुकान</span><span>Colours and hats for your dragon</span></a>
+ </div></div></section>
 
 <style>
 #talk{background:#e6f6ff}
@@ -729,7 +752,7 @@ function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);bubble(...c.r);
   setTimeout(()=>speak(`${pr[0]}${nm}! ${c.hi}! सही!`,()=>setTimeout(()=>speak(c.r[0],null,c.r[1]),250),`${pr[1]}${nm}! ${c.rom}! Sahi!`),700);
   rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,3);
   if(repeat){sfx.good();toast('Your dragon did it! New orders earn XP — try the gold one.')}else if(S.q.cmdXP<40){S.q.cmdXP++;win(from,c===TARGET?6:4,1,{half:close})}else toast('Dragon is sleepy from orders — try a chat or story for XP!');
-  nextTarget();drawCombo();touchStreak();save();drawQuests()}
+  nextTarget();drawCombo();touchStreak();save();drawQuests();if(CHRON_READY)drawCampScene()}
 $('cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CMDS.find(x=>x.id===b.dataset.c);ac();speak(c.hi);bubble(c.hi+'?','Now SAY "'+c.rom+'" — tap the green mic!','Tapping only plays the word. Speaking earns XP.')});
 function dragonHeard(alts,why){if(alts===null){showType($('mainType'),$('mainNote'),why);return}if(!alts.length)return;
   let best=null,bs=0;for(const c of CMDS){const s=bestScore(alts,c.keys.concat([c.rom,c.hi]));if(s>bs){bs=s;best=c}}
@@ -1427,14 +1450,18 @@ for(const c of S1)for(const s of c.steps){if(s.q)reg(s.q[0],s.q[1]);if(s.o)for(c
 function chState(){const done=S.ch.done,today=dayKey();for(let i=0;i<S1.length;i++){if(!done[i]){const prev=i?done[i-1]:null;if(i===0||(prev&&prev<today)||S.ch.unlockAll)return{i,ready:true};return{i,ready:false}}}return{i:S1.length,ready:false}}
 function drawChron(){if(!$('chron'))return;$('riderBox').innerHTML=riderSVG(S.rider);const st=chState(),{s,next}=stage();
   if(st.i>=S1.length){$('chTitle').textContent='Season 1 complete!';$('chSub').textContent='New chapters are coming. Replay any chapter from the Armoury.';$('chPlay').textContent='Replay chapter 3';$('chPlay').disabled=false}
-  else{const c=S1[st.i];$('chTitle').textContent=`Chapter ${st.i+1}: ${c.t}`;$('chSub').textContent=st.ready?c.hi+' · ready to play!':'Next chapter unlocks tomorrow morning. Train your dragon today!';$('chPlay').textContent=st.ready?(S.ch.at&&S.ch.at.i===st.i?'Continue chapter':'Play chapter'):'Unlocks tomorrow';$('chPlay').disabled=!st.ready}
+  else{const c=S1[st.i];$('chTitle').textContent=`Chapter ${st.i+1}: ${c.t}`;$('chSub').textContent=st.ready?c.hi+' · ready to play!':'Next chapter unlocks tomorrow morning. Train your dragon today!';$('chPlay').textContent=st.ready?(S.ch.at&&S.ch.at.i===st.i?'Continue the adventure':'Play chapter '+(st.i+1)):'Train '+S.dragon+' for tomorrow';$('chPlay').disabled=false;$('chPlay').dataset.train=st.ready?'':'1'}
   const pct=next?Math.min(100,(S.xpTotal-s[0])/(next[0]-s[0])*100):100;$('gBar').style.width=pct+'%';$('gLabel').textContent=`${title()} ${S.kid} · ${S.dragon} is a ${s[1]} (${s[2]})`+(next?` · ${next[0]-S.xpTotal} XP to grow`:'');
   const q=S.q;$('todayPlan').innerHTML=[['Story chapter',st.i>=S1.length||!st.ready&&S.ch.done[st.i-1]===dayKey()],['Feed '+S.dragon+' (say मछली खाओ)',S.q.last&&S.q.last.includes('eat')],['A family mission',(q.hm||[]).length>0],['Bedtime: tell Dada today\'s story in Hindi',!!q.bed]].map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${esc(t)}</span>`).join('')+`<button class="btn" type="button" id="bedBtn" style="min-height:36px;font-size:14px">Dada heard the bedtime story</button>`;
   $('bedBtn').disabled=!!q.bed;$('bedBtn').onclick=()=>{rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests()};
   const pend=S.ch.pending||[];$('todayPlan').innerHTML+=pend.map((x,k)=>{const f=FAM.find(y=>y.id===x.who);return `<span style="background:#ffc800;color:#4a3500">Waiting for ${esc(f.name)}: “${esc(x.l[0])}” <button class="btn" type="button" data-pend="${k}" style="min-height:32px;font-size:13px;padding:2px 10px">${esc(f.name)} heard it!</button></span>`}).join('');
   $('bedBtn').disabled=!!S.q.bed;$('todayPlan').onclick=e=>{if(e.target.closest('#bedBtn')&&!S.q.bed){rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests();return}const b=e.target.closest('[data-pend]');if(!b)return;const x=(S.ch.pending||[])[+b.dataset.pend];if(!x)return;S.ch.pending.splice(+b.dataset.pend,1);rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('pending');addTalk(4);win(b,25,8,{say:true});thunder();S.realN=(S.realN||0)+1;pop('REAL HINDI!','You spoke to '+FAM.find(y=>y.id===x.who).name+'!','gold');save();drawChron();drawQuests()};
   drawJourney();$('relicRow').innerHTML=S.ch.relics.map(r=>`<button class="relic-c" type="button" data-r="${esc(r[1])}">${esc(r[0])}</button>`).join('')||'';applyGrowth()}
-function drawJourney(){const st=chState();const nodes=S1.map((c,i)=>{const done=!!S.ch.done[i],now=!done&&i===st.i,cls=done?'done':now?'now':'';
+const PLACES=['Time portal · night sky','River Jhelum · 326 BCE','Alexander\'s camp','Jhelum in the storm','Porus\'s camp','Beas river','The time portal'];
+function drawCampScene(){const st=chState(),i=Math.min(st.i,S1.length-1),c=S1[i];$('dragon').style.background=c.bg;$('placeChip').textContent='Now in: '+PLACES[i];$('heroRider').innerHTML=riderSVG(S.rider);
+  const tr=Math.min(5,S.q.cmdXP||0);const nextT=st.i<S1.length?`Chapter ${st.i+1}: ${S1[st.i].t}`:'Season 2';
+  if(!st.ready&&st.i<S1.length){bubble(tr>=5?`${S.dragon} तैयार है!`:`मुझे ट्रेन करो! (${tr}/5)`,tr>=5?`${S.dragon} taiyaar hai!`:`Mujhe train karo! (${tr}/5)`,tr>=5?`I'm ready for ${nextT}! Trained dragons hit harder in battle.`:`Train me for ${nextT} — 5 different orders make me stronger for tomorrow's battle!`)}}
+function drawJourney(){drawCampScene();const st=chState();const nodes=S1.map((c,i)=>{const done=!!S.ch.done[i],now=!done&&i===st.i,cls=done?'done':now?'now':'';
    return `<button class="jn ${cls}" type="button" data-j="${i}"><span class="dot">${now?riderSVG(S.rider):done?'✓':i+1}</span><b>${esc(c.t)}</b><small>${done?'done · replay':now?(st.ready?'play now':'tomorrow'):'Day '+(i+1)}</small></button>`}).join('');
   $('journey').innerHTML=nodes+`<button class="jn" type="button" data-j="s2"><span class="dot">2</span><b>Season 2: Mahabharata</b><small>coming soon</small></button>`;
   const done=Object.keys(S.ch.done).length;$('mission').innerHTML=done>=S1.length?`<b>MISSION COMPLETE</b><p>You saved the egg, helped King Porus, and brought everyone home. Hero of the Jhelum! A new portal is opening…</p>`:
@@ -1446,7 +1473,7 @@ function drawJourney(){const st=chState();const nodes=S1.map((c,i)=>{const done=
 $('journey').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;if(j==='s2'){toast('Season 2 opens after the Season 1 finale!');return}const i=+j,st=chState();
   if(S.ch.done[i]){ac();openChapter(i)}else if(i===st.i&&st.ready){ac();openChapter(i)}else toast(i===st.i?'This chapter unlocks tomorrow morning!':'Finish the earlier chapters first — one a day!')};
 $('relicRow').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.ch.relics.find(x=>x[1]===b.dataset.r);if(r){pop(r[0],r[1]+' — '+r[2]);speak(r[0])}};
-$('chPlay').onclick=()=>{ac();const st=chState();openChapter(st.i>=S1.length?S1.length-1:st.i)};
+$('chPlay').onclick=()=>{ac();const st=chState();if($('chPlay').dataset.train){$('dragon').scrollIntoView({behavior:'smooth'});return}openChapter(st.i>=S1.length?S1.length-1:st.i)};
 $('riderBox').onclick=()=>openRiderMaker(false);$('armoury').onclick=()=>openArmoury();
 /* record a line and share it on WhatsApp */
 let RS=null;
@@ -1493,7 +1520,7 @@ function stStep(){const s=ST.c.steps[ST.k];if(!s){S.ch.at=null;save();return clo
     $('stSave').onclick=()=>{give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Saved! Say it to ${f.name} later for the big reward.`);stNext()};
     $('stDragon').onclick=()=>{$('stFamFb').textContent=`Say it to ${S.dragon}: tap the mic!`;listen($('stDragon'),$('stFamFb'),alts=>{if(!alts||!alts.length)return;if(bestScore(alts,[l[0],l[1]])>=.4||alts[0].split(/\s+/).length>=3){win($('stDragon'),8,1,{say:true});give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Great practice! Say it to the real ${f.name} later for the BIG reward.`);setTimeout(stNext,1800)}else{miss();$('stFamFb').textContent='Try again — tap "Hear it" first.'}})};
     $('stVoice').onclick=()=>recordShare($('stVoice'),$('stAud'),$('stFamFb'),l,`${f.name}`,()=>{S.realN=(S.realN||0)+1;rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story-voice');addTalk(4);win($('stVoice'),20,6,{say:true});give();save();setTimeout(stNext,2000)})}
-  else if(s.k==='battle'){let hp=s.hp;const drawB=()=>{stFrame(`<span class="spk">${esc(s.name)}</span><div class="hp">${Array.from({length:s.hp},(_,k)=>`<i class="${k<hp?'':'gone'}"></i>`).join('')}</div>${personSVG('rider')}${personSVG('agni')}${ENEMY[s.enemy]}`,
+  else if(s.k==='battle'){const trained=(S.q.cmdXP||0)>=5;let hp=s.hp-(trained&&s.hp>3?1:0);if(trained)setTimeout(()=>toast(S.dragon+' trained today — the enemy is weaker!'),600);const drawB=()=>{stFrame(`<span class="spk">${esc(s.name)}</span><div class="hp">${Array.from({length:s.hp},(_,k)=>`<i class="${k<hp?'':'gone'}"></i>`).join('')}</div>${personSVG('rider')}${personSVG('agni')}${ENEMY[s.enemy]}`,
     `<span class="en">BATTLE! Shout an attack in Hindi to hit:</span><div class="hints" style="flex-wrap:wrap">${s.moves.map((m,k)=>`<button type="button" data-m="${k}"><b>${esc(m[0])}</b><span>${esc(m[1])} · ${esc(m[2])}</span></button>`).join('')}</div>
      <div class="speakrow"><button class="minimic" type="button" id="stMic3" aria-label="Attack"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard3" style="text-align:left">Tap the mic and shout an attack!</span><button class="langbtn" type="button"></button></div>
      <form class="row" id="stType3" hidden style="margin-top:8px"><input style="flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px" autocomplete="off" aria-label="Type an attack"><button class="btn g">Attack</button></form>`);drawLangBtns();
