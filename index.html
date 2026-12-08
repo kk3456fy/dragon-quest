@@ -59,7 +59,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
-  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#spells">Spells</a><a href="#city">Out &amp; About</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
+  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#season">Season</a><a href="#spells">Spells</a><a href="#city">Out &amp; About</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
 </header>
 
 <style>
@@ -196,6 +196,44 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   <details class="goals"><summary>Rider goals · what you and your dragon will achieve</summary><div id="goals"></div></details>
   <div class="relics" id="relicRow"></div>
 </section>
+
+<style>
+#season{background:linear-gradient(135deg,#1b1446,#3a2a8a 60%,#6a3fc9);color:#fff}
+#season .lead{color:#e4dcff}
+.ssban{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:rgba(255,255,255,.08);border-radius:22px;padding:14px 16px}
+.ssban .em{font-size:64px;line-height:1}.ssban h3{margin:0;font-size:26px}.ssban .hi{font-size:20px;font-weight:700;color:#ffd84d}
+.ssban small{display:block;color:#d6ccff;font-size:15px}
+.sstrack{margin-top:14px;background:rgba(255,255,255,.08);border-radius:22px;padding:14px 16px}
+.ssbar{height:20px;border-radius:12px;background:rgba(255,255,255,.15);overflow:hidden;margin:8px 0}.ssbar i{display:block;height:100%;background:linear-gradient(90deg,#ffc800,#ff9600);border-radius:12px;transition:width .6s}
+.sstiers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
+.sstiers span{background:rgba(255,255,255,.1);border-radius:8px;padding:4px 0;line-height:1.2}.sstiers span.got{background:#58cc02;color:#fff}.sstiers b{display:block;font-size:18px}
+.ssmis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:14px}
+.ssmis div{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px}.ssmis div.done{background:rgba(88,204,2,.35)}.ssmis b{display:block}.ssmis small{color:#d6ccff}
+.sscards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px}
+.sscard{border:0;cursor:pointer;border-radius:24px;padding:18px;text-align:center;background:#fff;color:var(--ink,#222);box-shadow:0 6px 0 #170f3d;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:230px}
+.sscard .em{font-size:72px;line-height:1.1}.sscard b{font-size:21px}.sscard .hi{font-size:18px;font-weight:700;color:#7c4dff}.sscard small{color:var(--muted);font-size:14px;line-height:1.3}
+.sscard.lock{opacity:.75;filter:grayscale(.5)}
+.hpbar{width:100%;height:16px;border-radius:10px;background:#eee;overflow:hidden}.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4b4b,#ff9600);transition:width .5s}
+.bpg{background:#fff;color:var(--ink,#222);border-radius:26px;width:min(720px,100%);max-height:96vh;overflow-y:auto;padding:16px;position:relative}
+.bpg .x{position:absolute;right:12px;top:12px;z-index:5;border:0;background:#f1f1f1;border-radius:14px;min-height:44px;padding:0 14px;font-weight:800;cursor:pointer}
+.bstage{border-radius:22px;background:linear-gradient(#2b1d63,#5a3fb5);color:#fff;padding:14px;text-align:center;position:relative;overflow:hidden}
+.bstage .boss{font-size:110px;line-height:1.1;display:inline-block;transition:transform .2s}.bstage .boss.hit{animation:bhit .5s}
+@keyframes bhit{20%{transform:translateX(-14px) rotate(-8deg);filter:brightness(2)}60%{transform:translateX(10px) rotate(5deg)}}
+.bstage .dmg{position:absolute;left:50%;top:30%;font-size:44px;font-weight:900;color:#ffd84d;text-shadow:0 3px 0 #b3261e;animation:bdmg 1.2s forwards;pointer-events:none}
+@keyframes bdmg{to{transform:translateY(-70px);opacity:0}}
+.bstage .say{font-size:19px;font-weight:700;margin-top:6px}.bstage .say small{display:block;font-weight:500;opacity:.85;font-size:14px}
+.fplayers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fplayers button{border:0;border-radius:16px;padding:8px 14px;font-weight:800;font-size:17px;min-height:48px;background:#f1edff;cursor:pointer}.fplayers button.on{background:#7c4dff;color:#fff}
+.fturn{font-size:22px;font-weight:800;color:#7c4dff;margin:10px 0 0}
+</style>
+<section class="band" id="season"><div class="wrap">
+  <h2>Season · सीज़न</h2>
+  <p class="lead">Every 4 weeks a new story season, a new boss, and a new baby dragon lesson. Points come from speaking Hindi — every spell, chat and answer counts.</p>
+  <div class="ssban" id="ssBan"></div>
+  <div class="sstrack"><b id="ssPts"></b><div class="ssbar"><i id="ssBar"></i></div><div class="sstiers" id="ssTiers"></div></div>
+  <div class="ssmis" id="ssMis"></div>
+  <div class="sscards" id="ssCards"></div>
+</div></section>
+<div class="ov" id="bOv" hidden role="dialog" aria-modal="true"><div class="bpg" id="bPg"></div></div>
 
 <section id="dragon" class="hero idle" aria-label="Your dragon">
   <svg class="scene" viewBox="0 0 900 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A friendly dragon flying over green hills on a sunny day">
@@ -1110,7 +1148,7 @@ function famStep(){const{fam,sc,step}=CH;if(step>=sc.lines.length){famLine(sc.en
     S.famDone=S.famDone||{};S.famDone[fam.id+CH.si]=true;addXP(20);addGems(4,$('msgs'));sfx.win();burst();gameDone();save();
     const d=document.createElement('div');d.className='m win';d.innerHTML=`<span class="hi">Now say it to ${fam.realWho?esc(fam.realWho)+' — for real!':'the REAL '+esc(fam.name)+'!'}</span>${fam.realWho?'<span class="en">Next time you\'re at the shop, the barber or the park. Whoever is with you taps the green button.</span>':''}<span class="hi" style="font-size:26px;color:var(--grassD)">${esc(sc.real[0])}</span><span class="rom">${esc(sc.real[1])}</span><span class="en">${esc(sc.real[2])}</span><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="realHear">Hear it</button><button class="btn g" type="button" id="realOk">${fam.realWho?'I said it for real!':esc(fam.name)+' heard it!'} (+big reward)</button></div>`;
     $('msgs').append(d);$('msgs').scrollTop=1e6;setHints([]);$('realHear').onclick=()=>speak(sc.real[0],null,sc.real[1]);
-    $('realOk').onclick=()=>{$('realOk').disabled=true;rollDay();S.q.talk+=3;addTalk(4);win($('realOk'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;if(fam.realWho){S.cityReal=S.cityReal||{};S.cityReal[fam.id]=(S.cityReal[fam.id]||0)+1}pop('REAL HINDI!','You spoke to '+(fam.realWho||fam.name)+'! +gems','gold');touchStreak();save();drawQuests();drawCity()};drawFam();drawCity();return}
+    $('realOk').onclick=()=>{$('realOk').disabled=true;rollDay();S.q.talk+=3;addTalk(4);win($('realOk'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;try{ssCount('real')}catch(e){}if(fam.realWho){S.cityReal=S.cityReal||{};S.cityReal[fam.id]=(S.cityReal[fam.id]||0)+1}pop('REAL HINDI!','You spoke to '+(fam.realWho||fam.name)+'! +gems','gold');touchStreak();save();drawQuests();drawCity()};drawFam();drawCity();return}
   CH.tries=0;const[l,h]=sc.lines[step];famLine(l);setHints(h.map(Lx))}
 function famHeard(alts){if(!alts||!alts.length)return;msg(alts[0],true);const[l,h]=CH.sc.lines[CH.step];const s=bestScore(alts,h.map(Lx).flatMap(x=>[x[0],x[1]]));CH.tries++;
   if(s>=.45||CH.tries>=2||alts[0].trim().split(/\s+/).length>=3){reward($('chatMic'),s<.45);const ack=pick([['अच्छा!','Achchha!','Okay!'],['वाह!','Waah!','Wow!'],['ठीक है!','Theek hai!','Alright!'],['बहुत अच्छे!','Bahut achchhe!','Very good!']]);
@@ -1291,7 +1329,7 @@ function slSpin(only){const n=[SLW.length,SLP.length,SLD.length];let k=0;const e
   const iv=setInterval(()=>{k++;els().forEach((e,i)=>{if((only==null||only===i)&&e.classList.contains('spin')){e.querySelector('.em').textContent=pick([SLW,SLP,SLD][i])[i===2?5:3];if(only==null&&k>6+i*4){e.classList.remove('spin');e.querySelector('.em').textContent=[SLW,SLP,SLD][i][SP.sl[i]][i===2?5:3];sfx.good()}else if(only!=null&&k>6){e.classList.remove('spin');slRender()}}});
     if(k>16||(only!=null&&k>6)){clearInterval(iv);slRender();const s=SP.slS;setTimeout(()=>speak(s[0],null,s[1]),250)}},90)}
 function spPower(n){return n>=6?3:n>=4?2:1}
-function spBook(txt,word){if(!txt||spWords(txt)<3)return false;const k=norm(txt);if(S.spBook.some(e=>norm(e.t)===k))return false;S.spBook.unshift({t:txt,w:word||'',d:dayKey()});S.spBook=S.spBook.slice(0,200);return true}
+function spBook(txt,word){if(!txt||spWords(txt)<3)return false;const k=norm(txt);if(S.spBook.some(e=>norm(e.t)===k))return false;S.spBook.unshift({t:txt,w:word||'',d:dayKey()});S.spBook=S.spBook.slice(0,200);try{ssCount('spells')}catch(e){}return true}
 function drawSpBook(){$('spBookT').textContent=`📖 My Spellbook · ${S.spBook.length} spells I made`;
   $('spBook').innerHTML=S.spBook.length?S.spBook.map((e,i)=>`<li><span><span class="hi">${esc(e.t)}</span>${e.w?` <small class="en">· ${esc(e.w)}</small>`:''}</span><button class="btn" type="button" data-bk="${i}">🔊</button></li>`).join(''):'<li class="en">Your own sentences will appear here. Make one in Step 4!</li>'}
 $('spBook').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const x=S.spBook[+b.dataset.bk];if(x)speak(x.t)});
@@ -1324,6 +1362,118 @@ $('spBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
   else if(a==='hint'){$('spHint').innerHTML=`<div class="sptiles">${SPF.slice(0,5).map(f=>{const l=fillF(f,x);reg(l[0],l[1]);return `<button class="sptile chip" type="button" data-say="${esc(l[0])}" data-rom="${esc(l[1])}"><span class="hi">${esc(l[0])}</span><span>${esc(l[1])}</span></button>`}).join('')}</div><p class="en">Use one — or change it to make it yours!</p>`}});
 $('spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SP.mode=b.dataset.m;for(const x of $('spTabs').children)x.classList.toggle('on',x===b);SP.twist=false;if(SP.mode==='slot')slSpin();else spRender(true)});
 SP.sl=[Math.floor(Math.random()*SLW.length),Math.floor(Math.random()*SLP.length),Math.floor(Math.random()*SLD.length)];
+
+/* ---------- Seasons, bosses, Chhotu, family battle ---------- */
+const SSN=[
+ {n:'Rise of the Rider',hi:'सवार का उदय',em:'🐉',boss:{n:'Stone Giant',hi:'पत्थर दानव',em:'🗿',hp:160,taunt:['हा हा! मुझे कोई नहीं हरा सकता!','Ha ha! Mujhe koi nahin hara sakta!','Ha ha! Nobody can beat me!']},words:['तलवार','आग','पहाड़','अंडा','मछली','पानी']},
+ {n:'Bridge to Lanka',hi:'लंका का पुल',em:'🐒',boss:{n:'Sleeping Kumbhakarna',hi:'कुंभकर्ण',em:'😴',hp:180,taunt:['ज़्ज़्ज़… मुझे सोने दो…','Zzz… mujhe sone do…','Zzz… let me sleep… (every sentence is a drum — wake him up!)']},words:['बंदर','समुद्र','राजा','पानी','पेड़','चाँद'].filter(w=>w!=='पेड़')},
+ {n:'City of Kings · Hampi',hi:'राजाओं का शहर',em:'🏯',boss:{n:'Runaway War Elephant',hi:'पागल हाथी',em:'🐘',hp:180,taunt:['ढम ढम! बाज़ार से हटो!','Dham dham! Baazaar se hato!','Stomp stomp! Out of the market!']},words:['हाथी','राजा','दुकान','आम','घर','पतंग']},
+ {n:'Alexander\'s March',hi:'सिकंदर का सफ़र',em:'🤴',boss:{n:'Storm of the Jhelum',hi:'झेलम का तूफ़ान',em:'⛈️',hp:200,taunt:['व्हूऊऊ! मैं सब उड़ा दूँगा!','Whooo! Main sab uda doonga!','Whoosh! I\'ll blow everything away!']},words:['बारिश','समुद्र','पहाड़','राजा','तलवार','चाँद']}];
+const SS_EPOCH=Date.UTC(2026,11,7),DAYMS=864e5;
+function ssNow(){const d=Math.floor((Date.now()+19800000-SS_EPOCH)/DAYMS),i=Math.floor(d/28),inD=((d%28)+28)%28;return{id:i,def:SSN[((i%4)+4)%4],week:Math.floor(inD/7)+1,left:28-inD}}
+const SS_T=[[10,'gems'],[15,'gems'],[0,'Spell Apprentice'],[20,'gems'],[25,'gems'],[0,'Boss key'],[30,'gems'],[0,'Storm Caller'],[40,'gems'],[0,'Season Champion']],SS_STEP=150;
+const SS_MIS=[['spells','Make 15 of your own spells (Spell Forge or bosses)',15],['teach','Teach Chhotu 10 times',10],['real','Say Hindi to a real person 5 times',5],['fam','Win a weekend family battle',1],['boss','Defeat the season boss',1]];
+function ssState(){const n=ssNow();if(!S.ss||S.ss.id!==n.id){S.ss={id:n.id,pts:0,got:[],hp:n.def.boss.hp,won:false,c:{},titles:(S.ss&&S.ss.titles)||[]};save()}return n}
+function ssCount(k,v=1){ssState();S.ss.c[k]=(S.ss.c[k]||0)+v;const m=SS_MIS.find(x=>x[0]===k);if(m&&S.ss.c[k]===m[2]){ssPts(100,true);toast('Season mission done: '+m[1]+'! +100 season points')}save();drawSeason()}
+function ssPts(n,quiet){ssState();const before=Math.floor(S.ss.pts/SS_STEP);S.ss.pts+=n;const after=Math.min(10,Math.floor(S.ss.pts/SS_STEP));
+  for(let t=before;t<after;t++){if(S.ss.got.includes(t))continue;S.ss.got.push(t);const[g,what]=SS_T[t];if(g){S.gems+=g;setTimeout(()=>{pop('SEASON TIER '+(t+1)+'!','+'+g+' gems','gold');sfx.win()},900)}
+    else{if(what!=='Boss key')S.ss.titles=[...new Set([...(S.ss.titles||[]),what])];setTimeout(()=>{pop('SEASON TIER '+(t+1)+'!',what==='Boss key'?'The boss is unlocked!':'New title: '+what,'gold');thunder()},900)}}
+  save();if(!quiet)drawSeason()}
+const _addXP=addXP;addXP=function(n){_addXP(n);try{ssPts(n)}catch(e){}};
+function ssBossOpen(){const n=ssState();return S.ss.got.includes(5)||n.week>=3||IS_TEST}
+function famDay(){const d=new Date().getDay();return d===0||d===6}
+function chStage(){const n=(S.chhotu||{}).n||0;return n<3?['🥚','Egg — about to hatch']:n<10?['🐣','Hatchling']:n<25?['🦎','Little dragon']:['🐲','Young dragon']}
+function drawSeason(){const n=ssState(),d=n.def,s=S.ss,tier=Math.min(10,Math.floor(s.pts/SS_STEP));
+  $('ssBan').innerHTML=`<span class="em">${d.em}</span><div><h3>Season ${n.id+1}: ${esc(d.n)}</h3><span class="hi">${esc(d.hi)}</span><small>Week ${n.week} of 4 · ${n.left} day${n.left===1?'':'s'} left${s.titles&&s.titles.length?' · Titles: '+esc(s.titles.join(', ')):''}</small></div>`;
+  $('ssPts').textContent=`Season points: ${s.pts} · Tier ${tier} of 10`;$('ssBar').style.width=Math.min(100,s.pts/(SS_STEP*10)*100)+'%';
+  $('ssTiers').innerHTML=SS_T.map(([g,w],i)=>`<span class="${s.got.includes(i)?'got':''}"><b>${g?'💎':w==='Boss key'?'🗝️':'🏅'}</b>${g?g:esc(w.split(' ')[0])}</span>`).join('');
+  $('ssMis').innerHTML=SS_MIS.map(([k,t,m])=>{const v=k==='boss'?(s.won?1:0):Math.min(m,s.c[k]||0);return `<div class="${v>=m?'done':''}"><b>${v>=m?'✅ ':''}${esc(t)}</b><small>${v}/${m}</small></div>`}).join('');
+  const B=d.boss,open=ssBossOpen(),st=chStage(),fd=famDay()||IS_TEST,dd=(6-new Date().getDay()+7)%7;
+  $('ssCards').innerHTML=`<button class="sscard ${open?'':'lock'}" type="button" data-ss="boss"><span class="em">${s.won?'🏆':B.em}</span><b>Boss: ${esc(B.n)}</b><span class="hi">${esc(B.hi)}</span><div class="hpbar"><i style="width:${s.hp/B.hp*100}%"></i></div><small>${s.won?'Defeated! New boss next season.':open?'Only YOUR OWN sentences can hit it. HP '+s.hp+'/'+B.hp:'Unlocks in week 3 or at season tier 6 🗝️'}</small></button>
+  <button class="sscard" type="button" data-ss="chhotu"><span class="em">${st[0]}</span><b>Teach Chhotu</b><span class="hi">छोटू को सिखाओ</span><small>${st[1]} · knows ${(S.chhotu||{}).n||0} sentences. Baby dragons make mistakes — catch them!</small></button>
+  <button class="sscard ${fd?'':'lock'}" type="button" data-ss="fam"><span class="em">👨‍👩‍👦</span><b>Family Battle</b><span class="hi">परिवार की लड़ाई</span><small>${fd?'Open now! Everyone takes turns asking and answering in Hindi to beat the Lazy Monster.':'Opens on Saturday'+(dd?' — in '+dd+' day'+(dd>1?'s':''):'')+'. Gather Mama, Dada, Ammachi and Appacha!'}</small>${S.famWins?`<small>🏆 Family wins: ${S.famWins}</small>`:''}</button>`}
+$('ssCards').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;ac();const k=b.dataset.ss;
+  if(k==='boss'){if(!ssBossOpen()){toast('The boss gate opens in week 3 — or earn season tier 6 by speaking!');return}if(S.ss.won){toast('Already defeated! A new boss comes next season.');return}bossStart()}
+  else if(k==='chhotu')chStart();else if(k==='fam'){if(!famDay()&&!IS_TEST){toast('Family Battle opens on Saturday and Sunday!');return}famStart()}});
+
+/* modal helpers */
+let BM=null;
+function bOpen(html){$('bPg').innerHTML=`<button class="x" type="button" data-b="close">Close</button>`+html+`<div class="spmicrow"><button class="spmic" type="button" id="bMic" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><div class="spheard" id="bHeard">Tap the mic and speak</div></div><form class="sptype" id="bType" hidden><input placeholder="Type in Hindi or Hinglish…" autocomplete="off"><button class="btn" type="submit">Go</button></form><div class="spbtns" id="bBtns"></div>`;
+  $('bOv').hidden=false;document.body.style.overflow='hidden'}
+function bClose(){$('bOv').hidden=true;document.body.style.overflow='';BM=null;if(rec)rec.stopNow();drawSeason()}
+$('bPg').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){ac();speak(c.dataset.s,null,c.dataset.r)}const b=e.target.closest('[data-b]');if(b){ac();if(b.dataset.b==='close')return bClose();BM&&BM.btn&&BM.btn(b.dataset.b,b)}
+  if(e.target.closest('#bMic'))listen($('bMic'),$('bHeard'),(alts,why)=>{if(why){$('bType').hidden=false;$('bHeard').textContent=why+' Type instead:';return}if(!alts||!alts.length){$('bType').hidden=false;return}BM&&BM.got(alts)})});
+$('bPg').addEventListener('submit',e=>{e.preventDefault();const i=$('bType').querySelector('input'),v=i.value.trim();if(!v)return;i.value='';$('bHeard').textContent='“'+v+'”';BM&&BM.got([v])});
+const longest=alts=>alts.slice().sort((a,b)=>spWords(b)-spWords(a))[0]||'';
+const SPWm=w=>SPW.find(x=>x.w===w)||SPW[0];
+function bossHit(dmg,txt){const st=document.querySelector('.bstage');if(!st)return;const b=st.querySelector('.boss');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const d=document.createElement('div');d.className='dmg';d.textContent=txt||('-'+dmg);st.append(d);setTimeout(()=>d.remove(),1300)}
+
+/* ---- season boss ---- */
+function bossStart(){const n=ssState(),B=n.def.boss;BM={w:null,starter:false};
+  const draw=()=>{const x=SPWm(pick(n.def.words));BM.w=x;BM.starter=false;
+    $('bossCard').innerHTML=`<div class="spword"><span class="em">${x.em}</span><div><span class="hi">${esc(x.w)}</span><span class="rom">${esc(x.rom)} · ${esc(x.en)}</span></div></div><p><b>Strike with YOUR OWN sentence</b> using <b>${esc(x.w)}</b>. Longer sentence = bigger hit. A brand-new sentence hits extra hard!</p><div id="bStarter"></div>`;
+    $('bBtns').innerHTML=`<button class="btn" type="button" data-b="starter">💡 Starter (half damage)</button><button class="btn" type="button" data-b="skip">🎲 Other word</button>`};
+  bOpen(`<div class="bstage"><span class="boss">${B.em}</span><div><b>${esc(B.n)} · ${esc(B.hi)}</b></div><div class="hpbar" style="margin:6px 0"><i id="bHP" style="width:${S.ss.hp/B.hp*100}%"></i></div><div class="say">${esc(B.taunt[0])}<small>${esc(B.taunt[1])} · ${esc(B.taunt[2])}</small></div></div><div id="bossCard"></div>`);
+  draw();setTimeout(()=>speak(B.taunt[0],null,B.taunt[1],{g:'m',pitch:.6,rate:.85}),300);
+  BM.btn=k=>{if(k==='skip')draw();else if(k==='starter'){BM.starter=true;$('bStarter').innerHTML=`<div class="sptiles">${SPF.slice(0,4).map(f=>{const l=fillF(f,BM.w);reg(l[0],l[1]);return `<button class="sptile chip" type="button" data-s="${esc(l[0])}" data-r="${esc(l[1])}"><span class="hi">${esc(l[0])}</span><span>${esc(l[1])}</span></button>`}).join('')}</div>`}else if(k==='say'){}};
+  BM.got=alts=>{const x=BM.w,say=longest(alts),n2=spWords(say);
+    if(!has(alts,[x.w,x.rom,x.en],.6)){$('bHeard').textContent=`The ${B.n} blocked it! Put “${x.w}” in your sentence.`;return}
+    if(n2<3){$('bHeard').textContent='Too short to hurt it — 3 words or more!';return}
+    const fresh=spBook(say,x.w);let dmg=Math.round((6+2*Math.min(n2,10)+(fresh?6:0))*(BM.starter?.5:1));S.ss.hp=Math.max(0,S.ss.hp-dmg);bossHit(dmg);
+    $('bHP').style.width=S.ss.hp/B.hp*100+'%';rollDay();S.q.talk++;addTalk(n2);drawSpBook();
+    if(S.ss.hp<=0){S.ss.won=true;save();thunder();burst(innerWidth/2,innerHeight/3,160);win($('bMic'),40,40,{say:true});pop('BOSS DEFEATED!',B.n+' is beaten! +40 gems','gold');ssCount('boss');
+      $('bossCard').innerHTML=`<h3 style="text-align:center">🏆 You beat the ${esc(B.n)} with your own Hindi!</h3>`;$('bBtns').innerHTML='';return}
+    win($('bMic'),6+n2,fresh?2:1,{});$('bHeard').textContent=`“${say}” — ${dmg} damage!`;save();setTimeout(draw,1500)}}
+
+/* ---- Teach Chhotu ---- */
+const CHQ_LIKE=['तुम्हें क्या पसंद है?','Tumhein kya pasand hai?','What do you like?'],CHQ_WHAT=['यह क्या है?','Yeh kya hai?','What is this?'];
+function chSay(t,rom){speak(t,null,rom,{pitch:1.7,rate:.95})}
+function chStart(){S.chhotu=S.chhotu||{n:0,k:{}};BM={};
+  const round=()=>{const c=S.chhotu,st=chStage(),r=Math.random(),known=Object.keys(c.k);BM.q=null;
+    if(known.length>=3&&r<.35){const a=SPWm(pick(known)),wrongW=r<.18;
+      if(wrongW){const b=pick(SPW.filter(y=>y.w!==a.w));BM.q={t:'fixw',a,line:['यह '+b.w+' है!','Yeh '+b.rom+' hai!','This is a '+b.en+'!']}}
+      else{const bad=a.g==='f'?'मेरा':'मेरी',good=a.g==='f'?'मेरी':'मेरा',goodR=a.g==='f'?'meri':'mera';BM.q={t:'fixg',a,good,goodR,line:['यह '+bad+' '+a.w+' है!','Yeh '+(a.g==='f'?'mera':'meri')+' '+a.rom+' hai!','(Chhotu got mera/meri mixed up!)']}}}
+    else if(r<.5&&c.n>=2)BM.q={t:'like',line:CHQ_LIKE};
+    else{const a=pick(SPW);BM.q={t:'what',a,line:CHQ_WHAT}}
+    const q=BM.q,pic=q.a?q.a.em:'💭',task=q.t==='fixw'?`Chhotu made a mistake! Tell him what it really is: <b>“नहीं, यह ${esc(q.a.w)} है!”</b>`:q.t==='fixg'?`Chhotu mixed up मेरा / मेरी. <b>${esc(q.a.w)}</b> is a “${q.a.g==='f'?'she':'he'}” word — say it correctly: <b>“यह ${esc(q.good)} ${esc(q.a.w)} है!”</b>`:q.t==='like'?'Tell Chhotu something you like: <b>मुझे ___ पसंद है।</b>':`Teach Chhotu: <b>यह ${esc(q.a.w)} है।</b> (${esc(q.a.rom)} · ${esc(q.a.en)}) — or any sentence with ${esc(q.a.w)}!`;
+    bOpen(`<div class="bstage"><span class="boss">${st[0]}</span> <span class="boss" style="font-size:80px">${pic}</span><div class="say">छोटू: “${esc(q.line[0])}”<small>${esc(q.line[1])} · ${esc(q.line[2])}</small></div></div><p style="font-size:19px">${task}</p><p class="en">Chhotu knows ${c.n} sentences · ${esc(st[1])}</p>`);
+    $('bBtns').innerHTML=`<button class="btn" type="button" data-b="hear">🔊 Hear Chhotu</button><button class="btn" type="button" data-b="next">🎲 Something else</button>`;setTimeout(()=>chSay(q.line[0],q.line[1]),300)};
+  BM.btn=k=>{if(k==='hear')chSay(BM.q.line[0],BM.q.line[1]);else if(k==='next')round()};
+  BM.got=alts=>{const q=BM.q,say=longest(alts),c=S.chhotu,nn=spWords(say);let ok=false,echo=say;
+    if(q.t==='what'){ok=has(alts,[q.a.w,q.a.rom,q.a.en],.6)&&nn>=2;if(ok&&!isDev(say))echo='यह '+q.a.w+' है!';if(ok)c.k[q.a.w]=1}
+    else if(q.t==='like'){ok=has(alts,['पसंद','pasand','pasan'],.6)&&nn>=3}
+    else if(q.t==='fixw'){ok=has(alts,[q.a.w,q.a.rom,q.a.en],.6);echo='अच्छा! यह '+q.a.w+' है!'}
+    else{const toks=alts.flatMap(a=>norm(a).split(' '));ok=has(alts,[q.a.w,q.a.rom],.6)&&toks.some(t=>t===q.good||t===q.goodR||(q.goodR==='meri'&&t==='mere'&&0));echo='अच्छा! यह '+q.good+' '+q.a.w+' है!'}
+    if(!ok){$('bHeard').textContent=q.t==='fixg'?`Chhotu is still confused — say “${q.good}” clearly: यह ${q.good} ${q.a.w} है!`:'Chhotu tilts his head… try again with the words above! 🐣';return}
+    c.n++;ssCount('teach');rollDay();S.q.talk++;addTalk(nn);save();const fix=q.t.startsWith('fix');
+    win($('bMic'),fix?10:6,fix?2:1,{});if(fix)pop('Mistake caught!','You taught Chhotu the right way','gold');
+    $('bHeard').textContent='Chhotu learned it! 🎉';setTimeout(()=>chSay(isDev(echo)?echo+' '+(Math.random()<.5?'धन्यवाद!':'मैं सीख गया!'):echo),900);
+    if([3,10,25].includes(c.n))setTimeout(()=>{thunder();pop('CHHOTU GREW!',chStage()[1],'gold')},2200);setTimeout(()=>{if(BM)round()},3600)};
+  round()}
+
+/* ---- Weekend family battle ---- */
+const FQ=[['आज तुमने क्या खाया?','Aaj tumne kya khaaya?','What did you eat today?','मैंने आज ___ खाया।'],['तुम्हारा पसंदीदा रंग कौन सा है?','Tumhaara pasandeeda rang kaun sa hai?','What is your favourite colour?','मेरा पसंदीदा रंग ___ है।'],['तुम्हें कौन सा जानवर पसंद है?','Tumhein kaun sa jaanwar pasand hai?','Which animal do you like?','मुझे ___ पसंद है।'],['इस हफ़्ते सबसे मज़ेदार क्या था?','Is hafte sabse mazedaar kya tha?','What was the most fun thing this week?','सबसे मज़ेदार ___ था।'],['तुम्हारा सबसे अच्छा दोस्त कौन है?','Tumhaara sabse achchha dost kaun hai?','Who is your best friend?','मेरा सबसे अच्छा दोस्त ___ है।'],['आज मौसम कैसा है?','Aaj mausam kaisa hai?','How is the weather today?','आज मौसम ___ है।'],['तुम्हें कौन सा खाना सबसे ज़्यादा पसंद है?','Tumhein kaun sa khaana sabse zyaada pasand hai?','Which food do you like most?','मुझे ___ सबसे ज़्यादा पसंद है।'],['अगर तुम्हारे पास ड्रैगन होता, तो तुम कहाँ जाते?','Agar tumhaare paas dragon hota, to tum kahaan jaate?','If you had a dragon, where would you go?','मैं ___ जाता / जाती।'],['बचपन में तुम क्या बनना चाहते थे?','Bachpan mein tum kya banna chaahte the?','What did you want to be as a child?','मैं ___ बनना चाहता / चाहती था / थी।'],['कल तुमने क्या किया?','Kal tumne kya kiya?','What did you do yesterday?','कल मैंने ___ किया।'],['तुम्हारा पसंदीदा हीरो कौन है?','Tumhaara pasandeeda hero kaun hai?','Who is your favourite hero?','मेरा पसंदीदा हीरो ___ है।'],['तुम्हें क्या करना अच्छा लगता है?','Tumhein kya karna achchha lagta hai?','What do you enjoy doing?','मुझे ___ अच्छा लगता है।']];
+FQ.forEach(q=>reg(q[0],q[1]));
+function famStart(){const all=[S.kid||'Me','Mama','Dada','Ammachi','Appacha'];let sel=[all[0],'Mama','Dada'];BM={};
+  const pickScreen=()=>{bOpen(`<h2 style="margin-top:0">Family Battle 👨‍👩‍👦</h2><p>Who is playing? Pick 2 or more. Everyone takes turns: <b>ask</b> the next person a Hindi question, then they <b>answer</b> it in Hindi. Every sentence hits the Lazy Monster!</p><div class="fplayers" id="fP">${all.map(p=>`<button type="button" data-b="p" data-p="${esc(p)}" class="${sel.includes(p)?'on':''}">${esc(p)}</button>`).join('')}</div>`);
+    $('bBtns').innerHTML=`<button class="btn" type="button" data-b="go" style="background:var(--grass);color:#fff">⚔️ Start the battle</button>`;document.querySelector('#bPg .spmicrow').hidden=true};
+  BM.btn=(k,b)=>{if(k==='p'){const p=b.dataset.p;sel=sel.includes(p)?sel.filter(x=>x!==p):[...sel,p];b.classList.toggle('on')}
+    else if(k==='go'){if(sel.length<2){toast('Pick at least 2 players!');return}fight(all.filter(p=>sel.includes(p)))}
+    else if(k==='hear'&&BM.q)speak(BM.q[0],null,BM.q[1]);else if(k==='newq'){BM.q=pick(FQ);turn()}else if(k==='again'){famStart()}};
+  const fight=pl=>{const max=70*pl.length;BM.f={pl,i:0,ph:'ask',hp:max,max,spoke:new Set()};BM.q=pick(FQ);
+    bOpen(`<div class="bstage"><span class="boss">👹</span><div><b>The Lazy Monster · आलसी राक्षस</b></div><div class="hpbar" style="margin:6px 0"><i id="bHP" style="width:100%"></i></div><div class="say">“हिंदी? नहीं… मुझे आलस आ रहा है…”<small>Hindi? No… I feel too lazy… (Talk to each other in Hindi to beat it!)</small></div></div><div id="fCard"></div>`);speak('हिंदी? नहीं… मुझे आलस आ रहा है…',null,'Hindi? Nahin… mujhe aalas aa raha hai…',{g:'m',pitch:.6});turn()};
+  const turn=()=>{const f=BM.f,a=f.pl[f.i],b=f.pl[(f.i+1)%f.pl.length],q=BM.q;
+    $('fCard').innerHTML=f.ph==='ask'?`<p class="fturn">${esc(a)} → ask ${esc(b)}:</p>`+spSayCard([q[0],q[1],q[2]],'ASK THIS'):`<p class="fturn">${esc(b)}, answer in Hindi!</p><div class="spsay"><div class="lab">QUESTION</div><span class="hi">${esc(q[0])}</span><span class="en">${esc(q[2])}</span></div><p class="en">Starter: <b>${esc(q[3])}</b> — fill it in your own way (3+ words).</p>`;
+    $('bBtns').innerHTML=`<button class="btn" type="button" data-b="hear">🔊 Hear the question</button>`+(f.ph==='ask'?`<button class="btn" type="button" data-b="newq">🎲 Other question</button>`:'');$('bHeard').textContent=f.ph==='ask'?a+': tap the mic and ask':b+': tap the mic and answer'};
+  BM.got=alts=>{const f=BM.f;if(!f)return;const a=f.pl[f.i],b=f.pl[(f.i+1)%f.pl.length],say=longest(alts),n=spWords(say);let dmg=0;
+    if(f.ph==='ask'){if(bestScore(alts,[BM.q[0],BM.q[1]])<.45){$('bHeard').textContent='The monster yawned — tap 🔊 and ask the question again!';return}dmg=10;f.spoke.add(a);f.ph='ans'}
+    else{if(n<3){$('bHeard').textContent='Answer with 3 words or more — use the starter!';return}dmg=8+3*n;f.spoke.add(b);f.ph='ask';f.i=(f.i+1)%f.pl.length;BM.q=pick(FQ.filter(x=>x!==BM.q))}
+    let bonus='';if(f.spoke.size===f.pl.length){dmg+=20;f.spoke.clear();bonus=' TEAM COMBO +20!';thunder()}
+    f.hp=Math.max(0,f.hp-dmg);bossHit(dmg,'-'+dmg);$('bHP').style.width=f.hp/f.max*100+'%';sfx.good();addTalk(Math.max(2,n));rollDay();S.q.talk++;
+    if(f.hp<=0){S.famWins=(S.famWins||0)+1;ssCount('fam');thunder();burst(innerWidth/2,innerHeight/3,160);win($('bMic'),30,30,{say:true});pop('FAMILY VICTORY!','The Lazy Monster ran away!','gold');save();
+      $('fCard').innerHTML=`<h3 style="text-align:center">🏆 Team ${esc(f.pl.join(' + '))} won!</h3><p style="text-align:center">See you next weekend for a rematch.</p>`;$('bBtns').innerHTML=`<button class="btn" type="button" data-b="again">Play again</button>`;BM.f=null;return}
+    $('bHeard').textContent='“'+say+'” — '+dmg+' damage!'+bonus;save();setTimeout(turn,1400)};
+  pickScreen()}
 
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
@@ -1520,7 +1670,7 @@ const HM=[['भैया, यह कितने का है?','Bhaiya, yeh ki
 function todayHM(){const d=dayKey();let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const idx=[];while(idx.length<4){h=(h*1103515245+12345)>>>0;const i=h%HM.length;if(!idx.includes(i))idx.push(i)}return idx}
 function drawHM(){rollDay();S.q.hm=S.q.hm||[];$('hm').innerHTML=todayHM().map(i=>{const m=HM[i],done=S.q.hm.includes(i);return `<div class="hmi ${done?'done':''}"><div><span class="en">${esc(m[2])}</span><span class="hi">${esc(m[0])}</span><span class="rom">${esc(m[1])}</span></div><div class="row"><button class="btn" type="button" data-hear="${i}">Hear</button><button class="btn g" type="button" data-hm="${i}" ${done?'disabled':''}>${done?'Done!':'I heard it!'}</button></div></div>`}).join('')}
 $('hm').addEventListener('click',e=>{const h=e.target.closest('[data-hear]'),b=e.target.closest('[data-hm]');if(h){const m=HM[+h.dataset.hear];speak(m[0],null,m[1])}
-  if(b){const i=+b.dataset.hm;if(S.q.hm.includes(i))return;S.q.hm.push(i);S.realN=(S.realN||0)+1;S.q.talk+=2;addTalk(4);win(b,10,3,{say:true});touchStreak();save();drawHM();drawQuests()}});
+  if(b){const i=+b.dataset.hm;if(S.q.hm.includes(i))return;S.q.hm.push(i);S.realN=(S.realN||0)+1;try{ssCount('real')}catch(e){}S.q.talk+=2;addTalk(4);win(b,10,3,{say:true});touchStreak();save();drawHM();drawQuests()}});
 /* voice postcards */
 let pcWho=LS.get('pcWho','दादी'),pcIdx=0,pcRecObj=null,pcBlob=null;
 const PCW=[['दादी','Dadi'],['नानी','Nani'],['दादा','Dada'],['नाना','Nana'],['बुआ','Bua'],['मौसी','Mausi'],['चाचा','Chacha']];
@@ -1729,7 +1879,7 @@ function drawChron(){if(!$('chron'))return;$('riderBox').innerHTML=riderSVG(S.ri
   const q=S.q;$('todayPlan').innerHTML=[['Story chapter',st.i>=S1.length||!st.ready&&S.ch.done[st.i-1]===dayKey()],['Feed '+S.dragon+' (say मछली खाओ)',S.q.last&&S.q.last.includes('eat')],['A family mission',(q.hm||[]).length>0],['Bedtime: tell Dada today\'s story in Hindi',!!q.bed]].map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${esc(t)}</span>`).join('')+`<button class="btn" type="button" id="bedBtn" style="min-height:36px;font-size:14px">Dada heard the bedtime story</button>`;
   $('bedBtn').disabled=!!q.bed;$('bedBtn').onclick=()=>{rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests()};
   const pend=S.ch.pending||[];$('todayPlan').innerHTML+=pend.map((x,k)=>{const f=FAM.find(y=>y.id===x.who);return `<span style="background:#ffc800;color:#4a3500">Waiting for ${esc(f.name)}: “${esc(x.l[0])}” <button class="btn" type="button" data-pend="${k}" style="min-height:32px;font-size:13px;padding:2px 10px">${esc(f.name)} heard it!</button></span>`}).join('');
-  $('bedBtn').disabled=!!S.q.bed;$('todayPlan').onclick=e=>{if(e.target.closest('#bedBtn')&&!S.q.bed){rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests();return}const b=e.target.closest('[data-pend]');if(!b)return;const x=(S.ch.pending||[])[+b.dataset.pend];if(!x)return;S.ch.pending.splice(+b.dataset.pend,1);rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('pending');addTalk(4);win(b,25,8,{say:true});thunder();S.realN=(S.realN||0)+1;pop('REAL HINDI!','You spoke to '+FAM.find(y=>y.id===x.who).name+'!','gold');save();drawChron();drawQuests()};
+  $('bedBtn').disabled=!!S.q.bed;$('todayPlan').onclick=e=>{if(e.target.closest('#bedBtn')&&!S.q.bed){rollDay();S.q.bed=true;addTalk(30);win($('bedBtn'),20,6,{say:true});save();drawChron();drawQuests();return}const b=e.target.closest('[data-pend]');if(!b)return;const x=(S.ch.pending||[])[+b.dataset.pend];if(!x)return;S.ch.pending.splice(+b.dataset.pend,1);rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('pending');addTalk(4);win(b,25,8,{say:true});thunder();S.realN=(S.realN||0)+1;try{ssCount('real')}catch(e){}pop('REAL HINDI!','You spoke to '+FAM.find(y=>y.id===x.who).name+'!','gold');save();drawChron();drawQuests()};
   drawJourney();$('relicRow').innerHTML=S.ch.relics.map(r=>`<button class="relic-c" type="button" data-r="${esc(r[1])}">${esc(r[0])}</button>`).join('')||'';applyGrowth()}
 const PLACES=['Time portal · night sky','River Jhelum · 326 BCE','Alexander\'s camp','Jhelum in the storm','Porus\'s camp','Beas river','The time portal'];
 function drawCampScene(){const st=chState(),i=Math.min(st.i,S1.length-1),c=S1[i];$('dragon').style.background=c.bg;$('placeChip').textContent='Now in: '+PLACES[i];$('heroRider').innerHTML=riderSVG(S.rider);
@@ -1790,10 +1940,10 @@ function stStep(){const s=ST.c.steps[ST.k];if(!s){S.ch.at=null;save();return clo
      <p class="fb" id="stFamFb"></p><audio id="stAud" controls hidden style="width:100%;margin-top:6px"></audio>`);
     speak(l[0],null,l[1]);$('stHear').onclick=()=>speak(l[0],null,l[1]);
     const give=()=>{if(s.give){S.ch.forged[s.give]=true;S.rider=Object.assign({},S.rider,{weapon:s.give});save()}};
-    $('stFam').onclick=()=>{rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story');addTalk(4);win($('stFam'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;pop('REAL HINDI!',`You spoke to ${f.name}!`,'gold');give();save();setTimeout(stNext,1800)};
+    $('stFam').onclick=()=>{rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story');addTalk(4);win($('stFam'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;try{ssCount('real')}catch(e){}pop('REAL HINDI!',`You spoke to ${f.name}!`,'gold');give();save();setTimeout(stNext,1800)};
     $('stSave').onclick=()=>{give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Saved! Say it to ${f.name} later for the big reward.`);stNext()};
     $('stDragon').onclick=()=>{$('stFamFb').textContent=`Say it to ${S.dragon}: tap the mic!`;listen($('stDragon'),$('stFamFb'),alts=>{if(!alts||!alts.length)return;if(bestScore(alts,[l[0],l[1]])>=.4||alts[0].split(/\s+/).length>=3){win($('stDragon'),8,1,{say:true});give();S.ch.pending=(S.ch.pending||[]).filter(x=>x.l[0]!==l[0]).concat([{who:f.id,l}]);save();toast(`Great practice! Say it to the real ${f.name} later for the BIG reward.`);setTimeout(stNext,1800)}else{miss();$('stFamFb').textContent='Try again — tap "Hear it" first.'}})};
-    $('stVoice').onclick=()=>recordShare($('stVoice'),$('stAud'),$('stFamFb'),l,`${f.name}`,()=>{S.realN=(S.realN||0)+1;rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story-voice');addTalk(4);win($('stVoice'),20,6,{say:true});give();save();setTimeout(stNext,2000)})}
+    $('stVoice').onclick=()=>recordShare($('stVoice'),$('stAud'),$('stFamFb'),l,`${f.name}`,()=>{S.realN=(S.realN||0)+1;try{ssCount('real')}catch(e){}rollDay();S.q.hm=S.q.hm||[];S.q.hm.push('story-voice');addTalk(4);win($('stVoice'),20,6,{say:true});give();save();setTimeout(stNext,2000)})}
   else if(s.k==='battle'){const trained=(S.q.cmdXP||0)>=5;let hp=s.hp-(trained&&s.hp>3?1:0);if(trained)setTimeout(()=>toast(S.dragon+' trained today — the enemy is weaker!'),600);const drawB=()=>{stFrame(`<span class="spk">${esc(s.name)}</span><div class="hp">${Array.from({length:s.hp},(_,k)=>`<i class="${k<hp?'':'gone'}"></i>`).join('')}</div>${personSVG('rider')}${personSVG('agni')}${ENEMY[s.enemy]}`,
     `<span class="en">BATTLE! Shout an attack in Hindi to hit:</span><div class="hints" style="flex-wrap:wrap">${s.moves.map((m,k)=>`<button type="button" data-m="${k}"><b>${esc(m[0])}</b><span>${esc(m[1])} · ${esc(m[2])}</span></button>`).join('')}</div>
      <div class="speakrow"><button class="minimic" type="button" id="stMic3" aria-label="Attack"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard3" style="text-align:left">Tap the mic and shout an attack!</span><button class="langbtn" type="button"></button></div>
@@ -1887,7 +2037,7 @@ CHRON_READY=true;
 if(IS_TEST){S.ch.unlockAll=true;save()}
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawSpBook();SP.x=spPick();SP.step=Math.min((S.sp[SP.x.w]||{}).st||0,3);spRender(false);drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawSpBook();drawSeason();SP.x=spPick();SP.step=Math.min((S.sp[SP.x.w]||{}).st||0,3);spRender(false);drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
