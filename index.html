@@ -59,7 +59,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
-  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#city">Out &amp; About</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
+  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#spells">Spells</a><a href="#city">Out &amp; About</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
 </header>
 
 <style>
@@ -256,6 +256,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <section class="band" id="camp"><div class="wrap"><h2>Camp games</h2><p class="lead">Between chapters, practise at camp. Every Hindi word you speak here makes your dragon stronger for the next battle.</p>
  <div class="campg">
+  <a href="#spells" style="background:#efe6ff"><b>Spell Forge ✨</b><span class="hi">वाक्य जादू</span><span>Build your own Hindi sentences — longer sentence, bigger magic</span></a>
   <a href="#city" style="background:#fff3d6"><b>Out &amp; About</b><span class="hi">बाहर की हिंदी</span><span>Shopkeeper, barber, friends, auto driver + everyday phrasebook</span></a>
   <a href="#talk"><b>Talk to heroes</b><span class="hi">बात करो</span><span>Call Alexander, Hanuman, Arjuna… and your family</span></a>
   <a href="#quiz"><b>Quiz Show</b><span class="hi">क्विज़ शो</span><span>Heroes, myths and the world — say answers for double points</span></a>
@@ -268,6 +269,61 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   <a href="#hoard"><b>Word hoard</b><span class="hi">ख़ज़ाना</span><span>Every Hindi word you have won</span></a>
   <a href="#shop"><b>Dragon shop</b><span class="hi">दुकान</span><span>Colours and hats for your dragon</span></a>
  </div></div></section>
+
+<style>
+#spells{background:linear-gradient(#efe6ff,#e2f3ff)}
+.sptabs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.sptabs button{border:0;border-radius:16px;padding:10px 18px;font-weight:800;font-size:17px;background:#fff;box-shadow:0 4px 0 #cdbff0;cursor:pointer;min-height:48px}
+.sptabs button.on{background:#7c4dff;color:#fff;box-shadow:0 4px 0 #5631c9}
+.spstage{position:relative;height:200px;border-radius:24px;overflow:hidden;background:linear-gradient(#2b1d63,#5a3fb5 70%,#8f6fe8);display:flex;align-items:flex-end;justify-content:center;gap:18px;padding-bottom:18px;box-shadow:0 5px 0 #3b2a85}
+.spstage .bg{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;opacity:.28;pointer-events:none}
+.spstage .act{font-size:84px;line-height:1;position:relative;z-index:1;transition:transform .3s}
+.spstage .act.go{animation:spjump .6s ease-in-out 3}
+@keyframes spjump{50%{transform:translateY(-34px) rotate(-8deg) scale(1.1)}}
+.spstage .cap{position:absolute;top:10px;left:12px;right:12px;color:#fff;font-weight:800;font-size:20px;text-align:center;z-index:2;text-shadow:0 2px 0 #0006}
+.spstage .cap small{display:block;font-size:14px;font-weight:600;opacity:.85}
+.spfx{position:absolute;font-size:38px;z-index:3;pointer-events:none;animation:spfly 1.1s ease-out forwards}
+@keyframes spfly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+.spstage.mega{animation:spshake .5s 2}@keyframes spshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.spcard{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 5px 0 #cdbff0}
+.spstep{display:flex;gap:6px;align-items:center;font-weight:800;color:#7c4dff;font-size:15px;flex-wrap:wrap}
+.spstep i{width:34px;height:10px;border-radius:6px;background:#e6defc;display:inline-block}.spstep i.on{background:#7c4dff}.spstep i.ok{background:var(--grass)}
+.spword{display:flex;align-items:center;gap:14px;margin:10px 0}
+.spword .em{font-size:64px;line-height:1}.spword .hi{font-size:40px;font-weight:800;display:block;line-height:1.1}.spword .rom{font-size:16px;color:var(--muted)}
+.spsay{background:#fff7d1;border:3px solid var(--gold);border-radius:18px;padding:10px 14px;margin:10px 0}
+.spsay .lab{font-size:12px;font-weight:800;letter-spacing:.08em;color:#b07a00}
+.spsay .hi{font-size:30px;font-weight:800;display:block;line-height:1.25}
+.sptiles{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sptile{border:0;cursor:pointer;background:#f3efff;border-radius:16px;padding:8px 14px;text-align:left;line-height:1.2;box-shadow:0 3px 0 #cdbff0;min-height:52px}
+.sptile .hi{display:block;font-size:22px;font-weight:800}.sptile span:last-child{font-size:13px;color:var(--muted)}
+.sptile.chip .hi{font-size:19px}
+.spmicrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.spmic{width:84px;height:84px;border-radius:50%;border:0;background:var(--grass);box-shadow:0 5px 0 var(--grassD);display:grid;place-items:center;cursor:pointer;flex:none}
+.spmic svg{width:38px;height:38px}.spmic.on{background:var(--ruby);box-shadow:0 5px 0 var(--rubyD);animation:ring 1.1s infinite}
+.spheard{flex:1;min-width:200px;font-size:20px;font-weight:700;color:var(--blueD)}
+.sptype{display:flex;gap:8px;margin-top:10px}.sptype input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:0 12px;font-size:18px}
+.spbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.reel{border:0;cursor:pointer;border-radius:18px;background:linear-gradient(#fff,#f3efff);box-shadow:0 4px 0 #cdbff0,inset 0 0 0 3px #e6defc;padding:10px 6px;text-align:center;min-height:120px}
+.reel .em{font-size:48px;display:block;line-height:1.1}.reel .hi{font-size:20px;font-weight:800;display:block}.reel small{color:var(--muted);font-size:12px}
+.reel.spin .em{animation:spblur .12s linear infinite}@keyframes spblur{50%{transform:translateY(-6px);filter:blur(1px)}}
+.spbook{background:#fff;border-radius:18px;padding:8px 16px;margin-top:16px}.spbook summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;font-size:18px}
+.spbook li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);list-style:none}
+.spbook li .hi{font-size:20px;font-weight:700}.spbook ul{padding:0;margin:0}
+</style>
+<section class="band" id="spells"><div class="wrap">
+  <h2>Spell Forge · वाक्य जादू</h2>
+  <p class="lead">Every Hindi sentence you build is a spell. Longer sentence = bigger magic: ✨ spark, 🔥 fireball, ⚡ thunder. The best ones go into your own Spellbook.</p>
+  <div class="sptabs" id="spTabs"><button type="button" data-m="word" class="on">🪄 Word Spells</button><button type="button" data-m="slot">🎰 Silly Slots</button></div>
+  <div class="spstage" id="spStage"></div>
+  <div class="spcard">
+    <div id="spBody"></div>
+    <div class="spmicrow"><button class="spmic" type="button" id="spMic" aria-label="Say your sentence"><svg><use href="#g-mic"/></svg></button><div class="spheard" id="spHeard">Tap the mic and say your sentence</div></div>
+    <form class="sptype" id="spType" hidden><input placeholder="Type your Hindi sentence (Hindi or Hinglish)…" autocomplete="off"><button class="btn" type="submit">Cast</button></form>
+    <div class="spbtns" id="spBtns"></div>
+  </div>
+  <details class="spbook"><summary id="spBookT">📖 My Spellbook</summary><ul id="spBook"></ul></details>
+</div></section>
 
 <style>
 #city{background:linear-gradient(#fff3d6,#ffe6c2)}
@@ -1154,6 +1210,121 @@ $('pbList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if
 $('pbMic').onclick=()=>{if(!pbSel)return;const[ci,i]=pbSel.split('.').map(Number),x=PB[ci][1][i];listen($('pbMic'),$('pbHeard'),alts=>{if(!alts||!alts.length)return;
   if(bestScore(alts,[x[0].replace(/…/g,''),x[1].replace(/…/g,'')])>=.45){S.pbDone=S.pbDone||{};const fresh=!S.pbDone[pbSel];S.pbDone[pbSel]=dayKey();if(fresh)win($('pbMic'),5,1,{say:true});else{sfx.good();addXP(1)}addTalk(2);save();drawPB()}else{miss();$('pbHeard').textContent+=' — tap the phrase to hear it, then try again'}})};
 
+/* ---------- Spell Forge: build sentences ---------- */
+const SPW=[
+ ['पानी','paani','water','💧','m',['ड्रैगन को पानी चाहिए।','Dragon ko paani chaahiye.','The dragon needs water.']],
+ ['मछली','machhli','fish','🐟','f',['मेरा ड्रैगन मछली खाता है।','Mera dragon machhli khaata hai.','My dragon eats fish.']],
+ ['दोस्त','dost','friend','🧒','m',['रोहन मेरा दोस्त है।','Rohan mera dost hai.','Rohan is my friend.']],
+ ['किताब','kitaab','book','📕','f',['यह मेरी किताब है।','Yeh meri kitaab hai.','This is my book.']],
+ ['घर','ghar','home','🏠','m',['मेरा घर बैंगलोर में है।','Mera ghar Bangalore mein hai.','My home is in Bangalore.']],
+ ['स्कूल','school','school','🏫','m',['मैं स्कूल जाता हूँ।','Main school jaata hoon.','I go to school.']],
+ ['दुकान','dukaan','shop','🏪','f',['दुकान बहुत बड़ी है।','Dukaan bahut badi hai.','The shop is very big.']],
+ ['गेंद','gend','ball','⚽','f',['मेरी गेंद कहाँ है?','Meri gend kahaan hai?','Where is my ball?']],
+ ['फ़ोन','phone','phone','📱','m',['पापा का फ़ोन नया है।','Papa ka phone naya hai.','Papa\'s phone is new.']],
+ ['कुत्ता','kutta','dog','🐕','m',['कुत्ता भौंक रहा है।','Kutta bhaunk raha hai.','The dog is barking.']],
+ ['बिल्ली','billi','cat','🐱','f',['बिल्ली सो रही है।','Billi so rahi hai.','The cat is sleeping.']],
+ ['आम','aam','mango','🥭','m',['मुझे आम पसंद है।','Mujhe aam pasand hai.','I like mangoes.']],
+ ['रोटी','roti','roti','🫓','f',['अम्माची रोटी बना रही हैं।','Ammachi roti bana rahi hain.','Ammachi is making rotis.']],
+ ['चाय','chaay','tea','☕','f',['अप्पाचा चाय पीते हैं।','Appacha chaay peete hain.','Appacha drinks tea.']],
+ ['साइकिल','cycle','bicycle','🚲','f',['मेरी साइकिल लाल है।','Meri cycle laal hai.','My bicycle is red.']],
+ ['तलवार','talwaar','sword','⚔️','f',['मेरी तलवार बहुत तेज़ है।','Meri talwaar bahut tez hai.','My sword is very sharp.']],
+ ['पहाड़','pahaad','mountain','⛰️','m',['ड्रैगन पहाड़ पर बैठा है।','Dragon pahaad par baitha hai.','The dragon sits on the mountain.']],
+ ['समुद्र','samudra','sea','🌊','m',['समुद्र बहुत गहरा है।','Samudra bahut gehra hai.','The sea is very deep.']],
+ ['राजा','raja','king','👑','m',['सिकंदर एक राजा था।','Sikandar ek raja tha.','Alexander was a king.']],
+ ['बंदर','bandar','monkey','🐒','m',['बंदर पेड़ पर है।','Bandar ped par hai.','The monkey is in the tree.']],
+ ['आइसक्रीम','icecream','ice cream','🍦','f',['मुझे आइसक्रीम चाहिए!','Mujhe icecream chaahiye!','I want ice cream!']],
+ ['चाँद','chaand','moon','🌙','m',['चाँद आसमान में है।','Chaand aasmaan mein hai.','The moon is in the sky.']],
+ ['आग','aag','fire','🔥','f',['ड्रैगन आग उगलता है।','Dragon aag ugalta hai.','The dragon breathes fire.']],
+ ['खिलौना','khilauna','toy','🧸','m',['यह मेरा खिलौना है।','Yeh mera khilauna hai.','This is my toy.']],
+ ['बारिश','baarish','rain','🌧️','f',['आज बारिश हो रही है।','Aaj baarish ho rahi hai.','It is raining today.']],
+ ['बस','bus','bus','🚌','f',['स्कूल बस आ गई।','School bus aa gayi.','The school bus has come.']],
+ ['सेब','seb','apple','🍎','m',['सेब लाल है।','Seb laal hai.','The apple is red.']],
+ ['अंडा','anda','egg','🥚','m',['ड्रैगन का अंडा बड़ा है।','Dragon ka anda bada hai.','The dragon\'s egg is big.']],
+ ['हाथी','haathi','elephant','🐘','m',['हाथी बहुत बड़ा है।','Haathi bahut bada hai.','The elephant is very big.']],
+ ['पतंग','patang','kite','🪁','f',['मेरी पतंग ऊपर उड़ रही है।','Meri patang upar ud rahi hai.','My kite is flying up high.']]
+].map(([w,rom,en,em,g,model])=>({w,rom,en,em,g,model}));
+const SPF=[['यह ___ है।','Yeh ___ hai.','This is a ___.'],['मुझे ___ पसंद है।','Mujhe ___ pasand hai.','I like ___.'],['मेरे पास ___ है।','Mere paas ___ hai.','I have a ___.'],['___ कहाँ है?','___ kahaan hai?','Where is the ___?'],['मुझे ___ चाहिए।','Mujhe ___ chaahiye.','I want a ___.'],['मेरा ड्रैगन ___ देख रहा है।','Mera dragon ___ dekh raha hai.','My dragon is looking at the ___.'],['क्या आपके पास ___ है?','Kya aapke paas ___ hai?','Do you have a ___?']];
+const SPADJ=[['बड़ा','बड़ी','bada','badi','big'],['छोटा','छोटी','chhota','chhoti','small'],['अच्छा','अच्छी','achchha','achchhi','good'],['नया','नई','naya','nayi','new'],['मेरा','मेरी','mera','meri','my'],['लाल','लाल','laal','laal','red'],['सुंदर','सुंदर','sundar','sundar','beautiful'],['जादुई','जादुई','jaadui','jaadui','magical']];
+const SPADV=[['बहुत','bahut','very'],['आज','aaj','today'],['अभी','abhi','right now'],['भी','bhi','also']];
+const SLW=[['मेरा ड्रैगन','mera dragon','my dragon','🐉','m'],['हनुमान','Hanuman','Hanuman','🐒','m'],['सिकंदर','Sikandar','Alexander','🤴','m'],['अम्माची','Ammachi','Ammachi','👵','f'],['अप्पाचा','Appacha','Appacha','👴','m'],['मम्मी','Mummy','Mummy','👩','f'],['पापा','Papa','Papa','👨','m'],['एक बिल्ली','ek billi','a cat','🐱','f'],['एक हाथी','ek haathi','an elephant','🐘','m'],['नाई भैया','naai bhaiya','the barber','💈','m'],['चंगेज़ ख़ान','Changez Khan','Genghis Khan','🏇','m'],['मेडूसा','Medusa','Medusa','🐍','f']];
+const SLP=[['चाँद पर','chaand par','on the moon','🌙'],['समुद्र में','samudra mein','in the sea','🌊'],['बाज़ार में','baazaar mein','in the market','🛒'],['स्कूल में','school mein','at school','🏫'],['पेड़ पर','ped par','up a tree','🌳'],['बाथरूम में','bathroom mein','in the bathroom','🛁'],['ऑटो में','auto mein','in an auto','🛺'],['पहाड़ पर','pahaad par','on a mountain','⛰️'],['रसोई में','rasoi mein','in the kitchen','🍳']];
+const SLD=[['नाच रहा है','नाच रही है','naach raha hai','naach rahi hai','is dancing','💃'],['सो रहा है','सो रही है','so raha hai','so rahi hai','is sleeping','😴'],['गाना गा रहा है','गाना गा रही है','gaana gaa raha hai','gaana gaa rahi hai','is singing','🎤'],['आइसक्रीम खा रहा है','आइसक्रीम खा रही है','icecream kha raha hai','icecream kha rahi hai','is eating ice cream','🍦'],['फ़ुटबॉल खेल रहा है','फ़ुटबॉल खेल रही है','football khel raha hai','football khel rahi hai','is playing football','⚽'],['रो रहा है','रो रही है','ro raha hai','ro rahi hai','is crying','😭'],['उड़ रहा है','उड़ रही है','ud raha hai','ud rahi hai','is flying','🪽'],['योगा कर रहा है','योगा कर रही है','yoga kar raha hai','yoga kar rahi hai','is doing yoga','🧘'],['दहाड़ रहा है','दहाड़ रही है','dahaad raha hai','dahaad rahi hai','is roaring','🦁']];
+const STEPN=['Echo the spell','Pick a spell','Grow the spell','Your own spell'];
+const SP={mode:'word',x:null,step:0,tries:0,last:'',lastN:0,tiles:[],sl:[0,0,0],twist:false,cast:0};
+S.sp=S.sp||{};S.spBook=S.spBook||[];
+const fillF=(f,w)=>[f[0].replace('___',w.w),f[1].replace('___',w.rom),f[2].replace('___',w.en)];
+const spWords=s=>String(s).trim().split(/\s+/).filter(Boolean).length;
+const isDev=s=>/[ऀ-ॿ]/.test(s);
+SPW.forEach(w=>{reg(w.w,w.rom);reg(w.model[0],w.model[1])});SPF.forEach(f=>reg(f[0],f[1]));
+function spStage(bg,acts,cap,sub){$('spStage').innerHTML=`<div class="bg">${bg||''}</div><div class="cap">${esc(cap||'')}<small>${esc(sub||'')}</small></div>`+acts.map(a=>`<span class="act">${a}</span>`).join('')}
+function spFx(level){const st=$('spStage'),E=level===3?['⚡','🔥','✨','💥']:level===2?['🔥','✨']:['✨','⭐'],n=level*7;
+  for(const a of st.querySelectorAll('.act'))a.classList.add('go');
+  if(!reduce)for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spfx';s.textContent=pick(E);s.style.left=(40+Math.random()*20)+'%';s.style.top='55%';
+    const an=Math.random()*Math.PI*2,r=80+Math.random()*120;s.style.setProperty('--dx',Math.cos(an)*r+'px');s.style.setProperty('--dy',Math.sin(an)*r*.7+'px');s.style.animationDelay=(i*30)+'ms';st.append(s);setTimeout(()=>s.remove(),1500+i*30)}
+  if(level===3){st.classList.add('mega');setTimeout(()=>st.classList.remove('mega'),1100)}}
+function spPick(){const now=Date.now();const ws=SPW.slice().sort((a,b)=>{const A=S.sp[a.w]||{},B=S.sp[b.w]||{};return (A.n||0)-(B.n||0)||((A.t||0)-(B.t||0))+Math.random()*4e5-2e5});
+  return pick(ws.slice(0,6))}
+function spNewWord(spinIt){const x=spPick();SP.x=x;const m=S.sp[x.w]||{};SP.step=Math.min(m.st||0,3);SP.tries=0;SP.last='';SP.lastN=0;SP.tiles=[];
+  if(spinIt&&!reduce){let k=0;const iv=setInterval(()=>{spStage('',[pick(SPW).em],'Spinning a word…','');sfx.tap&&sfx.tap();if(++k>9){clearInterval(iv);spRender(true)}},90)}else spRender(true)}
+function spSayCard(l,lab){return `<div class="spsay"><div class="lab">${lab||'SAY THIS'}</div><span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span> <span class="en">· ${esc(l[2])}</span></div>`}
+function spRender(fresh){const b=$('spBody'),B=$('spBtns');$('spHeard').textContent='Tap the mic and say your sentence';
+  if(SP.mode==='slot')return slRender(fresh);
+  const x=SP.x;if(!x)return spNewWord(false);
+  const dots=STEPN.map((n,i)=>`<i class="${i<SP.step?'ok':i===SP.step?'on':''}"></i>`).join('');
+  let h=`<div class="spstep">${dots}<span>Step ${SP.step+1} of 4 · ${STEPN[SP.step]}</span></div><div class="spword"><span class="em">${x.em}</span><div><span class="hi">${esc(x.w)}</span><span class="rom">${esc(x.rom)} · ${esc(x.en)}</span></div></div>`;
+  if(SP.step===0){h+=`<p>Listen to the spell, then say it back to power up your dragon.</p>`+spSayCard(x.model);spStage(x.em,['🐉',x.em],'Spell word: '+x.w,x.en);if(fresh)setTimeout(()=>speak(x.model[0],null,x.model[1]),300)}
+  else if(SP.step===1){if(!SP.tiles.length)SP.tiles=SPF.slice().sort(()=>Math.random()-.5).slice(0,3).map(f=>fillF(f,x));
+    h+=`<p><b>Choose any spell</b> and say it. Tap one to hear it first.</p><div class="sptiles">${SP.tiles.map((t,i)=>`<button class="sptile" type="button" data-t="${i}"><span class="hi">${esc(t[0])}</span><span>${esc(t[1])} · ${esc(t[2])}</span></button>`).join('')}</div>`;spStage(x.em,['🐉','❔',x.em],'Pick a spell with '+x.w,'')}
+  else if(SP.step===2){const g=x.g==='f'?1:0,adj=SPADJ.slice().sort(()=>Math.random()-.5).slice(0,4),adv=SPADV.slice().sort(()=>Math.random()-.5).slice(0,2);
+    const base=SP.last&&isDev(SP.last)?SP.last:(SP.tiles[0]||fillF(SPF[0],x))[0],ex=fillF(pick(SPF.slice(0,3)),{w:adj[0][g]+' '+x.w,rom:adj[0][2+g]+' '+x.rom,en:adj[0][4]+' '+x.en});reg(ex[0],ex[1]);
+    h+=`<p><b>Make it bigger!</b> Say a sentence with <b>${esc(x.w)}</b> and at least one more word. Longer = bigger magic.</p>${SP.last?`<p class="en">Your last spell: “${esc(SP.last)}”</p>`:''}<div class="sptiles">${adj.map(a=>`<button class="sptile chip" type="button" data-say="${esc(a[g])}" data-rom="${esc(a[2+g])}"><span class="hi">${esc(a[g])}</span><span>${esc(a[2+g])} · ${esc(a[4])}</span></button>`).join('')}${adv.map(a=>`<button class="sptile chip" type="button" data-say="${esc(a[0])}" data-rom="${esc(a[1])}"><span class="hi">${esc(a[0])}</span><span>${esc(a[1])} · ${esc(a[2])}</span></button>`).join('')}</div>`+spSayCard(ex,'FOR EXAMPLE');spStage(x.em,['🐉','➕',x.em],'Grow your spell','')}
+  else{h+=`<p><b>Your own spell!</b> Make up ANY sentence with <b>${esc(x.w)}</b> — silly is allowed. 3 words or more.</p><div id="spHint"></div>`;spStage(x.em,['🐉',x.em,'✨'],'Free spell: '+x.w,x.en)}
+  b.innerHTML=h;
+  B.innerHTML=(SP.step===0?`<button class="btn" type="button" data-a="hear">🔊 Hear it</button>`:'')+(SP.step===3?`<button class="btn" type="button" data-a="hint">💡 Need a starter?</button>`:'')+(SP.step>0&&SP.tries>=2?`<button class="btn" type="button" data-a="easier">🛟 Make it easier</button>`:'')+`<button class="btn" type="button" data-a="new">🎲 New word</button>`}
+function slRender(fresh){const [a,p,d]=SP.sl.map((v,i)=>[SLW,SLP,SLD][i][v]),g=a[4]==='f'?1:0;const s=[a[0]+' '+p[0]+' '+d[g]+'!',a[1]+' '+p[1]+' '+d[2+g]+'!',a[2]+' '+d[4]+' '+p[2]+'!'];reg(s[0],s[1]);SP.slS=s;
+  $('spBody').innerHTML=`<p><b>Spin the reels</b>, then say the silly sentence. Tap any reel to change just that one.</p><div class="reels" id="reels">${[a,p,[g?d[1]:d[0],g?d[3]:d[2],d[4],d[5]]].map((r,i)=>`<button class="reel" type="button" data-r="${i}"><span class="em">${i===2?r[3]:r[3]}</span><span class="hi">${esc(i===2?r[0]:r[0])}</span><small>${esc(i===2?r[2]:r[2])}</small></button>`).join('')}</div>`+(SP.twist?`<div class="spsay"><div class="lab">BONUS · फिर क्या हुआ?</div><span class="hi">What happened next? Say it in Hindi!</span><span class="en">Any sentence of 3+ words. Try: “फिर … ” (Phir … = Then …)</span></div>`:spSayCard(s));
+  if(fresh!=='keep')spStage(p[3],[a[3],d[5]],s[2],'');
+  $('spBtns').innerHTML=`<button class="btn" type="button" data-a="spin">🎰 Spin all</button><button class="btn" type="button" data-a="hear">🔊 Hear it</button>`+(SP.twist?`<button class="btn" type="button" data-a="notwist">Skip</button>`:'')}
+function slSpin(only){const n=[SLW.length,SLP.length,SLD.length];let k=0;const els=()=>document.querySelectorAll('#reels .reel');SP.twist=false;
+  for(let i=0;i<3;i++)if(only==null||only===i)SP.sl[i]=Math.floor(Math.random()*n[i]);
+  if(reduce){slRender();return}slRender();els().forEach((e,i)=>{if(only==null||only===i)e.classList.add('spin')});
+  const iv=setInterval(()=>{k++;els().forEach((e,i)=>{if((only==null||only===i)&&e.classList.contains('spin')){e.querySelector('.em').textContent=pick([SLW,SLP,SLD][i])[i===2?5:3];if(only==null&&k>6+i*4){e.classList.remove('spin');e.querySelector('.em').textContent=[SLW,SLP,SLD][i][SP.sl[i]][i===2?5:3];sfx.good()}else if(only!=null&&k>6){e.classList.remove('spin');slRender()}}});
+    if(k>16||(only!=null&&k>6)){clearInterval(iv);slRender();const s=SP.slS;setTimeout(()=>speak(s[0],null,s[1]),250)}},90)}
+function spPower(n){return n>=6?3:n>=4?2:1}
+function spBook(txt,word){if(!txt||spWords(txt)<3)return false;const k=norm(txt);if(S.spBook.some(e=>norm(e.t)===k))return false;S.spBook.unshift({t:txt,w:word||'',d:dayKey()});S.spBook=S.spBook.slice(0,200);return true}
+function drawSpBook(){$('spBookT').textContent=`📖 My Spellbook · ${S.spBook.length} spells I made`;
+  $('spBook').innerHTML=S.spBook.length?S.spBook.map((e,i)=>`<li><span><span class="hi">${esc(e.t)}</span>${e.w?` <small class="en">· ${esc(e.w)}</small>`:''}</span><button class="btn" type="button" data-bk="${i}">🔊</button></li>`).join(''):'<li class="en">Your own sentences will appear here. Make one in Step 4!</li>'}
+$('spBook').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const x=S.spBook[+b.dataset.bk];if(x)speak(x.t)});
+function spCast(alts){const say=alts.slice().sort((a,b)=>spWords(b)-spWords(a))[0]||'',n=spWords(say),H=$('spHeard'),from=$('spMic');rollDay();
+  const done=(lvl,xp,gems,mine)=>{SP.cast++;S.q.talk++;const fresh=mine?spBook(say,SP.mode==='word'?SP.x.w:''):true;spFx(lvl);
+    win(from,fresh?xp:Math.ceil(xp/2),fresh?gems:0,{say:!mine});if(lvl===3&&!reduce)setTimeout(thunder,200);
+    if(mine&&isDev(say))setTimeout(()=>speak('हाँ! '+say),1400);if(mine&&!fresh)toast('You already have that spell — a NEW sentence earns full XP!');
+    addTalk(n);save();drawSpBook();drawQuests()};
+  if(SP.mode==='slot'){
+    if(SP.twist){if(n>=3){done(spPower(n),6+n,2,true);SP.twist=false;H.textContent='“'+say+'” — story spell saved to your Spellbook!';setTimeout(()=>slSpin(),2600)}else{H.textContent='Make it a little longer — 3 words or more!';sfx.good()}return}
+    const[a,p,d]=SP.sl.map((v,i)=>[SLW,SLP,SLD][i][v]),g=a[4]==='f'?1:0,parts=[[a[0],a[1]],[p[0],p[1]],[d[g],d[2+g]]].filter(k=>has(alts,k,.6)).length;
+    if(bestScore(alts,[SP.slS[0],SP.slS[1]])>=.5||parts>=2){done(3,12,2,false);SP.twist=true;slRender('keep');if(SP.cast%3===0)gameDone()}
+    else{H.textContent=`My dragon ears heard “${say}” — tap 🔊 Hear it and try again!`;SP.tries++}return}
+  const x=SP.x,hasW=has(alts,[x.w,x.rom,x.en],.6);
+  if(SP.step===0){if(bestScore(alts,[x.model[0],x.model[1]])>=.5||(hasW&&n>=3)){done(1,5,1,false);spNext()}else spSoft(`Almost! Tap 🔊 Hear it and say the whole spell.`)}
+  else if(SP.step===1){const ok=SP.tiles.some(t=>bestScore(alts,[t[0],t[1]])>=.5);if(ok||(hasW&&n>=3)){SP.last=say;SP.lastN=n;done(2,7,1,false);spNext()}else spSoft(hasW?'Nice — now say a whole spell from the cards!':`I didn't hear “${x.w}” — say one of the spells on the cards.`)}
+  else if(SP.step===2){if(hasW&&n>Math.max(2,SP.lastN)){SP.last=say;SP.lastN=n;done(spPower(n),8+n,2,true);spNext()}else spSoft(hasW?'Good! Now add one more word — tap a word card for ideas.':`Put “${x.w}” in your spell!`)}
+  else{if(hasW&&n>=3){done(spPower(n),10+n,2,true);const m=S.sp[x.w]=S.sp[x.w]||{};m.n=(m.n||0)+1;m.t=Date.now();m.st=3;save();gameDone();H.textContent='“'+say+'” — new spell in your Spellbook! 🎉';setTimeout(()=>spNewWord(true),3200)}
+    else spSoft(hasW?'So close — make it 3 words or more!':`Your spell needs the word “${x.w}”.`)}}
+function spSoft(t){SP.tries++;if(SP.tries===2)spRender();$('spHeard').textContent=t+(SP.tries>=2?' (or tap 🛟 Make it easier)':'')}
+function spNext(){const x=SP.x,m=S.sp[x.w]=S.sp[x.w]||{};m.st=Math.max(m.st||0,Math.min(3,SP.step));m.t=Date.now();save();SP.tries=0;if(SP.step<3){SP.step++;setTimeout(()=>spRender(),1600)}}
+$('spMic').onclick=()=>listen($('spMic'),$('spHeard'),(alts,why)=>{if(why){$('spType').hidden=false;$('spHeard').textContent=why+' Type instead:';return}if(!alts||!alts.length){if(SP.mode==='word'||!SP.twist)$('spType').hidden=false;return}spCast(alts)});
+$('spType').onsubmit=e=>{e.preventDefault();const i=$('spType').querySelector('input'),v=i.value.trim();if(!v)return;i.value='';$('spHeard').textContent='“'+v+'”';spCast([v])};
+$('spBody').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),c=e.target.closest('[data-say]');ac();if(t){const l=SP.tiles[+t.dataset.t];speak(l[0],null,l[1])}else if(c)speak(c.dataset.say,null,c.dataset.rom);
+  const r=e.target.closest('[data-r]');if(r)slSpin(+r.dataset.r)});
+$('spBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ac();const a=b.dataset.a,x=SP.x;
+  if(a==='hear'){if(SP.mode==='slot')speak(SP.slS[0],null,SP.slS[1]);else speak(x.model[0],null,x.model[1])}
+  else if(a==='new')spNewWord(true);else if(a==='spin')slSpin();else if(a==='notwist'){SP.twist=false;slSpin()}
+  else if(a==='easier'){SP.step=Math.max(0,SP.step-1);SP.tries=0;const m=S.sp[x.w];if(m)m.st=SP.step;save();spRender(true)}
+  else if(a==='hint'){$('spHint').innerHTML=`<div class="sptiles">${SPF.slice(0,5).map(f=>{const l=fillF(f,x);reg(l[0],l[1]);return `<button class="sptile chip" type="button" data-say="${esc(l[0])}" data-rom="${esc(l[1])}"><span class="hi">${esc(l[0])}</span><span>${esc(l[1])}</span></button>`}).join('')}</div><p class="en">Use one — or change it to make it yours!</p>`}});
+$('spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SP.mode=b.dataset.m;for(const x of $('spTabs').children)x.classList.toggle('on',x===b);SP.twist=false;if(SP.mode==='slot')slSpin();else spRender(true)});
+SP.sl=[Math.floor(Math.random()*SLW.length),Math.floor(Math.random()*SLP.length),Math.floor(Math.random()*SLD.length)];
+
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
@@ -1716,7 +1887,7 @@ CHRON_READY=true;
 if(IS_TEST){S.ch.unlockAll=true;save()}
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawSpBook();SP.x=spPick();SP.step=Math.min((S.sp[SP.x.w]||{}).st||0,3);spRender(false);drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
