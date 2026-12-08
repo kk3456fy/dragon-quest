@@ -59,7 +59,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
     <div class="pill x" id="pXP" title="XP this week"><svg><use href="#g-xp"/></svg><span id="sXP">0</span></div></div>
-  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
+  <nav class="nav"><a href="#chron">Adventure</a><a href="#dragon">Train dragon</a><a href="#city">Out &amp; About</a><a href="#camp">Camp games</a><a href="#league">League</a><a href="#setup">Parents</a></nav>
 </header>
 
 <style>
@@ -256,6 +256,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <section class="band" id="camp"><div class="wrap"><h2>Camp games</h2><p class="lead">Between chapters, practise at camp. Every Hindi word you speak here makes your dragon stronger for the next battle.</p>
  <div class="campg">
+  <a href="#city" style="background:#fff3d6"><b>Out &amp; About</b><span class="hi">बाहर की हिंदी</span><span>Shopkeeper, barber, friends, auto driver + everyday phrasebook</span></a>
   <a href="#talk"><b>Talk to heroes</b><span class="hi">बात करो</span><span>Call Alexander, Hanuman, Arjuna… and your family</span></a>
   <a href="#quiz"><b>Quiz Show</b><span class="hi">क्विज़ शो</span><span>Heroes, myths and the world — say answers for double points</span></a>
   <a href="#quests"><b>Daily quests</b><span class="hi">आज के काम</span><span>Finish 3 to open the treasure chest</span></a>
@@ -267,6 +268,23 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
   <a href="#hoard"><b>Word hoard</b><span class="hi">ख़ज़ाना</span><span>Every Hindi word you have won</span></a>
   <a href="#shop"><b>Dragon shop</b><span class="hi">दुकान</span><span>Colours and hats for your dragon</span></a>
  </div></div></section>
+
+<style>
+#city{background:linear-gradient(#fff3d6,#ffe6c2)}
+.pbcat{margin:14px 0 4px}.pbcat>b{font-size:17px}.pbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pbc{border:0;cursor:pointer;background:#fff;border-radius:14px;padding:6px 12px;text-align:left;line-height:1.2;box-shadow:0 3px 0 #f0d6a8;min-height:48px}
+.pbc .hi{display:block;font-size:19px;font-weight:800}.pbc span:last-child{font-size:12px;color:var(--muted)}
+.pbc.sel{box-shadow:0 3px 0 var(--blueD),0 0 0 3px var(--blue) inset}.pbc.ok{background:#e7ffd6}.pbc.ok .hi::after{content:" ✓";color:var(--grassD)}
+.pbnow{position:sticky;top:96px;z-index:5;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 #f0d6a8;margin-top:10px}
+</style>
+<section class="band" id="city"><div class="wrap">
+  <h2>Out &amp; About · बाहर की हिंदी</h2><p class="lead">Practise the Hindi you need with real people: the shopkeeper, the barber, friends, the auto driver. Practise here, then say it for real — that earns the biggest reward in the game.</p>
+  <div class="talkgrid" id="cityGrid"></div>
+  <h3 style="font-size:26px;margin:28px 0 2px">Everyday phrasebook · रोज़ की हिंदी</h3><p class="en" id="pbCount"></p>
+  <div class="pbnow"><div id="pbNow"><span class="en">Tap any phrase to hear it, then say it to tick it off.</span></div>
+   <div class="speakrow" id="pbSay" hidden style="margin-top:6px"><button class="minimic" type="button" id="pbMic" aria-label="Say it"><svg><use href="#g-mic"/></svg></button><span class="heard" id="pbHeard" style="text-align:left">Tap the mic and say it</span></div></div>
+  <div id="pbList"></div>
+</div></section>
 
 <style>
 #talk{background:#e6f6ff}
@@ -1018,7 +1036,7 @@ async function vPut(k,b){const d=await idb();await new Promise(r=>{const tx=d.tr
 async function vGet(k){const d=await idb();return new Promise(r=>{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
 idb().then(d=>{const q=d.transaction('v').objectStore('v').getAllKeys();q.onsuccess=()=>{VKEYS=new Set(q.result);drawFam()}}).catch(()=>{});
 let famAudio=new Audio();
-async function famSay(fid,l,onend){if(VKEYS.has(vk(fid,l[0]))){try{const b=await vGet(vk(fid,l[0]));if(b){famAudio.src=URL.createObjectURL(b);famAudio.onended=()=>onend&&onend();await famAudio.play();return}}catch(e){}}speak(l[0],onend,l[1],(FAM.find(x=>x.id===fid)||{}).voice)}
+async function famSay(fid,l,onend){if(VKEYS.has(vk(fid,l[0]))){try{const b=await vGet(vk(fid,l[0]));if(b){famAudio.src=URL.createObjectURL(b);famAudio.onended=()=>onend&&onend();await famAudio.play();return}}catch(e){}}speak(l[0],onend,l[1],(FAM.find(x=>x.id===fid)||CITY.find(x=>x.id===fid)||{}).voice)}
 function drawFam(){$('famGrid').innerHTML=FAM.map(f=>{const n=f.scenes.reduce((a,s,i)=>a+((S.famDone||{})[f.id+i]?1:0),0);const rec=f.scenes.some(s=>s.lines.some(([l])=>VKEYS.has(vk(f.id,l[0]))));
   return `<button class="tcard" data-f="${f.id}"><svg viewBox="0 0 100 100">${f.av}</svg><b>${f.name}</b><span class="hi">${f.hi}</span><small>${f.scenes.map(s=>s.t.split(' · ')[0]).join(' · ')}</small><span class="done">${n}/${f.scenes.length} scenes${rec?' · real voice':''}</span></button>`}).join('');
   $('vrWho').innerHTML=FAM.map(f=>`<button class="btn ${f.id===vrWho?'on':''}" type="button" data-v="${f.id}">${f.name}</button>`).join('');drawVR()}
@@ -1031,14 +1049,14 @@ function openFam(f,si){const sc=f.scenes[si];CH={fam:f,sc,si,step:0,tries:0,repl
   drawLangBtns();$('chatMic').onclick=()=>listen($('chatMic'),$('chatHeard'),famHeard);
   $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){logSaid(v,true);famHeard([v]);i.value=''}};
   if(!micOK){$('chatType').hidden=false;$('chatHeard').hidden=true}famStep()}
-function famLine(l){const d=msg(l),id=CH.fam.id;d.querySelector('.say').onclick=()=>famSay(id,l);famSay(id,l)}
+function famLine(l){l=Lx(l);const d=msg(l),id=CH.fam.id;d.querySelector('.say').onclick=()=>famSay(id,l);famSay(id,l)}
 function famStep(){const{fam,sc,step}=CH;if(step>=sc.lines.length){famLine(sc.end);
     S.famDone=S.famDone||{};S.famDone[fam.id+CH.si]=true;addXP(20);addGems(4,$('msgs'));sfx.win();burst();gameDone();save();
-    const d=document.createElement('div');d.className='m win';d.innerHTML=`<span class="hi">Now say it to the REAL ${esc(fam.name)}!</span><span class="hi" style="font-size:26px;color:var(--grassD)">${esc(sc.real[0])}</span><span class="rom">${esc(sc.real[1])}</span><span class="en">${esc(sc.real[2])}</span><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="realHear">Hear it</button><button class="btn g" type="button" id="realOk">${esc(fam.name)} heard it! (+big reward)</button></div>`;
+    const d=document.createElement('div');d.className='m win';d.innerHTML=`<span class="hi">Now say it to ${fam.realWho?esc(fam.realWho)+' — for real!':'the REAL '+esc(fam.name)+'!'}</span>${fam.realWho?'<span class="en">Next time you\'re at the shop, the barber or the park. Whoever is with you taps the green button.</span>':''}<span class="hi" style="font-size:26px;color:var(--grassD)">${esc(sc.real[0])}</span><span class="rom">${esc(sc.real[1])}</span><span class="en">${esc(sc.real[2])}</span><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" type="button" id="realHear">Hear it</button><button class="btn g" type="button" id="realOk">${fam.realWho?'I said it for real!':esc(fam.name)+' heard it!'} (+big reward)</button></div>`;
     $('msgs').append(d);$('msgs').scrollTop=1e6;setHints([]);$('realHear').onclick=()=>speak(sc.real[0],null,sc.real[1]);
-    $('realOk').onclick=()=>{$('realOk').disabled=true;rollDay();S.q.talk+=3;addTalk(4);win($('realOk'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;pop('REAL HINDI!','You spoke to '+fam.name+'! +gems','gold');touchStreak();save();drawQuests()};drawFam();return}
-  CH.tries=0;const[l,h]=sc.lines[step];famLine(l);setHints(h)}
-function famHeard(alts){if(!alts||!alts.length)return;msg(alts[0],true);const[l,h]=CH.sc.lines[CH.step];const s=bestScore(alts,h.flatMap(x=>[x[0],x[1]]));CH.tries++;
+    $('realOk').onclick=()=>{$('realOk').disabled=true;rollDay();S.q.talk+=3;addTalk(4);win($('realOk'),25,8,{say:true});thunder();S.realN=(S.realN||0)+1;if(fam.realWho){S.cityReal=S.cityReal||{};S.cityReal[fam.id]=(S.cityReal[fam.id]||0)+1}pop('REAL HINDI!','You spoke to '+(fam.realWho||fam.name)+'! +gems','gold');touchStreak();save();drawQuests();drawCity()};drawFam();drawCity();return}
+  CH.tries=0;const[l,h]=sc.lines[step];famLine(l);setHints(h.map(Lx))}
+function famHeard(alts){if(!alts||!alts.length)return;msg(alts[0],true);const[l,h]=CH.sc.lines[CH.step];const s=bestScore(alts,h.map(Lx).flatMap(x=>[x[0],x[1]]));CH.tries++;
   if(s>=.45||CH.tries>=2||alts[0].trim().split(/\s+/).length>=3){reward($('chatMic'),s<.45);const ack=pick([['अच्छा!','Achchha!','Okay!'],['वाह!','Waah!','Wow!'],['ठीक है!','Theek hai!','Alright!'],['बहुत अच्छे!','Bahut achchhe!','Very good!']]);
     setTimeout(()=>{famLine(ack);CH.step++;setTimeout(famStep,1600)},400)}
   else{miss();famLine(['फिर से बोलो?','Phir se bolo?','Say it again?'])}}
@@ -1054,6 +1072,87 @@ $('vrLines').addEventListener('click',async e=>{const lines=$('vrLines')._lines;
     const type=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'audio/webm';const mr=new MediaRecorder(st,{mimeType:type});const ch=[];mr.ondataavailable=x=>ch.push(x.data);
     mr.onstop=async()=>{st.getTracks().forEach(x=>x.stop());vrRec=null;r.classList.remove('on');wakeAudio();await vPut(vk(vrWho,l[0]),new Blob(ch,{type}));toast('Saved! The game will use your voice.');drawFam()};
     mr.start();vrRec=mr;r.classList.add('on');toast('Recording… say the line, then tap again');setTimeout(()=>{if(vrRec===mr)mr.stop()},15000)}});
+
+/* ---------- Real-life Hindi: bazaar characters ---------- */
+const P=(skin,hat,shirt,extra='')=>`<circle cx="50" cy="56" r="27" fill="${skin}"/>${hat}<circle cx="41" cy="56" r="3.5" fill="#333"/><circle cx="59" cy="56" r="3.5" fill="#333"/><path d="M42 68q8 6 16 0" stroke="#6b2a1e" stroke-width="3" fill="none" stroke-linecap="round"/>${extra}`;
+const CITY=[
+ {id:'dukaan',name:'Shopkeeper',hi:'दुकानदार',col:'#ff9600',voice:{g:'m',pitch:.85},realWho:'a real shopkeeper',
+  av:P('#c98e5a','<path d="M24 48q2-24 26-24t26 24q-8-10-26-10T24 48z" fill="#1d1d1d"/>','','<path d="M38 64q12 4 24 0" stroke="#1d1d1d" stroke-width="4" fill="none"/>'),
+  scenes:[{t:'Buying snacks · दुकान पर',lines:[[['हाँ बेटा, क्या चाहिए?','Haan beta, kya chaahiye?','Yes, what do you need?'],[['भैया, एक चिप्स का पैकेट दीजिए।','Bhaiya, ek chips ka packet dijiye.','Brother, one packet of chips please.'],['भैया, एक चॉकलेट दीजिए।','Bhaiya, ek chocolate dijiye.','One chocolate please.']]],
+    [['और कुछ?','Aur kuchh?','Anything else?'],[['एक पानी की बोतल भी।','Ek paani ki bottle bhi.','A bottle of water too.'],['बस, इतना ही।','Bas, itna hi.','That\'s all.']]],
+    [['पचास रुपये हुए।','Pachaas rupaye hue.','That\'s fifty rupees.'],[['यह लीजिए।','Yeh lijiye.','Here you go.'],['कितने हुए? फिर से बोलिए।','Kitne hue? Phir se boliye.','How much? Say again please.']]],
+    [['यह लो, बाक़ी पैसे।','Yeh lo, baaki paise.','Here\'s your change.'],[['धन्यवाद, भैया!','Dhanyavaad, bhaiya!','Thank you, brother!'],['शुक्रिया!','Shukriya!','Thanks!']]]],
+   end:['फिर आना!','Phir aana!','Come again!'],real:['भैया, यह कितने का है?','Bhaiya, yeh kitne ka hai?','Brother, how much is this?']},
+   {t:'School supplies · स्टेशनरी',lines:[[['बोलो, क्या दूँ?','Bolo, kya doon?','Tell me, what shall I give you?'],[['मुझे एक कॉपी और एक पेन चाहिए।','Mujhe ek copy aur ek pen chaahiye.','I need a notebook and a pen.'],['मुझे एक रबर चाहिए।','Mujhe ek rubber chaahiye.','I need an eraser.']]],
+    [['नीला पेन या काला?','Neela pen ya kaala?','Blue pen or black?'],[['नीला, प्लीज़।','Neela, please.','Blue, please.'],['काला, प्लीज़।','Kaala, please.','Black, please.']]],
+    [['और कुछ चाहिए?','Aur kuchh chaahiye?','Need anything else?'],[['नहीं, बस। कितने हुए?','Nahin, bas. Kitne hue?','No, that\'s all. How much?']]]],
+   end:['साठ रुपये। पढ़ाई अच्छे से करना!','Saath rupaye. Padhaai achchhe se karna!','Sixty rupees. Study well!'],real:['मुझे एक पेन चाहिए।','Mujhe ek pen chaahiye.','I need a pen.']}]},
+ {id:'naai',name:'Barber',hi:'नाई भैया',col:'#1cb0f6',voice:{g:'m',pitch:.95},realWho:'the barber',
+  av:P('#b9814f','<path d="M26 46q4-22 24-22t24 22q-8-8-24-8T26 46z" fill="#333"/>','','<path d="M70 70l14-14M76 74l14-14" stroke="#9aa7b0" stroke-width="4"/>'),
+  scenes:[{t:'Haircut · बाल कटवाना',lines:[[['आओ बेटा, बैठो। बाल कैसे काटने हैं?','Aao beta, baitho. Baal kaise kaatne hain?','Come, sit. How should I cut your hair?'],[['छोटे कर दीजिए।','Chhote kar dijiye.','Make them short.'],['बस थोड़ा सा काटिए।','Bas thoda sa kaatiye.','Just cut a little.']]],
+    [['पीछे से भी छोटे करूँ?','Peechhe se bhi chhote karoon?','Shorter at the back too?'],[['हाँ, पीछे से छोटे।','Haan, peechhe se chhote.','Yes, short at the back.'],['नहीं, पीछे मत काटिए।','Nahin, peechhe mat kaatiye.','No, don\'t cut the back.']]],
+    [['पानी डालूँ?','Paani daaloon?','Shall I spray water?'],[['हाँ, डाल दीजिए।','Haan, daal dijiye.','Yes, please.'],['नहीं, ठंडा है!','Nahin, thanda hai!','No, it\'s cold!']]],
+    [['देखो शीशे में। ठीक है?','Dekho sheeshe mein. Theek hai?','Look in the mirror. Okay?'],[['बहुत अच्छा है, धन्यवाद!','Bahut achchha hai, dhanyavaad!','Very nice, thank you!'],['थोड़ा और छोटा कीजिए।','Thoda aur chhota kijiye.','A bit shorter please.']]]],
+   end:['एकदम हीरो लग रहे हो!','Ekdam hero lag rahe ho!','You look like a hero!'],real:['भैया, बाल छोटे कर दीजिए।','Bhaiya, baal chhote kar dijiye.','Brother, please cut my hair short.']}]},
+ {id:'dost',name:'Friend Rohan',hi:'दोस्त रोहन',col:'#58cc02',voice:{g:'m',pitch:1.3,rate:1},realWho:'a friend',
+  av:P('#e0ac69','<path d="M28 46l6-16 8 10 8-14 8 14 8-10 6 16q-10-8-22-8t-22 8z" fill="#3a2a1a"/>',''),
+  scenes:[{t:'At the park · पार्क में',lines:[[['अरे! क्या कर रहा है?','Arre! Kya kar raha hai?','Hey! What are you doing?'],[['कुछ नहीं, बोर हो रहा हूँ।','Kuchh nahin, bore ho raha hoon.','Nothing, I\'m bored.'],['बस घूम रहा हूँ।','Bas ghoom raha hoon.','Just hanging around.']]],
+    [['चल, खेलते हैं!','Chal, khelte hain!','Come, let\'s play!'],[['हाँ, चल!','Haan, chal!','Yes, let\'s go!'],['रुक, पाँच मिनट।','Ruk, paanch minute.','Wait, five minutes.']]],
+    [['क्या खेलें?','Kya khelein?','What shall we play?'],[['फ़ुटबॉल खेलते हैं।','Football khelte hain.','Let\'s play football.'],['पकड़म-पकड़ाई!','Pakdam-pakdaai!','Tag!'],['वीडियो गेम!','Video game!','Video games!']]],
+    [['मज़ा आया! कल फिर मिलें?','Mazaa aaya! Kal phir milein?','That was fun! Meet again tomorrow?'],[['हाँ, कल मिलते हैं!','Haan, kal milte hain!','Yes, see you tomorrow!'],['पक्का! बाय!','Pakka! Bye!','Sure! Bye!']]]],
+   end:['बाय, यार!','Bye, yaar!','Bye, buddy!'],real:['चल, खेलते हैं!','Chal, khelte hain!','Come on, let\'s play!']},
+   {t:'New kid · नया दोस्त',lines:[[['हाय! तुम्हारा नाम क्या है?','Hi! Tumhaara naam kya hai?','Hi! What\'s your name?'],[['मेरा नाम {name} है।','Mera naam {name} hai.','My name is {name}.']]],
+    [['तुम किस क्लास में हो?','Tum kis class mein ho?','Which class are you in?'],[['मैं छठी क्लास में हूँ।','Main chhathi class mein hoon.','I\'m in sixth class.'],['मैं पाँचवीं में हूँ।','Main paanchvin mein hoon.','I\'m in fifth.']]],
+    [['तुम्हें क्या पसंद है?','Tumhe kya pasand hai?','What do you like?'],[['मुझे ड्रैगन और इतिहास पसंद है।','Mujhe dragon aur itihaas pasand hai.','I like dragons and history.'],['मुझे फ़ुटबॉल पसंद है।','Mujhe football pasand hai.','I like football.']]],
+    [['दोस्त बनोगे?','Dost banoge?','Will you be my friend?'],[['हाँ, ज़रूर!','Haan, zaroor!','Yes, of course!']]]],
+   end:['बढ़िया! हम अब दोस्त हैं!','Badhiya! Hum ab dost hain!','Great! We\'re friends now!'],real:['तुम्हारा नाम क्या है?','Tumhaara naam kya hai?','What\'s your name?']}]},
+ {id:'auto',name:'Auto driver',hi:'ऑटो वाले भैया',col:'#ffc800',voice:{g:'m',pitch:.8},realWho:'the auto driver',
+  av:P('#b9814f','<path d="M24 46q4-22 26-22t26 22z" fill="#e8e0c8"/>','','<path d="M36 64q14 6 28 0" stroke="#333" stroke-width="4" fill="none"/>'),
+  scenes:[{t:'Auto ride · ऑटो',lines:[[['कहाँ जाना है?','Kahaan jaana hai?','Where do you want to go?'],[['भैया, मॉल जाना है।','Bhaiya, mall jaana hai.','Brother, I want to go to the mall.'],['भैया, मेट्रो स्टेशन जाना है।','Bhaiya, metro station jaana hai.','To the metro station.']]],
+    [['सौ रुपये लगेंगे।','Sau rupaye lagenge.','It\'ll be a hundred rupees.'],[['बहुत ज़्यादा है! अस्सी रुपये?','Bahut zyaada hai! Assi rupaye?','That\'s too much! Eighty?'],['मीटर से चलिए।','Meter se chaliye.','Please go by the meter.']]],
+    [['ठीक है, बैठो।','Theek hai, baitho.','Okay, sit.'],[['धीरे चलाइए, प्लीज़।','Dheere chalaaiye, please.','Please drive slowly.'],['चलिए!','Chaliye!','Let\'s go!']]],
+    [['आ गया मॉल।','Aa gaya mall.','Here\'s the mall.'],[['भैया, यहाँ रोक दीजिए।','Bhaiya, yahaan rok dijiye.','Brother, stop here please.'],['थोड़ा आगे रोकिए।','Thoda aage rokiye.','Stop a little ahead.']]]],
+   end:['ठीक है, ध्यान से उतरना!','Theek hai, dhyaan se utarna!','Okay, get down carefully!'],real:['भैया, यहाँ रोक दीजिए।','Bhaiya, yahaan rok dijiye.','Brother, please stop here.']}]},
+ {id:'waiter',name:'Waiter',hi:'वेटर भैया',col:'#ff4b4b',voice:{g:'m',pitch:1},realWho:'the waiter',
+  av:P('#c98e5a','<path d="M26 46q4-22 24-22t24 22q-8-8-24-8T26 46z" fill="#222"/>','','<path d="M40 84l10 6 10-6" stroke="#111" stroke-width="5" fill="none"/>'),
+  scenes:[{t:'Ordering food · खाना मँगाना',lines:[[['नमस्ते! क्या लाऊँ?','Namaste! Kya laaoon?','Hello! What shall I bring?'],[['एक मसाला डोसा और एक लस्सी।','Ek masaala dosa aur ek lassi.','A masala dosa and a lassi.'],['एक पनीर बटर मसाला और रोटी।','Ek paneer butter masaala aur roti.','Paneer butter masala and roti.']]],
+    [['तीखा या कम तीखा?','Teekha ya kam teekha?','Spicy or less spicy?'],[['कम तीखा, प्लीज़।','Kam teekha, please.','Less spicy, please.'],['तीखा!','Teekha!','Spicy!']]],
+    [['पानी लाऊँ?','Paani laaoon?','Shall I bring water?'],[['हाँ, एक ठंडा पानी।','Haan, ek thanda paani.','Yes, a cold water.'],['नहीं, धन्यवाद।','Nahin, dhanyavaad.','No, thanks.']]],
+    [['खाना कैसा था?','Khaana kaisa tha?','How was the food?'],[['बहुत स्वादिष्ट था! बिल लाइए।','Bahut swaadisht tha! Bill laaiye.','Very tasty! Bring the bill please.']]]],
+   end:['धन्यवाद! फिर आइए!','Dhanyavaad! Phir aaiye!','Thank you! Come again!'],real:['एक पानी लाइए, प्लीज़।','Ek paani laaiye, please.','Please bring a water.']}]},
+ {id:'sabzi',name:'Fruit seller',hi:'फलवाली आंटी',col:'#a560e8',voice:{g:'f',pitch:1.05},realWho:'the fruit seller',
+  av:P('#b9814f','<path d="M20 56q0-36 30-36t30 36q-6-22-30-22T20 56z" fill="#e2445c"/>','','<circle cx="78" cy="80" r="8" fill="#ffc800"/><circle cx="68" cy="84" r="7" fill="#ff4b4b"/>'),
+  scenes:[{t:'Buying mangoes · आम ख़रीदना',lines:[[['आओ बेटा, ताज़े फल!','Aao beta, taaze phal!','Come, fresh fruit!'],[['आंटी, आम कितने के हैं?','Aunty, aam kitne ke hain?','Aunty, how much are the mangoes?'],['आंटी, केले कितने के हैं?','Aunty, kele kitne ke hain?','How much are the bananas?']]],
+    [['सौ रुपये किलो।','Sau rupaye kilo.','A hundred rupees a kilo.'],[['थोड़ा कम कीजिए ना!','Thoda kam kijiye na!','Please make it a bit less!'],['ठीक है, एक किलो दीजिए।','Theek hai, ek kilo dijiye.','Okay, one kilo please.']]],
+    [['चलो, नब्बे दे दो। मीठे वाले दूँ?','Chalo, nabbe de do. Meethe waale doon?','Okay, give ninety. Shall I give sweet ones?'],[['हाँ, मीठे वाले दीजिए।','Haan, meethe waale dijiye.','Yes, the sweet ones please.']]],
+    [['और कुछ?','Aur kuchh?','Anything else?'],[['एक दर्जन केले भी।','Ek darjan kele bhi.','A dozen bananas too.'],['नहीं, बस। धन्यवाद!','Nahin, bas. Dhanyavaad!','No, that\'s all. Thanks!']]]],
+   end:['जीते रहो, बेटा!','Jeete raho, beta!','Bless you, child!'],real:['आंटी, आम कितने के हैं?','Aunty, aam kitne ke hain?','Aunty, how much are the mangoes?']}]},
+ {id:'raasta',name:'Asking the way',hi:'रास्ता पूछना',col:'#2f9e5a',voice:{g:'m',pitch:.75,rate:.85},realWho:'someone',
+  av:P('#c98e5a','<path d="M24 50q2-28 26-28t26 28z" fill="#3a5a8a"/><rect x="22" y="44" width="56" height="8" rx="4" fill="#2a4a7a"/>',''),
+  scenes:[{t:'Lost in the city · रास्ता भूल गए',lines:[[['क्या हुआ बेटा? परेशान लग रहे हो।','Kya hua beta? Pareshaan lag rahe ho.','What happened? You look worried.'],[['अंकल, मुझे रास्ता नहीं पता।','Uncle, mujhe raasta nahin pata.','Uncle, I don\'t know the way.'],['अंकल, मैं खो गया हूँ।','Uncle, main kho gaya hoon.','Uncle, I\'m lost.']]],
+    [['कहाँ जाना है?','Kahaan jaana hai?','Where do you need to go?'],[['मुझे मेट्रो स्टेशन जाना है।','Mujhe metro station jaana hai.','I need to go to the metro station.'],['यहाँ पास में बाथरूम कहाँ है?','Yahaan paas mein bathroom kahaan hai?','Where\'s a bathroom nearby?']]],
+    [['सीधे जाओ, फिर बाएँ मुड़ना।','Seedhe jaao, phir baayein mudna.','Go straight, then turn left.'],[['सीधे, फिर बाएँ। धन्यवाद, अंकल!','Seedhe, phir baayein. Dhanyavaad, uncle!','Straight, then left. Thank you, uncle!'],['फिर से बताइए, प्लीज़।','Phir se bataaiye, please.','Please tell me again.']]]],
+   end:['ध्यान से जाना!','Dhyaan se jaana!','Go carefully!'],real:['माफ़ कीजिए, ... कहाँ है?','Maaf kijiye, ... kahaan hai?','Excuse me, where is …?']}]}];
+for(const f of CITY){reg(f.hi,f.name);for(const s of f.scenes){reg(s.end[0],s.end[1]);reg(s.real[0],s.real[1]);for(const[l,h]of s.lines){reg(l[0],l[1]);for(const x of h)reg(x[0],x[1])}}}
+function drawCity(){$('cityGrid').innerHTML=CITY.map(f=>{const n=f.scenes.reduce((a,s,i)=>a+((S.famDone||{})[f.id+i]?1:0),0),rl=(S.cityReal||{})[f.id]||0;
+  return `<button class="tcard" data-c="${f.id}"><svg viewBox="0 0 100 100">${f.av}</svg><b>${f.name}</b><span class="hi">${f.hi}</span><small>${f.scenes.map(s=>esc(s.t.split(' · ')[0])).join(' · ')}</small><span class="done">${n}/${f.scenes.length} practised${rl?' · ★ '+rl+' real':''}</span></button>`}).join('')}
+$('cityGrid').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ac();const f=CITY.find(x=>x.id===b.dataset.c);const done=S.famDone||{};let si=f.scenes.findIndex((s,i)=>!done[f.id+i]);if(si<0)si=Math.floor(Math.random()*f.scenes.length);openFam(f,si)});
+/* ---------- everyday phrasebook ---------- */
+const PB=[['Hello & polite',[['नमस्ते!','Namaste!','Hello!'],['आप कैसे हैं?','Aap kaise hain?','How are you? (polite)'],['मैं ठीक हूँ।','Main theek hoon.','I\'m fine.'],['धन्यवाद!','Dhanyavaad!','Thank you!'],['माफ़ कीजिए।','Maaf kijiye.','Excuse me / Sorry.'],['प्लीज़ / कृपया','Please / Kripya','Please'],['कोई बात नहीं।','Koi baat nahin.','No problem.'],['फिर मिलेंगे!','Phir milenge!','See you again!']]],
+ ['When you don\'t understand',[['धीरे बोलिए, प्लीज़।','Dheere boliye, please.','Please speak slowly.'],['फिर से बोलिए।','Phir se boliye.','Say it again.'],['मुझे समझ नहीं आया।','Mujhe samajh nahin aaya.','I didn\'t understand.'],['हिंदी में … क्या कहते हैं?','Hindi mein … kya kehte hain?','What is … called in Hindi?'],['मैं थोड़ी हिंदी बोलता हूँ।','Main thodi Hindi bolta hoon.','I speak a little Hindi.']]],
+ ['Shopping & money',[['यह कितने का है?','Yeh kitne ka hai?','How much is this?'],['मुझे यह चाहिए।','Mujhe yeh chaahiye.','I want this.'],['थोड़ा कम कीजिए।','Thoda kam kijiye.','Make it a bit less.'],['बहुत महँगा है!','Bahut mahanga hai!','It\'s very expensive!'],['बाक़ी पैसे दीजिए।','Baaki paise dijiye.','Give me the change.'],['बस, इतना ही।','Bas, itna hi.','That\'s all.']]],
+ ['Asking',[['… कहाँ है?','… kahaan hai?','Where is …?'],['बाथरूम कहाँ है?','Bathroom kahaan hai?','Where is the bathroom?'],['क्या मैं … ले सकता हूँ?','Kya main … le sakta hoon?','May I take …?'],['कितना समय लगेगा?','Kitna samay lagega?','How long will it take?'],['क्या टाइम हुआ है?','Kya time hua hai?','What time is it?']]],
+ ['With friends',[['चल, खेलते हैं!','Chal, khelte hain!','Let\'s play!'],['मेरी बारी!','Meri baari!','My turn!'],['बहुत मज़ा आया!','Bahut mazaa aaya!','That was so fun!'],['रुक, आ रहा हूँ!','Ruk, aa raha hoon!','Wait, I\'m coming!'],['कल मिलते हैं।','Kal milte hain.','See you tomorrow.'],['कोई नहीं, यार।','Koi nahin, yaar.','Never mind, buddy.']]],
+ ['Feelings & needs',[['मुझे भूख लगी है।','Mujhe bhookh lagi hai.','I\'m hungry.'],['मुझे प्यास लगी है।','Mujhe pyaas lagi hai.','I\'m thirsty.'],['मैं थक गया हूँ।','Main thak gaya hoon.','I\'m tired.'],['मुझे अच्छा नहीं लग रहा।','Mujhe achchha nahin lag raha.','I don\'t feel well.'],['मैं बहुत ख़ुश हूँ!','Main bahut khush hoon!','I\'m very happy!']]],
+ ['Help & safety',[['मदद कीजिए!','Madad kijiye!','Please help!'],['मैं खो गया हूँ।','Main kho gaya hoon.','I am lost.'],['मेरे पापा का नंबर यह है।','Mere Papa ka number yeh hai.','This is my dad\'s number.'],['मुझे घर जाना है।','Mujhe ghar jaana hai.','I need to go home.']]]];
+for(const[,ps]of PB)for(const x of ps)reg(x[0],x[1]);
+let pbSel=null;
+function drawPB(){$('pbList').innerHTML=PB.map(([cat,ps],ci)=>`<div class="pbcat"><b>${esc(cat)}</b><div class="pbrow">${ps.map((x,i)=>{const k=ci+'.'+i,ok=(S.pbDone||{})[k];return `<button class="pbc ${pbSel===k?'sel':''} ${ok?'ok':''}" type="button" data-k="${k}"><span class="hi">${esc(x[0])}</span><span>${esc(x[1])} · ${esc(x[2])}</span></button>`}).join('')}</div></div>`).join('');
+  const n=Object.keys(S.pbDone||{}).length,tot=PB.reduce((a,[,p])=>a+p.length,0);$('pbCount').textContent=`${n} of ${tot} phrases said out loud`}
+$('pbList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ac();pbSel=b.dataset.k;const[ci,i]=pbSel.split('.').map(Number),x=PB[ci][1][i];speak(x[0],null,x[1]);
+  $('pbNow').innerHTML=`<span class="hi" style="font-size:28px;font-weight:800">${esc(x[0])}</span> <span class="rom">${esc(x[1])}</span> <span class="en">${esc(x[2])}</span>`;$('pbSay').hidden=false;drawPB()});
+$('pbMic').onclick=()=>{if(!pbSel)return;const[ci,i]=pbSel.split('.').map(Number),x=PB[ci][1][i];listen($('pbMic'),$('pbHeard'),alts=>{if(!alts||!alts.length)return;
+  if(bestScore(alts,[x[0].replace(/…/g,''),x[1].replace(/…/g,'')])>=.45){S.pbDone=S.pbDone||{};const fresh=!S.pbDone[pbSel];S.pbDone[pbSel]=dayKey();if(fresh)win($('pbMic'),5,1,{say:true});else{sfx.good();addXP(1)}addTalk(2);save();drawPB()}else{miss();$('pbHeard').textContent+=' — tap the phrase to hear it, then try again'}})};
 
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
@@ -1246,7 +1345,7 @@ $('gwClue').onclick=()=>{const c=gwDeck[gwI%gwDeck.length];if(gwN<c[3].length-1)
 $('gwGot').onclick=()=>{const c=gwDeck[gwI%gwDeck.length];const stars=3-gwN;gwTeam+=stars;rollDay();S.q.talk+=2;win($('gwGot'),4*stars,1);pop(c[0]+'!',c[2]+' · +'+stars+' team stars');speak(c[0]+'!',null,c[1]);gwI++;gwN=0;setTimeout(drawGW,1600);save();drawQuests()};
 $('gwShow').onclick=()=>{const c=gwDeck[gwI%gwDeck.length];pop(c[0],c[1]+' · '+c[2]);speak(c[0],null,c[1]);gwI++;gwN=0;setTimeout(drawGW,1600)};
 /* home missions (real people) */
-const HM=[['आज खाने में क्या है?','Aaj khaane mein kya hai?','Ask at dinner: what is for dinner?'],['मुझे भूख लगी है।','Mujhe bhookh lagi hai.','Tell Mummy: I am hungry.'],['शुभ रात्रि!','Shubh raatri!','Say good night in Hindi.'],['आप कैसे हैं?','Aap kaise hain?','Ask someone: how are you?'],['धन्यवाद!','Dhanyavaad!','Thank someone in Hindi.'],['मुझे पानी चाहिए।','Mujhe paani chaahiye.','Ask for water.'],['एक, दो, तीन… दस!','Ek, do, teen… das!','Count to ten for Papa.'],['हनुमान उड़ सकते थे।','Hanuman ud sakte the.','Tell someone one fact about Hanuman.'],['आज मैंने एक नया शब्द सीखा।','Aaj maine ek naya shabd seekha.','Tell Mummy you learned a new word — and say it.'],['चलो, बाहर खेलते हैं!','Chalo, baahar khelte hain!','Invite someone to play outside.'],['मेरा ड्रैगन आग उगलता है!','Mera dragon aag ugalta hai!','Tell someone about your dragon.']];
+const HM=[['भैया, यह कितने का है?','Bhaiya, yeh kitne ka hai?','At a shop: ask the price of something.'],['धन्यवाद, भैया!','Dhanyavaad, bhaiya!','Thank a shopkeeper, guard or driver in Hindi.'],['चल, खेलते हैं!','Chal, khelte hain!','Invite a friend to play — in Hindi.'],['तुम्हारा नाम क्या है?','Tumhaara naam kya hai?','Ask a new kid their name.'],['एक पानी दीजिए, प्लीज़।','Ek paani dijiye, please.','At a restaurant: ask for water.'],['नमस्ते, अंकल! आप कैसे हैं?','Namaste, uncle! Aap kaise hain?','Greet a neighbour or watchman in Hindi.'],['आज खाने में क्या है?','Aaj khaane mein kya hai?','Ask at dinner: what is for dinner?'],['मुझे भूख लगी है।','Mujhe bhookh lagi hai.','Tell Mummy: I am hungry.'],['शुभ रात्रि!','Shubh raatri!','Say good night in Hindi.'],['आप कैसे हैं?','Aap kaise hain?','Ask someone: how are you?'],['धन्यवाद!','Dhanyavaad!','Thank someone in Hindi.'],['मुझे पानी चाहिए।','Mujhe paani chaahiye.','Ask for water.'],['एक, दो, तीन… दस!','Ek, do, teen… das!','Count to ten for Papa.'],['हनुमान उड़ सकते थे।','Hanuman ud sakte the.','Tell someone one fact about Hanuman.'],['आज मैंने एक नया शब्द सीखा।','Aaj maine ek naya shabd seekha.','Tell Mummy you learned a new word — and say it.'],['चलो, बाहर खेलते हैं!','Chalo, baahar khelte hain!','Invite someone to play outside.'],['मेरा ड्रैगन आग उगलता है!','Mera dragon aag ugalta hai!','Tell someone about your dragon.']];
 function todayHM(){const d=dayKey();let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const idx=[];while(idx.length<4){h=(h*1103515245+12345)>>>0;const i=h%HM.length;if(!idx.includes(i))idx.push(i)}return idx}
 function drawHM(){rollDay();S.q.hm=S.q.hm||[];$('hm').innerHTML=todayHM().map(i=>{const m=HM[i],done=S.q.hm.includes(i);return `<div class="hmi ${done?'done':''}"><div><span class="en">${esc(m[2])}</span><span class="hi">${esc(m[0])}</span><span class="rom">${esc(m[1])}</span></div><div class="row"><button class="btn" type="button" data-hear="${i}">Hear</button><button class="btn g" type="button" data-hm="${i}" ${done?'disabled':''}>${done?'Done!':'I heard it!'}</button></div></div>`}).join('')}
 $('hm').addEventListener('click',e=>{const h=e.target.closest('[data-hear]'),b=e.target.closest('[data-hm]');if(h){const m=HM[+h.dataset.hear];speak(m[0],null,m[1])}
@@ -1375,6 +1474,10 @@ const S1=[
  {t:'The River Jhelum',hi:'झेलम नदी',bg:'linear-gradient(#7fc4e8,#bfe6f5 55%,#4a9a6a)',steps:[
   {k:'narr',p:'narr',l:['हम झेलम नदी पहुँचे। पानी बहुत तेज़ था।','Hum Jhelum nadi pahunche. Paani bahut tez tha.','We reached the Jhelum river. The water was very fast.']},
   {k:'narr',p:'agni',l:['{name}, मैं थक गया हूँ… मुझे भूख लगी है!','{name}, main thak gaya hoon… mujhe bhookh lagi hai!','{name}, I\'m tired… I\'m hungry!']},
+  {k:'narr',p:'shep',l:['नदी के पास एक बाज़ार है। वहाँ मछली मिलेगी!','Nadi ke paas ek baazaar hai. Wahaan machhli milegi!','There\'s a market by the river. You\'ll find fish there!']},
+  {k:'say',p:'rider',l:['मछली वाले से दाम पूछो!','Machhli waale se daam poochho!','Ask the fish seller the price!'],h:[['भैया, यह मछली कितने की है?','Bhaiya, yeh machhli kitne ki hai?','Brother, how much is this fish?']],keys:['कितने','kitne','कितना','kitna','मछली','machhli','machli']},
+  {k:'narr',p:'guard',l:['दो सिक्के। ड्रैगन के लिए… एक सिक्का!','Do sikke. Dragon ke liye… ek sikka!','Two coins. For a dragon… one coin!']},
+  {k:'say',p:'rider',l:['उसे धन्यवाद बोलो!','Use dhanyavaad bolo!','Thank him!'],h:[['धन्यवाद, भैया!','Dhanyavaad, bhaiya!','Thank you, brother!']],keys:['धन्यवाद','dhanyavaad','dhanyawad','शुक्रिया','shukriya','thank']},
   {k:'say',p:'rider',l:['उसे खाना दो! बोलो: मछली खाओ!','Use khaana do! Bolo: Machhli khao!','Feed him! Say: Eat a fish!'],h:[['मछली खाओ, {dragon}!','Machhli khao, {dragon}!','Eat a fish, {dragon}!']],keys:['मछली','machli','machhli','खाओ','khao']},
   {k:'narr',p:'narr',l:['नदी पार करते हुए, {dragon} का पंख एक चट्टान से टकरा गया!','Nadi paar karte hue, {dragon} ka pankh ek chattaan se takra gaya!','Crossing the river, {dragon}\'s wing hit a rock!']},
   {k:'fam',who:'mama',role:'the Healer',l:['मम्मा, मेरे ड्रैगन को चोट लगी है। मदद करो!','Mama, mere dragon ko chot lagi hai. Madad karo!','Mama, my dragon is hurt. Please help!'],why:'Only Mama the Healer knows the healing magic. Go to her and say in Hindi:',btn:'Mama healed the dragon!'},
@@ -1468,7 +1571,7 @@ function drawJourney(){drawCampScene();const st=chState();const nodes=S1.map((c,
    `<b>YOUR MISSION</b><p>Find the stolen dragon egg, help King Porus, and bring everyone home through the time portal before it closes. Every Hindi word you speak makes ${esc(S.dragon)} stronger.</p>`;
   const talkDays=Object.values((S.stats&&S.stats.talk)||{}).filter(v=>v>=180).length,arm=(S.ch.armour||[]).length;
   const G=[['Finish Season 1: Alexander\'s Era',done,S1.length],[`Grow ${S.dragon} into a dragon you can ride`,Math.min(S.xpTotal,900),900],['Collect all 7 relic cards',S.ch.relics.length,7],
-   ['Speak 3 minutes of Hindi on 5 different days',talkDays,5],['Say 10 Hindi lines to real family',S.realN||0,10],['Unlock 3 suits of armour',arm,3],['Become a Dragon Rider (300 XP)',Math.min(S.xpTotal,300),300]];
+   ['Speak 3 minutes of Hindi on 5 different days',talkDays,5],['Say 10 Hindi lines to real people',S.realN||0,10],['Speak Hindi outside home: shop, barber, friend… (5 times)',Object.values(S.cityReal||{}).reduce((a,b)=>a+b,0),5],['Say 30 everyday phrases from the phrasebook',Object.keys(S.pbDone||{}).length,30],['Unlock 3 suits of armour',arm,3],['Become a Dragon Rider (300 XP)',Math.min(S.xpTotal,300),300]];
   $('goals').innerHTML=G.map(([n,v,m])=>`<div class="goal ${v>=m?'ok':''}"><b>${esc(n)}</b><span>${Math.min(v,m)}/${m}</span><div class="gb"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join('')}
 $('journey').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;if(j==='s2'){toast('Season 2 opens after the Season 1 finale!');return}const i=+j,st=chState();
   if(S.ch.done[i]){ac();openChapter(i)}else if(i===st.i&&st.ready){ac();openChapter(i)}else toast(i===st.i?'This chapter unlocks tomorrow morning!':'Finish the earlier chapters first — one a day!')};
@@ -1613,7 +1716,7 @@ CHRON_READY=true;
 if(IS_TEST){S.ch.unlockAll=true;save()}
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
