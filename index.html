@@ -54,7 +54,7 @@ h2{font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 4p
 html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <header class="top">
-  <div class="wrap"><div class="brand" id="brand">Dragon Quest</div>
+  <div class="wrap"><a class="homebtn" id="homeBtn" href="#home" hidden>🏠 Home</a><a class="homebtn" id="campBtn" href="#camp" hidden style="background:#58cc02;box-shadow:0 4px 0 #46a302">‹ Games</a><div class="brand" id="brand">Dragon Quest</div>
     <button class="pill" id="pWho" type="button" style="border:0;cursor:pointer;color:var(--ink)" title="Switch player"><span id="sWho">Player</span></button>
     <div class="pill f" id="pStreak" title="Day streak"><svg><use href="#g-fire"/></svg><span id="sStreak">0</span></div>
     <div class="pill gm" id="pGems" title="Gems"><svg><use href="#g-gem"/></svg><span id="sGems">0</span></div>
@@ -183,6 +183,41 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .armr svg{width:70px;height:82px}
 .armr small{font-size:12px;color:var(--muted)}
 </style>
+<style>
+body.app>section:not(.cur){display:none!important}
+body.app .nav{display:none}
+body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!important}
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:#7c4dff;color:#fff;font-weight:800;font-size:18px;text-decoration:none;border-radius:16px;padding:0 16px;min-height:48px;box-shadow:0 4px 0 #5631c9;margin-right:8px;flex:none}
+.homebtn[hidden]{display:none}
+#home{background:linear-gradient(#e7f7ff,#fff9ef);min-height:calc(100vh - 70px)}
+.hhello{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.hhello svg{width:84px;height:84px;flex:none}.hhello h2{margin:0;font-size:32px}.hhello span{color:var(--muted);font-size:17px}
+.hgo{display:flex;align-items:center;gap:16px;width:100%;border:0;cursor:pointer;text-align:left;border-radius:28px;padding:20px 22px;background:linear-gradient(135deg,#ff9600,#ffc800);color:#3a2200;box-shadow:0 7px 0 #c46d00;margin-bottom:22px}
+.hgo .em{font-size:64px;line-height:1}.hgo b{display:block;font-size:28px}.hgo small{display:block;font-size:17px;font-weight:600;opacity:.85}
+.hgo .arr{margin-left:auto;font-size:44px;font-weight:900}
+.htiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.htiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.htile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--ink);border-radius:26px;padding:18px 10px;min-height:170px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);position:relative}
+.htile .em{font-size:58px;line-height:1.1}.htile b{font-size:21px}.htile span{font-size:14px;color:#4b5563}
+.htile .badge{position:absolute;top:10px;right:10px;background:#ff4b4b;color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:3px 8px}
+.hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.hfoot a{color:var(--muted);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.hq{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 16px;font-weight:800;color:var(--ink)!important;box-shadow:0 4px 0 var(--line)}
+.cgh{grid-column:1/-1;margin:10px 0 0;font-size:20px}
+</style>
+<section class="band" id="home"><div class="wrap">
+  <div class="hhello"><svg viewBox="0 0 100 100" id="hDragon"></svg><div><h2 id="hHi">नमस्ते!</h2><span id="hSub"></span></div></div>
+  <button class="hgo" type="button" id="hGo"><span class="em">🐉</span><span><b id="hGoT">Today's adventure</b><small id="hGoS"></small></span><span class="arr">›</span></button>
+  <div class="htiles">
+    <a class="htile" href="#spells" style="background:#efe6ff"><span class="em">🪄</span><b>Spell Forge</b><span>Make your own sentences</span></a>
+    <a class="htile" href="#season" style="background:#e3dcff"><span class="em" id="hSsEm">🏆</span><b>Season</b><span>Boss · Chhotu · Family</span><span class="badge" id="hSsBadge" hidden></span></a>
+    <a class="htile" href="#city" style="background:#fff3d6"><span class="em">🛒</span><b>Out &amp; About</b><span>Shop, barber, friends</span></a>
+    <a class="htile" href="#camp" style="background:#dff7e6"><span class="em">🎮</span><b>Games</b><span>Train, quiz, heroes</span></a>
+    <a class="htile" href="#league" style="background:#dbeeff"><span class="em">🥇</span><b>League</b><span id="hLg">This week's race</span></a>
+    <a class="htile" href="#chron" style="background:#ffe3e3"><span class="em">🗺️</span><b>My Journey</b><span>Map, rider, armour</span></a>
+  </div>
+  <div class="hfoot"><a class="hq" href="#quests" id="hQ">📜 Today's quests</a><a href="#setup">⚙️ Grown-ups</a></div>
+</div></section>
 <section id="chron" aria-label="Dragon Chronicles">
   <div class="chron">
     <button class="riderbox" id="riderBox" type="button" aria-label="Change your rider"></button>
@@ -294,16 +329,18 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 </style>
 <section class="band" id="camp"><div class="wrap"><h2>Camp games</h2><p class="lead">Between chapters, practise at camp. Every Hindi word you speak here makes your dragon stronger for the next battle.</p>
  <div class="campg">
-  <a href="#spells" style="background:#efe6ff"><b>Spell Forge ✨</b><span class="hi">वाक्य जादू</span><span>Build your own Hindi sentences — longer sentence, bigger magic</span></a>
-  <a href="#city" style="background:#fff3d6"><b>Out &amp; About</b><span class="hi">बाहर की हिंदी</span><span>Shopkeeper, barber, friends, auto driver + everyday phrasebook</span></a>
+  <h3 class="cgh">🔥 Practise</h3>
+  <a href="#dragon"><b>Train your dragon</b><span class="hi">ड्रैगन ट्रेनिंग</span><span>Say words, power up for the next chapter</span></a>
   <a href="#talk"><b>Talk to heroes</b><span class="hi">बात करो</span><span>Call Alexander, Hanuman, Arjuna… and your family</span></a>
-  <a href="#quiz"><b>Quiz Show</b><span class="hi">क्विज़ शो</span><span>Heroes, myths and the world — say answers for double points</span></a>
-  <a href="#quests"><b>Daily quests</b><span class="hi">आज के काम</span><span>Finish 3 to open the treasure chest</span></a>
+  <a href="#quiz"><b>Quiz Show</b><span class="hi">क्विज़ शो</span><span>Say answers for double points</span></a>
+  <h3 class="cgh">📜 Stories &amp; world</h3>
   <a href="#portal"><b>Legend scrolls</b><span class="hi">कहानियाँ</span><span>Hanuman, Arjuna, Medusa, Genghis Khan</span></a>
-  <a href="#papa"><b>Family games</b><span class="hi">परिवार</span><span>Guess Who and home missions</span></a>
-  <a href="#postcard"><b>Voice postcards</b><span class="hi">आवाज़ की चिट्ठी</span><span>Send Hindi messages to Ammachi and Appacha</span></a>
   <a href="#explorer"><b>World explorer</b><span class="hi">दुनिया</span><span>Mountains, oceans and empires</span></a>
   <a href="#scroll"><b>Secret scroll</b><span class="hi">गुप्त लिपि</span><span>Crack English words in Hindi letters</span></a>
+  <h3 class="cgh">👨‍👩‍👦 With family</h3>
+  <a href="#papa"><b>Family games</b><span class="hi">परिवार</span><span>Guess Who and home missions</span></a>
+  <a href="#postcard"><b>Voice postcards</b><span class="hi">आवाज़ की चिट्ठी</span><span>Send Hindi messages to Ammachi and Appacha</span></a>
+  <h3 class="cgh">💎 My treasure</h3>
   <a href="#hoard"><b>Word hoard</b><span class="hi">ख़ज़ाना</span><span>Every Hindi word you have won</span></a>
   <a href="#shop"><b>Dragon shop</b><span class="hi">दुकान</span><span>Colours and hats for your dragon</span></a>
  </div></div></section>
@@ -1475,6 +1512,19 @@ function famStart(){const all=[S.kid||'Me','Mama','Dada','Ammachi','Appacha'];le
     $('bHeard').textContent='“'+say+'” — '+dmg+' damage!'+bonus;save();setTimeout(turn,1400)};
   pickScreen()}
 
+/* ---------- one screen at a time ---------- */
+function drawHome(){try{const st=chState();$('hDragon').innerHTML=dragonAv;$('hHi').textContent='नमस्ते, '+(S.kid||'')+'!';
+  $('hSub').textContent=S.dragon+' is waiting for you · '+(S.streak||0)+' day streak 🔥';
+  if(st.i>=S1.length){$('hGoT').textContent='Fight the season boss';$('hGoS').textContent='The story is done — keep your dragon strong';$('hGo').dataset.to='season'}
+  else if(st.ready){const c=S1[st.i];$('hGoT').textContent=(S.ch.at&&S.ch.at.i===st.i?'Continue: ':'Play ')+'Chapter '+(st.i+1);$('hGoS').textContent=c.t;$('hGo').dataset.to='play'}
+  else{$('hGoT').textContent='Train '+S.dragon+' for tomorrow';$('hGoS').textContent='Next chapter unlocks tomorrow morning';$('hGo').dataset.to='dragon'}
+  const wk=famDay();$('hSsBadge').hidden=!wk;$('hSsBadge').textContent='Family battle!';$('hSsEm').textContent=ssNow().def.boss.em}catch(e){}}
+$('hGo').onclick=()=>{ac();const t=$('hGo').dataset.to;if(t==='play'){location.hash='#chron';setTimeout(()=>$('chPlay').click(),60)}else location.hash='#'+t};
+function route(){let id=location.hash.slice(1);const el=id&&document.getElementById(id);if(!el||el.tagName!=='SECTION'||el.parentElement!==document.body)id='home';
+  for(const sec of document.querySelectorAll('body>section'))sec.classList.toggle('cur',sec.id===id);
+  document.body.className=document.body.className.replace(/\bon-\S+/g,'').trim()+' on-'+id;$('homeBtn').hidden=id==='home';$('campBtn').hidden=!['dragon','talk','quiz','portal','explorer','scroll','papa','postcard','hoard','shop','quests'].includes(id);window.scrollTo(0,0);
+  if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron()}
+document.body.classList.add('app');addEventListener('hashchange',route);
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
@@ -1640,7 +1690,7 @@ function drawShop(){$('shopG').innerHTML=SHOP.map(s=>{const own=S.owned.includes
 $('shopG').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.s);
   const own=S.owned.includes(s.id);if(!own||s.k==='shield'){if(S.gems<s.p){sfx.bad();toast('Need '+(s.p-S.gems)+' more gems!');return}S.gems-=s.p;if(s.k==='shield')S.shields++;else S.owned.push(s.id);sfx.win();burst();toast('Bought: '+s.t)}
   if(s.k==='color')S.color=s.id;if(s.k==='hat')S.hat=(own&&S.hat===s.id)?'':s.id;save();applyLook();drawShop();drawTop();
-  if(s.k!=='shield'){$('dragon').scrollIntoView({behavior:'smooth'});setTimeout(()=>mood('happy',1500),500)}});
+  if(s.k!=='shield'){location.hash='#dragon';setTimeout(()=>mood('happy',1500),500)}});
 $('nmDragon').value=S.dragon;$('nmKid').value=S.kid;
 $('nmSave').onclick=()=>{const d=$('nmDragon').value.trim().slice(0,18),k=$('nmKid').value.trim().slice(0,18);if(d)S.dragon=d;if(k)S.kid=k;save();drawTop();drawLeague();drawTalk();toast('Names saved!')};
 
@@ -1897,7 +1947,7 @@ function drawJourney(){drawCampScene();const st=chState();const nodes=S1.map((c,
 $('journey').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;if(j==='s2'){toast('Season 2 opens after the Season 1 finale!');return}const i=+j,st=chState();
   if(S.ch.done[i]){ac();openChapter(i)}else if(i===st.i&&st.ready){ac();openChapter(i)}else toast(i===st.i?'This chapter unlocks tomorrow morning!':'Finish the earlier chapters first — one a day!')};
 $('relicRow').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.ch.relics.find(x=>x[1]===b.dataset.r);if(r){pop(r[0],r[1]+' — '+r[2]);speak(r[0])}};
-$('chPlay').onclick=()=>{ac();const st=chState();if($('chPlay').dataset.train){$('dragon').scrollIntoView({behavior:'smooth'});return}openChapter(st.i>=S1.length?S1.length-1:st.i)};
+$('chPlay').onclick=()=>{ac();const st=chState();if($('chPlay').dataset.train){location.hash='#dragon';return}openChapter(st.i>=S1.length?S1.length-1:st.i)};
 $('riderBox').onclick=()=>openRiderMaker(false);$('armoury').onclick=()=>openArmoury();
 /* record a line and share it on WhatsApp */
 let RS=null;
@@ -2037,7 +2087,7 @@ CHRON_READY=true;
 if(IS_TEST){S.ch.unlockAll=true;save()}
 /* ---------- init ---------- */
 rollWeek();rollDay();applyLook();if(S.prof.color){const c=COLORS.find(x=>x[0]===S.prof.color);if(c&&S.color==='c0')setDragonColor(c)}
-drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawSpBook();drawSeason();SP.x=spPick();SP.step=Math.min((S.sp[SP.x.w]||{}).st||0,3);spRender(false);drawReport();drawChron();drawTop();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
+drawTop();drawTalk();drawQuests();drawMissions();drawLeague();nextEx(true);nextScroll();drawHoard();drawShop();nextDuel();drawDuel();drawMicStatus();drawLangBtns();nextTarget();if(!S.prof.name)showTargetBubble();drawGW();drawHM();drawPC();drawTalkMeter();drawQuiz();drawFam();drawCity();drawPB();drawSpBook();drawSeason();SP.x=spPick();SP.step=Math.min((S.sp[SP.x.w]||{}).st||0,3);spRender(false);drawReport();drawChron();drawTop();route();if(IS_TEST){$('testBar').hidden=false;$('resetTest').onclick=()=>{try{localStorage.removeItem('dq_state_'+CUR)}catch(e){}location.reload()};$('switchP').onclick=()=>{drawWho();$('who').hidden=false}}if(!CUR||!PICKED){drawWho();$('who').hidden=false}else if(!S.rider){setTimeout(()=>openRiderMaker(true),400)}
 if(S.prof.name)bubble(`नमस्ते ${S.prof.name}! मुझे हिंदी में हुक्म दो!`,`Namaste ${S.prof.name}! Mujhe Hindi mein hukm do!`,'Tap the green mic and give me an order in Hindi!');
 if(!micOK){$('mainNote').textContent='Mic not available here: '+micWhy+' You can type instead.';$('mainNote').hidden=false;$('mainType').hidden=false}
 }
