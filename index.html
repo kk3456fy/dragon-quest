@@ -204,10 +204,12 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 .hfoot a{color:var(--muted);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
 .hq{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:8px 16px;font-weight:800;color:var(--ink)!important;box-shadow:0 4px 0 var(--line)}
 .cgh{grid-column:1/-1;margin:10px 0 0;font-size:20px}
+.hwod{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left;border-radius:22px;padding:12px 18px;background:#7c4dff;color:#fff;box-shadow:0 5px 0 #5631c9;margin:-8px 0 20px;font-size:17px}.hwod .hi{font-size:28px;font-weight:800}.hwod b{font-size:19px}.hwod.done{background:#58cc02;box-shadow:0 5px 0 #46a302}
 </style>
 <section class="band" id="home"><div class="wrap">
   <div class="hhello"><svg viewBox="0 0 100 100" id="hDragon"></svg><div><h2 id="hHi">नमस्ते!</h2><span id="hSub"></span></div></div>
   <button class="hgo" type="button" id="hGo"><span class="em">🐉</span><span><b id="hGoT">Today's adventure</b><small id="hGoS"></small></span><span class="arr">›</span></button>
+  <button class="hwod" type="button" id="hWod" hidden></button>
   <div class="htiles">
     <a class="htile" href="#spells" style="background:#efe6ff"><span class="em">🪄</span><b>Spell Forge</b><span>Make your own sentences</span></a>
     <a class="htile" href="#season" style="background:#e3dcff"><span class="em" id="hSsEm">🏆</span><b>Season</b><span>Boss · Chhotu · Family</span><span class="badge" id="hSsBadge" hidden></span></a>
@@ -389,7 +391,7 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 <section class="band" id="spells"><div class="wrap">
   <h2>Spell Forge · वाक्य जादू</h2>
   <p class="lead">Every Hindi sentence you build is a spell. Longer sentence = bigger magic: ✨ spark, 🔥 fireball, ⚡ thunder. The best ones go into your own Spellbook.</p>
-  <div class="sptabs" id="spTabs"><button type="button" data-m="word" class="on">🪄 Word Spells</button><button type="button" data-m="slot">🎰 Silly Slots</button></div>
+  <div class="sptabs" id="spTabs"><button type="button" data-m="word" class="on">🪄 Word Spells</button><button type="button" data-m="mine">⭐ My Words</button><button type="button" data-m="slot">🎰 Silly Slots</button></div>
   <div class="spstage" id="spStage"></div>
   <div class="spcard">
     <div id="spBody"></div>
@@ -559,7 +561,7 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 </style>
 <section class="band" id="hoard"><div class="wrap">
   <h2>Dragon's Hoard</h2><p class="lead">Dragons collect treasure. You collect words. Stories and chats add gold coins — tap one to hear it.</p>
-  <div class="row" style="margin-bottom:12px"><b id="hoardN">0 words</b></div>
+  <div class="row" style="margin-bottom:12px"><b id="hoardN">0 words</b></div><div id="hoardAct" style="margin-bottom:12px"><span class="en">Tap a word to hear it — then turn it into a spell!</span></div>
   <div class="hoard" id="hoardG"></div>
 </div></section>
 
@@ -1339,12 +1341,19 @@ function spFx(level){const st=$('spStage'),E=level===3?['⚡','🔥','✨','💥
   if(level===3){st.classList.add('mega');setTimeout(()=>st.classList.remove('mega'),1100)}}
 function spPick(){const now=Date.now();const ws=SPW.slice().sort((a,b)=>{const A=S.sp[a.w]||{},B=S.sp[b.w]||{};return (A.n||0)-(B.n||0)||((A.t||0)-(B.t||0))+Math.random()*4e5-2e5});
   return pick(ws.slice(0,6))}
-function spNewWord(spinIt){const x=spPick();SP.x=x;const m=S.sp[x.w]||{};SP.step=Math.min(m.st||0,3);SP.tries=0;SP.last='';SP.lastN=0;SP.tiles=[];
+const STARTERS=[['मेरा ड्रैगन …','Mera dragon …','My dragon …'],['मुझे …','Mujhe …','I (like/want) …'],['आज मैंने …','Aaj maine …','Today I …'],['मैं …','Main …','I …'],['क्या तुम …?','Kya tum …?','Do you …?'],['मेरे पापा …','Mere papa …','My papa …']];
+const stemOf=w=>w.length>2?w.replace(/[ािीुूेैोौंँ]$/,''):w;
+function spMine(){const seen=new Set(),out=[];for(const h of S.hoard||[]){if(seen.has(h[0]))continue;seen.add(h[0]);const m=SPW.find(x=>x.w===h[0]);out.push(m||{w:h[0],rom:h[1],en:h[2],em:'⭐',custom:true})}
+  for(const w of SPW)if(!seen.has(w.w)&&S.sp[w.w]&&S.sp[w.w].st>=1){seen.add(w.w);out.push(w)}return out}
+function spEntry(w){return SPW.find(x=>x.w===w)||spMine().find(x=>x.w===w)}
+function spPickMine(){const all=spMine().filter(x=>!SP.x||x.w!==SP.x.w);if(!all.length)return null;all.sort((a,b)=>(((S.sp[a.w]||{}).n||0)-((S.sp[b.w]||{}).n||0))||Math.random()-.5);return pick(all.slice(0,5))}
+function spOpenWord(w){const x=spEntry(w);if(!x)return;SP.mode='mine';for(const b of $('spTabs').children)b.classList.toggle('on',b.dataset.m==='mine');SP.x=x;const m=S.sp[x.w]||{};SP.step=x.custom?3:Math.min(m.st||0,3);SP.tries=0;SP.last='';SP.lastN=0;SP.tiles=[];location.hash='#spells';setTimeout(()=>spRender(true),80)}
+function spNewWord(spinIt){if(SP.mode==='mine'){const y=spPickMine();if(!y){SP.x=null;return spRender(true)}SP.x=y;const m=S.sp[y.w]||{};SP.step=y.custom?3:Math.min(m.st||0,3);SP.tries=0;SP.last='';SP.lastN=0;SP.tiles=[];return spRender(true)}const x=spPick();SP.x=x;const m=S.sp[x.w]||{};SP.step=Math.min(m.st||0,3);SP.tries=0;SP.last='';SP.lastN=0;SP.tiles=[];
   if(spinIt&&!reduce){let k=0;const iv=setInterval(()=>{spStage('',[pick(SPW).em],'Spinning a word…','');sfx.tap&&sfx.tap();if(++k>9){clearInterval(iv);spRender(true)}},90)}else spRender(true)}
 function spSayCard(l,lab){return `<div class="spsay"><div class="lab">${lab||'SAY THIS'}</div><span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span> <span class="en">· ${esc(l[2])}</span></div>`}
 function spRender(fresh){const b=$('spBody'),B=$('spBtns');$('spHeard').textContent='Tap the mic and say your sentence';
   if(SP.mode==='slot')return slRender(fresh);
-  const x=SP.x;if(!x)return spNewWord(false);
+  const x=SP.x;if(!x&&SP.mode==='mine'){b.innerHTML='<p style="font-size:19px"><b>Your word treasure is empty!</b> Play a story chapter or talk to a hero to win words — then come back and turn them into spells.</p>';B.innerHTML='<a class="btn" href="#chron">🗺️ Go to the adventure</a>';spStage('⭐',['🐉','❔'],'No words yet','');return}if(!x)return spNewWord(false);
   const dots=STEPN.map((n,i)=>`<i class="${i<SP.step?'ok':i===SP.step?'on':''}"></i>`).join('');
   let h=`<div class="spstep">${dots}<span>Step ${SP.step+1} of 4 · ${STEPN[SP.step]}</span></div><div class="spword"><span class="em">${x.em}</span><div><span class="hi">${esc(x.w)}</span><span class="rom">${esc(x.rom)} · ${esc(x.en)}</span></div></div>`;
   if(SP.step===0){h+=`<p>Listen to the spell, then say it back to power up your dragon.</p>`+spSayCard(x.model);spStage(x.em,['🐉',x.em],'Spell word: '+x.w,x.en);if(fresh)setTimeout(()=>speak(x.model[0],null,x.model[1]),300)}
@@ -1353,6 +1362,7 @@ function spRender(fresh){const b=$('spBody'),B=$('spBtns');$('spHeard').textCont
   else if(SP.step===2){const g=x.g==='f'?1:0,adj=SPADJ.slice().sort(()=>Math.random()-.5).slice(0,4),adv=SPADV.slice().sort(()=>Math.random()-.5).slice(0,2);
     const base=SP.last&&isDev(SP.last)?SP.last:(SP.tiles[0]||fillF(SPF[0],x))[0],ex=fillF(pick(SPF.slice(0,3)),{w:adj[0][g]+' '+x.w,rom:adj[0][2+g]+' '+x.rom,en:adj[0][4]+' '+x.en});reg(ex[0],ex[1]);
     h+=`<p><b>Make it bigger!</b> Say a sentence with <b>${esc(x.w)}</b> and at least one more word. Longer = bigger magic.</p>${SP.last?`<p class="en">Your last spell: “${esc(SP.last)}”</p>`:''}<div class="sptiles">${adj.map(a=>`<button class="sptile chip" type="button" data-say="${esc(a[g])}" data-rom="${esc(a[2+g])}"><span class="hi">${esc(a[g])}</span><span>${esc(a[2+g])} · ${esc(a[4])}</span></button>`).join('')}${adv.map(a=>`<button class="sptile chip" type="button" data-say="${esc(a[0])}" data-rom="${esc(a[1])}"><span class="hi">${esc(a[0])}</span><span>${esc(a[1])} · ${esc(a[2])}</span></button>`).join('')}</div>`+spSayCard(ex,'FOR EXAMPLE');spStage(x.em,['🐉','➕',x.em],'Grow your spell','')}
+  else if(x.custom){h+=`<p><b>A word YOU learned!</b> Make up any sentence with <b>${esc(x.w)}</b> (${esc(x.en)}). 3 words or more — the longer, the bigger the magic.</p><div id="spHint"></div>`;spStage('⭐',['🐉','⭐'],'Your word: '+x.w,x.en)}
   else{h+=`<p><b>Your own spell!</b> Make up ANY sentence with <b>${esc(x.w)}</b> — silly is allowed. 3 words or more.</p><div id="spHint"></div>`;spStage(x.em,['🐉',x.em,'✨'],'Free spell: '+x.w,x.en)}
   b.innerHTML=h;
   B.innerHTML=(SP.step===0?`<button class="btn" type="button" data-a="hear">🔊 Hear it</button>`:'')+(SP.step===3?`<button class="btn" type="button" data-a="hint">💡 Need a starter?</button>`:'')+(SP.step>0&&SP.tries>=2?`<button class="btn" type="button" data-a="easier">🛟 Make it easier</button>`:'')+`<button class="btn" type="button" data-a="new">🎲 New word</button>`}
@@ -1371,16 +1381,16 @@ function drawSpBook(){$('spBookT').textContent=`📖 My Spellbook · ${S.spBook.
   $('spBook').innerHTML=S.spBook.length?S.spBook.map((e,i)=>`<li><span><span class="hi">${esc(e.t)}</span>${e.w?` <small class="en">· ${esc(e.w)}</small>`:''}</span><button class="btn" type="button" data-bk="${i}">🔊</button></li>`).join(''):'<li class="en">Your own sentences will appear here. Make one in Step 4!</li>'}
 $('spBook').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const x=S.spBook[+b.dataset.bk];if(x)speak(x.t)});
 function spCast(alts){const say=alts.slice().sort((a,b)=>spWords(b)-spWords(a))[0]||'',n=spWords(say),H=$('spHeard'),from=$('spMic');rollDay();
-  const done=(lvl,xp,gems,mine)=>{SP.cast++;S.q.talk++;const fresh=mine?spBook(say,SP.mode==='word'?SP.x.w:''):true;spFx(lvl);
+  const done=(lvl,xp,gems,mine)=>{SP.cast++;S.q.talk++;const fresh=mine?spBook(say,SP.mode!=='slot'?SP.x.w:''):true;spFx(lvl);
     win(from,fresh?xp:Math.ceil(xp/2),fresh?gems:0,{say:!mine});if(lvl===3&&!reduce)setTimeout(thunder,200);
     if(mine&&isDev(say))setTimeout(()=>speak('हाँ! '+say),1400);if(mine&&!fresh)toast('You already have that spell — a NEW sentence earns full XP!');
-    addTalk(n);save();drawSpBook();drawQuests()};
+    addTalk(n);if(mine&&SP.mode!=='slot'&&S.wod&&S.wod.d===dayKey()&&!S.wod.done&&SP.x.w===S.wod.w){S.wod.done=1;S.gems+=10;setTimeout(()=>{pop('WORD OF THE DAY!','+10 bonus gems','gold');thunder()},1200)}save();drawSpBook();drawQuests()};
   if(SP.mode==='slot'){
     if(SP.twist){if(n>=3){done(spPower(n),6+n,2,true);SP.twist=false;H.textContent='“'+say+'” — story spell saved to your Spellbook!';setTimeout(()=>slSpin(),2600)}else{H.textContent='Make it a little longer — 3 words or more!';sfx.good()}return}
     const[a,p,d]=SP.sl.map((v,i)=>[SLW,SLP,SLD][i][v]),g=a[4]==='f'?1:0,parts=[[a[0],a[1]],[p[0],p[1]],[d[g],d[2+g]]].filter(k=>has(alts,k,.6)).length;
     if(bestScore(alts,[SP.slS[0],SP.slS[1]])>=.5||parts>=2){done(3,12,2,false);SP.twist=true;slRender('keep');if(SP.cast%3===0)gameDone()}
     else{H.textContent=`My dragon ears heard “${say}” — tap 🔊 Hear it and try again!`;SP.tries++}return}
-  const x=SP.x,hasW=has(alts,[x.w,x.rom,x.en],.6);
+  const x=SP.x,hasW=has(alts,[x.w,x.rom,x.en,stemOf(x.w)],.6);
   if(SP.step===0){if(bestScore(alts,[x.model[0],x.model[1]])>=.5||(hasW&&n>=3)){done(1,5,1,false);spNext()}else spSoft(`Almost! Tap 🔊 Hear it and say the whole spell.`)}
   else if(SP.step===1){const ok=SP.tiles.some(t=>bestScore(alts,[t[0],t[1]])>=.5);if(ok||(hasW&&n>=3)){SP.last=say;SP.lastN=n;done(2,7,1,false);spNext()}else spSoft(hasW?'Nice — now say a whole spell from the cards!':`I didn't hear “${x.w}” — say one of the spells on the cards.`)}
   else if(SP.step===2){if(hasW&&n>Math.max(2,SP.lastN)){SP.last=say;SP.lastN=n;done(spPower(n),8+n,2,true);spNext()}else spSoft(hasW?'Good! Now add one more word — tap a word card for ideas.':`Put “${x.w}” in your spell!`)}
@@ -1396,8 +1406,9 @@ $('spBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
   if(a==='hear'){if(SP.mode==='slot')speak(SP.slS[0],null,SP.slS[1]);else speak(x.model[0],null,x.model[1])}
   else if(a==='new')spNewWord(true);else if(a==='spin')slSpin();else if(a==='notwist'){SP.twist=false;slSpin()}
   else if(a==='easier'){SP.step=Math.max(0,SP.step-1);SP.tries=0;const m=S.sp[x.w];if(m)m.st=SP.step;save();spRender(true)}
+  else if(a==='hint'&&x.custom){$('spHint').innerHTML=`<div class="sptiles">${STARTERS.map(l=>`<button class="sptile chip" type="button" data-say="${esc(l[0].replace(' …',''))}" data-rom="${esc(l[1])}"><span class="hi">${esc(l[0])}</span><span>${esc(l[1])} · ${esc(l[2])}</span></button>`).join('')}</div><p class="en">Start with one of these, then use <b>${esc(x.w)}</b>.</p>`}
   else if(a==='hint'){$('spHint').innerHTML=`<div class="sptiles">${SPF.slice(0,5).map(f=>{const l=fillF(f,x);reg(l[0],l[1]);return `<button class="sptile chip" type="button" data-say="${esc(l[0])}" data-rom="${esc(l[1])}"><span class="hi">${esc(l[0])}</span><span>${esc(l[1])}</span></button>`}).join('')}</div><p class="en">Use one — or change it to make it yours!</p>`}});
-$('spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SP.mode=b.dataset.m;for(const x of $('spTabs').children)x.classList.toggle('on',x===b);SP.twist=false;if(SP.mode==='slot')slSpin();else spRender(true)});
+$('spTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SP.mode=b.dataset.m;for(const x of $('spTabs').children)x.classList.toggle('on',x===b);SP.twist=false;if(SP.mode==='slot')slSpin();else{SP.x=null;spNewWord(false)}});
 SP.sl=[Math.floor(Math.random()*SLW.length),Math.floor(Math.random()*SLP.length),Math.floor(Math.random()*SLD.length)];
 
 /* ---------- Seasons, bosses, Chhotu, family battle ---------- */
@@ -1518,7 +1529,9 @@ function drawHome(){try{const st=chState();$('hDragon').innerHTML=dragonAv;$('hH
   if(st.i>=S1.length){$('hGoT').textContent='Fight the season boss';$('hGoS').textContent='The story is done — keep your dragon strong';$('hGo').dataset.to='season'}
   else if(st.ready){const c=S1[st.i];$('hGoT').textContent=(S.ch.at&&S.ch.at.i===st.i?'Continue: ':'Play ')+'Chapter '+(st.i+1);$('hGoS').textContent=c.t;$('hGo').dataset.to='play'}
   else{$('hGoT').textContent='Train '+S.dragon+' for tomorrow';$('hGoS').textContent='Next chapter unlocks tomorrow morning';$('hGo').dataset.to='dragon'}
+  const mine=spMine();if(mine.length){if(!S.wod||S.wod.d!==dayKey()){const pool=mine.slice().sort((a,b)=>((S.sp[a.w]||{}).n||0)-((S.sp[b.w]||{}).n||0)).slice(0,6);S.wod={d:dayKey(),w:pick(pool).w};save()}const x=spEntry(S.wod.w)||mine[0];$('hWod').hidden=false;$('hWod').classList.toggle('done',!!S.wod.done);$('hWod').innerHTML=`<span style="font-size:34px">⭐</span><span><small>WORD OF THE DAY</small><br><span class="hi">${esc(x.w)}</span> · ${esc(x.rom)} · ${esc(x.en)}</span><b style="margin-left:auto">${S.wod.done?'✅ Done!':'🪄 Make a sentence · +10 💎'}</b>`}else $('hWod').hidden=true;
   const wk=famDay();$('hSsBadge').hidden=!wk;$('hSsBadge').textContent='Family battle!';$('hSsEm').textContent=ssNow().def.boss.em}catch(e){}}
+$('hWod').onclick=()=>{ac();if(S.wod)spOpenWord(S.wod.w)};
 $('hGo').onclick=()=>{ac();const t=$('hGo').dataset.to;if(t==='play'){location.hash='#chron';setTimeout(()=>$('chPlay').click(),60)}else location.hash='#'+t};
 function route(){let id=location.hash.slice(1);const el=id&&document.getElementById(id);if(!el||el.tagName!=='SECTION'||el.parentElement!==document.body)id='home';
   for(const sec of document.querySelectorAll('body>section'))sec.classList.toggle('cur',sec.id===id);
@@ -1677,7 +1690,7 @@ $('scNext').onclick=nextScroll;$('scHear').onclick=()=>speak($('scW').textConten
 /* ---------- hoard ---------- */
 function drawHoard(){$('hoardN').textContent=S.hoard.length+' gold word'+(S.hoard.length==1?'':'s');
   $('hoardG').innerHTML=S.hoard.length?S.hoard.map((w,i)=>`<button type="button" class="coin" data-i="${i}"><span class="hi">${esc(w[0])}</span><span>${esc(w[1])} · ${esc(w[2])}</span></button>`).join(''):'<p class="en">Empty! Finish a story or ask a hero questions to win gold words.</p>'}
-$('hoardG').addEventListener('click',e=>{const b=e.target.closest('.coin');if(b)speak(S.hoard[+b.dataset.i][0])});
+$('hoardG').addEventListener('click',e=>{const b=e.target.closest('.coin');if(!b)return;const w=S.hoard[+b.dataset.i];speak(w[0]);$('hoardAct').innerHTML=`<button class="btn" type="button" id="hoardSpell" style="background:#7c4dff;color:#fff">🪄 Make a sentence with ${esc(w[0])}</button>`;$('hoardSpell').onclick=()=>spOpenWord(w[0])});
 
 /* ---------- shop ---------- */
 const SHOP=[{id:'c0',t:'Jade dragon',p:0,k:'color',v:['#2fb39a','#f4c34f','#1f6f66']},{id:'c1',t:'Ruby dragon',p:40,k:'color',v:['#d6404f','#f4c34f','#8a1f2c']},{id:'c2',t:'Sapphire dragon',p:60,k:'color',v:['#3a6fd8','#a8ecff','#22408a']},{id:'c3',t:'Golden dragon',p:120,k:'color',v:['#e2b23a','#fff1b8','#a07818']},{id:'c4',t:'Shadow dragon',p:150,k:'color',v:['#3a3f4a','#c9a3ff','#1c1f26']},
