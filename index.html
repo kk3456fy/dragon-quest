@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dragon Quest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Dragon Quest">
+<meta name="theme-color" content="#4b2fb0">
 <title>Dragon Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1538,6 +1542,7 @@ function route(){let id=location.hash.slice(1);const el=id&&document.getElementB
   document.body.className=document.body.className.replace(/\bon-\S+/g,'').trim()+' on-'+id;$('homeBtn').hidden=id==='home';$('campBtn').hidden=!['dragon','talk','quiz','portal','explorer','scroll','papa','postcard','hoard','shop','quests'].includes(id);window.scrollTo(0,0);
   if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron()}
 document.body.classList.add('app');addEventListener('hashchange',route);
+if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!sessionStorage.getItem('dq_sa')){sessionStorage.setItem('dq_sa','1');setTimeout(()=>toast('Tip: if the mic does not work here, delete this icon and add it again with “Open as Web App” turned OFF, so it opens in Safari.'),2500)}
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
