@@ -188,6 +188,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 <style>
 body.app>section:not(.cur){display:none!important}
 body.app .nav{display:none}
+@media(max-width:1100px){body.app:not(.on-home) .brand{display:none}}
 body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!important}
 .homebtn{display:inline-flex;align-items:center;gap:6px;background:#7c4dff;color:#fff;font-weight:800;font-size:18px;text-decoration:none;border-radius:16px;padding:0 16px;min-height:48px;box-shadow:0 4px 0 #5631c9;margin-right:8px;flex:none}
 .homebtn[hidden]{display:none}
@@ -893,7 +894,7 @@ const CMDS=[
 ];
 $('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.id}"><span class="hi">${c.hi}</span><span>${c.rom} · ${c.en}</span></button>`).join('');
 const hero=$('dragon');let dT;
-let bT;function mood(cls,ms=2600){hero.className='hero '+cls;clearTimeout(dT);dT=setTimeout(()=>hero.className='hero idle',ms);clearTimeout(bT);bT=setTimeout(()=>{if(hero.className.includes('idle'))showTargetBubble()},ms+3500)}
+let bT;const heroCls=c=>{const cur=hero.classList.contains('cur');hero.className='hero '+c+(cur?' cur':'')};function mood(cls,ms=2600){heroCls(cls);clearTimeout(dT);dT=setTimeout(()=>heroCls('idle'),ms);clearTimeout(bT);bT=setTimeout(()=>{if(hero.className.includes('idle'))showTargetBubble()},ms+3500)}
 function bubble(hi,rom,en){reg(hi,rom);$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
 let TARGET=null;
 function showTargetBubble(){if(TARGET)bubble('बोलो: '+TARGET.hi+'!',`Bolo: "${TARGET.rom}"`,'Say it to make me '+TARGET.en.toLowerCase()+'!')}
@@ -1525,6 +1526,7 @@ function famStart(){const all=[S.kid||'Me','Mama','Dada','Ammachi','Appacha'];le
     $('bHeard').textContent='“'+say+'” — '+dmg+' damage!'+bonus;save();setTimeout(turn,1400)};
   pickScreen()}
 
+$('mainMic').addEventListener('click',()=>{const r=hero.getBoundingClientRect();if(r.top<0)window.scrollTo({top:0,behavior:'smooth'})},true);
 /* ---------- one screen at a time ---------- */
 function drawHome(){try{const st=chState();$('hDragon').innerHTML=dragonAv;$('hHi').textContent='नमस्ते, '+(S.kid||'')+'!';
   $('hSub').textContent=S.dragon+' is waiting for you · '+(S.streak||0)+' day streak 🔥';
