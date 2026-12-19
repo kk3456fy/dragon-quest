@@ -219,9 +219,9 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
     <a class="htile" href="#city" style="background:#fff3d6"><span class="em">🛒</span><b>Out &amp; About</b><span>Shop, barber, friends</span></a>
     <a class="htile" href="#camp" style="background:#dff7e6"><span class="em">🎮</span><b>Games</b><span>Train, quiz, heroes</span></a>
     <a class="htile" href="#league" style="background:#dbeeff"><span class="em">🥇</span><b>League</b><span id="hLg">This week's race</span></a>
-    <a class="htile" href="#chron" style="background:#ffe3e3"><span class="em">🗺️</span><b>My Journey</b><span>Map, rider, armour</span></a>
+    <a class="htile" href="#dex" style="background:#e6e0ff"><span class="em">🐲</span><b>Dragon Nest</b><span id="hDex">Hatch new dragons</span><span class="badge" id="hDexBadge" hidden>New egg!</span></a>
   </div>
-  <div class="hfoot"><a class="hq" href="#quests" id="hQ">📜 Today's quests</a><a href="#setup">⚙️ Grown-ups</a></div>
+  <div class="hfoot"><span><a class="hq" href="#quests" id="hQ">📜 Today's quests</a> <a class="hq" href="#chron">🗺️ My journey</a></span><a href="#setup">⚙️ Grown-ups</a></div>
 </div></section>
 <section id="chron" aria-label="Dragon Chronicles">
   <div class="chron">
@@ -265,6 +265,33 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 .fplayers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fplayers button{border:0;border-radius:16px;padding:8px 14px;font-weight:800;font-size:17px;min-height:48px;background:#f1edff;cursor:pointer}.fplayers button.on{background:#7c4dff;color:#fff}
 .fturn{font-size:22px;font-weight:800;color:#7c4dff;margin:10px 0 0}
 </style>
+<style>
+.hfh{display:none!important}
+.peek{border:0;background:#eef2ff;color:#4b2fb0;font-weight:800;border-radius:14px;padding:0 14px;min-height:44px;cursor:pointer;font-size:15px}
+.mchk{display:flex;flex-direction:column;gap:8px;background:#fff7d1!important;border:2px solid var(--gold)}
+.mchk .btn{text-align:left;white-space:normal}.mchk .btn.g{background:var(--grass);color:#fff}
+.stchk{margin:12px 0;display:flex;flex-direction:column;gap:8px}.stchk b{font-size:18px}.stchk .btn{white-space:normal;text-align:left;min-height:52px}.stchk .btn.g{background:var(--grass);color:#fff}
+#dex{background:linear-gradient(#1b1446,#2d2170);color:#fff;min-height:calc(100vh - 70px)}#dex .lead{color:#d6ccff}
+.dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px}
+.dcard{border:0;border-radius:24px;background:radial-gradient(circle at 50% 35%,var(--dc,#fff),#fff 75%);color:var(--ink);padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 0 #0d0a2b;cursor:pointer;min-height:220px}
+.dcard svg{width:120px;height:120px}.dcard b{font-size:18px}.dcard span{font-size:14px;color:#4b5563}.dcard small{font-size:13px;color:#7c4dff;font-weight:700}
+.dcard.lock{background:#2b2550;color:#8f86c9;cursor:default}.dcard.lock span{color:#8f86c9}
+.dcard.egg{background:radial-gradient(circle,#fff7d1,#fff 70%);outline:4px dashed #ffc800;outline-offset:-8px}.dcard .eggi{font-size:84px;line-height:1.3;animation:wob 2s infinite}
+@keyframes wob{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px auto;max-width:420px}
+.pic{border:0;border-radius:22px;background:#f3efff;box-shadow:0 5px 0 #cdbff0;font-size:70px;min-height:120px;cursor:pointer}
+.pic.ok{background:#d7ffb8;box-shadow:0 5px 0 #58cc02}.pic.no{opacity:.35;animation:spshake .4s}
+.hatchart{width:170px;margin:0 auto}.hatchart svg{width:100%;height:auto}.boss.hatching{animation:wob .5s infinite}
+.gopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.gopts .btn{min-height:60px;font-size:18px;white-space:normal}.gopts .btn.g{background:var(--grass);color:#fff}
+.hhello .buddy{width:64px;height:64px;flex:none}
+.fr{font-size:14px;letter-spacing:1px}
+</style>
+<section class="band" id="dex"><div class="wrap">
+  <h2>Dragon Nest · ड्रैगन घोंसला</h2>
+  <p class="lead">Dragons from India, China, Greece and Mongolia. Each egg hatches only when you learn its Hindi words — listen, pick, and say them. One new egg every day.</p>
+  <b id="dexN"></b>
+  <div class="dexg" id="dexGrid"></div>
+</div></section>
 <section class="band" id="season"><div class="wrap">
   <h2>Season · सीज़न</h2>
   <p class="lead">Every 4 weeks a new story season, a new boss, and a new baby dragon lesson. Points come from speaking Hindi — every spell, chat and answer counts.</p>
@@ -651,6 +678,7 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
   <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button><span class="en" id="vDiag"></span>
     <label>Speed <input type="range" id="vRate" min="0.6" max="1.2" step="0.05"></label><label>Pitch <input type="range" id="vPitch" min="0.7" max="1.4" step="0.05"></label>
     <p class="en" id="vNote"></p></div>
+  <details open><summary>Hindi first</summary><label style="display:flex;gap:10px;align-items:center;font-size:17px"><input type="checkbox" id="showEn" style="width:26px;height:26px"> Always show English and Roman letters (not recommended)</label><p class="en">By default the game hides English until Noahh has listened and answered. He can tap 👁 to peek — peeks are counted below.</p><p id="srsRep"></p></details>
   <details open><summary>Who played, and what they said</summary><div style="overflow-x:auto"><table class="rep" id="repT"></table></div>
     <p style="margin:12px 0 4px"><b>Recent speaking by</b> <select id="repSel"></select></p><ol class="said" id="repLog"></ol>
     <p class="en">"Spoken" = said into the mic. "Typed" = typed instead. Each player picks their own name, so ask Noahh to always choose his.</p></details>
@@ -1004,11 +1032,92 @@ const HEROES=[
   food:[['हम दूध, दही और मांस खाते थे। घोड़ी का दूध भी पीते थे!','Hum doodh, dahi aur maans khaate the. Ghodi ka doodh bhi peete the!','We had milk, yogurt and meat — even mare\'s milk!'],['दही','dahi','yogurt']]})
 ];
 
+/* ---- hero talks v2: more questions, ask-back, friendship ---- */
+const QS2={
+ weapon:{k:['हथियार','hathiyaar','hathiyar','weapon'],ask:['आपका हथियार क्या है?','Aapka hathiyaar kya hai?','What is your weapon?']},
+ family:{k:['परिवार','pariwaar','pariwar','family','माता-पिता','मम्मी'],ask:['आपके परिवार में कौन है?','Aapke pariwaar mein kaun hai?','Who is in your family?']},
+ home:{k:['घर','ghar','rehte','रहते','home'],ask:['आपका घर कैसा था?','Aapka ghar kaisa tha?','What was your home like?']},
+ animal:{k:['जानवर','jaanwar','janwar','animal','pet'],ask:['आपका पसंदीदा जानवर कौन सा है?','Aapka pasandeeda jaanwar kaun sa hai?','What is your favourite animal?']},
+ secret:{k:['राज़','राज','raaz','raz','secret'],ask:['मुझे एक राज़ बताइए!','Mujhe ek raaz bataiye!','Tell me a secret!']},
+ advice:{k:['सलाह','salaah','salah','advice','सीख','seekh'],ask:['मुझे कोई सलाह दीजिए।','Mujhe koi salaah deejiye.','Give me some advice.']},
+ bestday:{k:['सबसे अच्छा दिन','अच्छा दिन','achchha din','accha din','best day'],ask:['आपका सबसे अच्छा दिन कौन सा था?','Aapka sabse achchha din kaun sa tha?','What was your best day?']},
+ hard:{k:['मुश्किल','mushkil','muskil','hard','difficult'],ask:['आपका सबसे मुश्किल काम क्या था?','Aapka sabse mushkil kaam kya tha?','What was the hardest thing you did?']}
+};
+const HX={
+ alex:{weapon:[['मेरा भाला और तलवार — और मेरा बहादुर घोड़ा!','Mera bhaala aur talwaar — aur mera bahaadur ghoda!','My spear and sword — and my brave horse!'],['भाला','bhaala','spear']],
+  family:[['मेरे पिता फ़िलिप राजा थे, और मेरी माँ का नाम ओलंपियास था।','Mere pita Philip raja the, aur meri maa ka naam Olympias tha.','My father Philip was a king, and my mother was Olympias.'],['पिता','pita','father']],
+  home:[['मकदूनिया में ऊँचे पहाड़ और बड़े महल थे।','Makduniya mein oonche pahaad aur bade mahal the.','Macedonia had tall mountains and big palaces.'],['महल','mahal','palace']],
+  animal:[['घोड़ा! मैंने बुसेफ़ेलस को लगभग बारह साल की उम्र में काबू किया — लगभग तुम्हारी उम्र में!','Ghoda! Maine Bucephalus ko lagbhag baarah saal ki umr mein kaabu kiya — lagbhag tumhaari umr mein!','Horses! I tamed Bucephalus at about twelve — about your age!'],['घोड़ा','ghoda','horse']],
+  secret:[['मैं अपने तकिये के नीचे एक कहानियों की किताब रखकर सोता था!','Main apne takiye ke neeche ek kahaaniyon ki kitaab rakhkar sota tha!','I slept with a book of stories under my pillow!'],['तकिया','takiya','pillow']],
+  advice:[['बहादुर बनो, पर दूसरों की बात भी सुनो।','Bahaadur bano, par doosron ki baat bhi suno.','Be brave, but listen to others too.'],['सुनो','suno','listen']],
+  bestday:[['जिस दिन मैंने मिस्र में अलेक्ज़ेंड्रिया शहर बसाया!','Jis din maine Misr mein Alexandria shehar basaaya!','The day I founded the city of Alexandria in Egypt!'],['मिस्र','Misr','Egypt']],
+  hard:[['भारत में मेरी सेना बहुत थक गई थी और घर जाना चाहती थी। मुझे लौटना पड़ा।','Bhaarat mein meri sena bahut thak gayi thi aur ghar jaana chaahti thi. Mujhe lautna pada.','In India my army was very tired and wanted to go home. I had to turn back.'],['लौटना','lautna','to go back']]},
+ hanuman:{weapon:[['मेरी गदा! और मेरे दिल में राम जी का नाम।','Meri gada! Aur mere dil mein Ram ji ka naam.','My mace! And Rama\'s name in my heart.'],['गदा','gada','mace']],
+  family:[['कहानी कहती है — मेरी माँ अंजना हैं और पिता पवन देव, हवा के देवता।','Kahaani kehti hai — meri maa Anjana hain aur pita Pavan dev, hawa ke devta.','The story says my mother is Anjana and my father is Pavan, god of the wind.'],['हवा','hawa','wind']],
+  home:[['किष्किंधा के घने जंगल और बड़ी-बड़ी चट्टानें!','Kishkindha ke ghane jangal aur badi-badi chattaanein!','The thick forests and huge rocks of Kishkindha!'],['जंगल','jangal','forest']],
+  animal:[['मैं ख़ुद एक वानर हूँ! मेरे दोस्त वानर और भालू हैं।','Main khud ek vaanar hoon! Mere dost vaanar aur bhaalu hain.','I am a vanara myself! My friends are vanaras and bears.'],['वानर','vaanar','monkey-hero']],
+  secret:[['बचपन में मैंने सूरज को लाल आम समझा और उसे पकड़ने उड़ गया!','Bachpan mein maine sooraj ko laal aam samjha aur use pakadne ud gaya!','As a baby I thought the sun was a red mango and flew to grab it!'],['सूरज','sooraj','sun']],
+  advice:[['मन लगाकर काम करो, और अपनों की मदद करो।','Man lagaakar kaam karo, aur apnon ki madad karo.','Work with all your heart, and help your people.'],['मदद','madad','help']],
+  bestday:[['जिस दिन मैं लंका में सीता माता से मिला और उन्हें राम जी की अंगूठी दी।','Jis din main Lanka mein Sita Mata se mila aur unhein Ram ji ki angoothi di.','The day I met Sita in Lanka and gave her Rama\'s ring.'],['अंगूठी','angoothi','ring']],
+  hard:[['संजीवनी बूटी ढूँढना! मैं पहचान नहीं पाया, तो पूरा पहाड़ ही उठा लाया!','Sanjeevani booti dhoondhna! Main pehchaan nahin paaya, to poora pahaad hi utha laaya!','Finding the Sanjeevani herb! I couldn\'t tell which one, so I carried the whole mountain!'],['पहाड़','pahaad','mountain']]},
+ arjun:{weapon:[['मेरा धनुष गांडीव — कहानी में वरुण देव ने दिया था।','Mera dhanush Gaandeev — kahaani mein Varun dev ne diya tha.','My bow Gandiva — in the story, Varuna gave it to me.'],['धनुष','dhanush','bow']],
+  family:[['हम पाँच भाई हैं — पाँच पांडव! और हमारी माँ कुंती।','Hum paanch bhai hain — paanch Paandav! Aur hamaari maa Kunti.','We are five brothers — the five Pandavas! And our mother Kunti.'],['भाई','bhai','brother']],
+  home:[['इंद्रप्रस्थ — लोग मानते हैं वह आज की दिल्ली के पास था।','Indraprasth — log maante hain woh aaj ki Dilli ke paas tha.','Indraprastha — people believe it was near today\'s Delhi.'],['राजधानी','raajdhaani','capital']],
+  animal:[['मेरे रथ के झंडे पर हनुमान जी थे!','Mere rath ke jhande par Hanuman ji the!','Hanuman was on the flag of my chariot!'],['झंडा','jhanda','flag']],
+  secret:[['एक साल मैं छिपकर नाच सिखाने वाला बना था — मेरा नाम था बृहन्नला!','Ek saal main chhipkar naach sikhaane waala bana tha — mera naam tha Brihannala!','For a year I hid as a dance teacher — my name was Brihannala!'],['नाच','naach','dance']],
+  advice:[['अपने लक्ष्य पर ध्यान दो, बाक़ी सब भूल जाओ।','Apne lakshya par dhyaan do, baaki sab bhool jaao.','Focus on your goal and forget everything else.'],['ध्यान','dhyaan','focus']],
+  bestday:[['जिस दिन मैंने घूमती मछली की आँख पर निशाना लगाया!','Jis din maine ghoomti machhli ki aankh par nishaana lagaaya!','The day I hit the eye of a spinning fish!'],['निशाना','nishaana','aim']],
+  hard:[['कुरुक्षेत्र में अपने ही परिवार से लड़ना। तब कृष्ण ने मुझे गीता सुनाई।','Kurukshetra mein apne hi pariwaar se ladna. Tab Krishna ne mujhe Gita sunaayi.','Fighting my own family at Kurukshetra. That\'s when Krishna told me the Gita.'],['लड़ना','ladna','to fight']]},
+ perseus:{weapon:[['चमकती ढाल, जादुई चप्पलें और ग़ायब करने वाली टोपी!','Chamakti dhaal, jaadui chappalein aur gaayab karne waali topi!','A shiny shield, magic sandals and a cap of invisibility!'],['ढाल','dhaal','shield']],
+  family:[['मेरी माँ दानाए थीं। मैंने यह सफ़र उन्हें बचाने के लिए किया।','Meri maa Danae thi. Maine yeh safar unhein bachaane ke liye kiya.','My mother was Danae. I made this journey to save her.'],['बचाना','bachaana','to save']],
+  home:[['मैं समुद्र के बीच सेरिफ़ोस नाम के द्वीप पर बड़ा हुआ।','Main samudra ke beech Seriphos naam ke dweep par bada hua.','I grew up on an island called Seriphos in the sea.'],['द्वीप','dweep','island']],
+  animal:[['पेगासस! मेडूसा के बाद एक उड़ने वाला घोड़ा निकला — उसके बड़े सफ़ेद पंख थे!','Pegasus! Medusa ke baad ek udne waala ghoda nikla — uske bade safed pankh the!','Pegasus! After Medusa, a flying horse sprang out — with big white wings!'],['पंख','pankh','wing']],
+  secret:[['मैंने मेडूसा को सीधे कभी नहीं देखा — सिर्फ़ ढाल में उसकी परछाईं!','Maine Medusa ko seedhe kabhi nahin dekha — sirf dhaal mein uski parchhaai!','I never looked at Medusa directly — only her reflection in my shield!'],['परछाईं','parchhaai','reflection']],
+  advice:[['सिर्फ़ ताक़त से नहीं, दिमाग़ से लड़ो।','Sirf taakat se nahin, dimaag se lado.','Fight with your brain, not just strength.'],['दिमाग़','dimaag','brain']],
+  bestday:[['जब मैंने राजकुमारी एंड्रोमेडा को समुद्री राक्षस से बचाया!','Jab maine raajkumaari Andromeda ko samudri raakshas se bachaaya!','When I saved Princess Andromeda from the sea monster!'],['राक्षस','raakshas','monster']],
+  hard:[['मेडूसा की गुफा! अंधेरा और साँप ही साँप!','Medusa ki gufa! Andhera aur saanp hi saanp!','Medusa\'s cave! Darkness and snakes everywhere!'],['अंधेरा','andhera','darkness']]},
+ genghis:{weapon:[['धनुष और तीर — हम दौड़ते घोड़े से भी तीर चला सकते थे!','Dhanush aur teer — hum daudte ghode se bhi teer chala sakte the!','Bow and arrows — we could shoot even from a galloping horse!'],['तीर','teer','arrow']],
+  family:[['मेरी माँ होएलुन ने बहुत मुश्किल समय में हमें पाला।','Meri maa Hoelun ne bahut mushkil samay mein humein paala.','My mother Hoelun raised us in very hard times.'],['माँ','maa','mother']],
+  home:[['मंगोलिया के घास के मैदान में, गोल तंबू में — उसे "गेर" कहते हैं।','Mongolia ke ghaas ke maidaan mein, gol tamboo mein — use "ger" kehte hain.','On the grasslands of Mongolia, in a round tent called a "ger".'],['तंबू','tamboo','tent']],
+  animal:[['घोड़ा! मंगोल बच्चे बहुत छोटी उम्र में घुड़सवारी सीख लेते थे।','Ghoda! Mongol bachche bahut chhoti umr mein ghudsawaari seekh lete the.','Horses! Mongol children learned to ride when they were very small.'],['बच्चे','bachche','children']],
+  secret:[['मेरी क़ब्र कहाँ है — आज तक कोई नहीं जानता!','Meri kabr kahaan hai — aaj tak koi nahin jaanta!','Where my grave is — nobody knows, even today!'],['राज़','raaz','secret']],
+  advice:[['मिलकर रहो! एक तीर आसानी से टूटता है, पर पाँच तीर साथ में नहीं।','Milkar raho! Ek teer aasaani se toot-ta hai, par paanch teer saath mein nahin.','Stick together! One arrow breaks easily, but five together don\'t.'],['साथ','saath','together']],
+  bestday:[['जब सारे क़बीले एक हो गए और मुझे "चंगेज़ ख़ान" नाम मिला।','Jab saare kabeele ek ho gaye aur mujhe "Changez Khan" naam mila.','When all the tribes united and I got the name "Genghis Khan".'],['क़बीला','kabeela','tribe']],
+  hard:[['बचपन में हमें अकेला छोड़ दिया गया। हम जंगली फल और मछली खाकर बचे।','Bachpan mein humein akela chhod diya gaya. Hum jangli phal aur machhli khaakar bache.','As a child we were left alone. We survived on wild fruit and fish.'],['अकेला','akela','alone']]}
+};
+for(const h of HEROES){const x=HX[h.id];if(!x)continue;for(const q in QS2)if(x[q])h.qs.push({id:q,keys:QS2[q].k,ask:QS2[q].ask,a:x[q][0],word:x[q][1]})}
+PRIO.unshift('bestday','secret','advice','weapon','family','animal','hard','home');
+const ASKB=[
+ {id:'food',l:['तुम्हारा पसंदीदा खाना क्या है?','Tumhaara pasandeeda khaana kya hai?','What is your favourite food?'],h:['मेरा पसंदीदा खाना ___ है।','Mera pasandeeda khaana ___ hai.']},
+ {id:'friend',l:['तुम्हारा सबसे अच्छा दोस्त कौन है?','Tumhaara sabse achchha dost kaun hai?','Who is your best friend?'],h:['मेरा सबसे अच्छा दोस्त ___ है।','Mera sabse achchha dost ___ hai.']},
+ {id:'place',l:['तुम कौन सी जगह देखना चाहते हो?','Tum kaun si jagah dekhna chaahte ho?','Which place do you want to see?'],h:['मैं ___ देखना चाहता हूँ।','Main ___ dekhna chaahta hoon.']},
+ {id:'pet',l:['तुम्हें कौन सा जानवर पसंद है?','Tumhein kaun sa jaanwar pasand hai?','Which animal do you like?'],h:['मुझे ___ पसंद है।','Mujhe ___ pasand hai.']},
+ {id:'grow',l:['तुम बड़े होकर क्या बनोगे?','Tum bade hokar kya banoge?','What will you be when you grow up?'],h:['मैं बड़ा होकर ___ बनूँगा।','Main bada hokar ___ banoonga.']},
+ {id:'sport',l:['तुम्हें कौन सा खेल पसंद है?','Tumhein kaun sa khel pasand hai?','Which game do you like?'],h:['मुझे ___ खेलना पसंद है।','Mujhe ___ khelna pasand hai.']},
+ {id:'school',l:['स्कूल में तुम्हारा पसंदीदा विषय क्या है?','School mein tumhaara pasandeeda vishay kya hai?','What is your favourite subject at school?'],h:['मेरा पसंदीदा विषय ___ है।','Mera pasandeeda vishay ___ hai.']}];
+ASKB.forEach(q=>{reg(q.l[0],q.l[1])});
+const HREACT={alex:['वाह! एक दिन हम साथ में घोड़े पर घूमेंगे!','Waah! Ek din hum saath mein ghode par ghoomenge!','Wow! One day we\'ll ride horses together!'],hanuman:['बहुत अच्छे! जय श्री राम!','Bahut achchhe! Jai Shri Ram!','Very good! Jai Shri Ram!'],arjun:['सुंदर जवाब! तुम्हारा निशाना सही है!','Sundar jawaab! Tumhaara nishaana sahi hai!','Lovely answer! Your aim is true!'],perseus:['शानदार! तुम भी एक हीरो हो!','Shaandaar! Tum bhi ek hero ho!','Brilliant! You\'re a hero too!'],genghis:['हा! तुम बहादुर बच्चे हो!','Ha! Tum bahaadur bachche ho!','Ha! You are a brave child!']};
+function hearts(id){const n=(S.fr||{})[id]||0;return Math.min(5,Math.floor(n/3))}
+function frBump(h){S.fr=S.fr||{};const before=hearts(h.id);S.fr[h.id]=(S.fr[h.id]||0)+1;const after=hearts(h.id);
+  if(after>before){setTimeout(()=>{msg([h.hi+' की दोस्ती: '+'❤️'.repeat(after)+'🤍'.repeat(5-after),'Dosti level '+after,after===5?'Best friends! +20 gems':'Friendship grew! +5 gems'],false,'win');addGems(after===5?20:5,$('msgs'));sfx.win()},1800)}}
+function meaningCheck(h,q){if(!HFon())return;const others=h.qs.filter(x=>x!==q);const d=pick(others).a[2],o=shuffle([q.a[2],d]);
+  const card=document.createElement('div');card.className='m mchk';card.innerHTML=`<b>${esc(h.hi)} ने क्या कहा? What did ${esc(h.name)} say?</b>`+o.map(t=>`<button class="btn" type="button" data-ok="${t===q.a[2]?1:0}">${esc(t)}</button>`).join('');
+  card.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(!b||card.dataset.done)return;ac();if(b.dataset.ok==='1'){card.dataset.done=1;b.classList.add('g');sfx.good();addGems(1,b);toast('Sahi! You understood the Hindi! +1 💎');const prev=card.previousElementSibling;const en=prev&&prev.querySelector('.en.hfh');if(en)en.classList.remove('hfh');for(const x of card.querySelectorAll('button'))x.disabled=true}else{b.disabled=true;b.style.opacity=.4;speak(q.a[0])}});
+  $('msgs').append(card);$('msgs').scrollTop=1e6}
+function askBack(h){const done=S.told||{};const left=ASKB.filter(q=>!done[q.id]);const q=left.length?pick(left):pick(ASKB);CH.await=q;
+  say([q.l[0].replace('?',', '+NM()+'?'),q.l[1],q.l[2]]);setHints([[q.h[0],q.h[1],'Fill in the blank your way']])}
+function askBackHeard(alts){const q=CH.await,h=CH.h,say1=alts.slice().sort((a,b)=>spWords(b)-spWords(a))[0]||'';
+  if(spWords(say1)<2){CH.tries=(CH.tries||0)+1;say(['पूरा वाक्य बोलो! जैसे: '+q.h[0],'Poora vaakya bolo! Jaise: '+q.h[1],'Say a whole sentence!']);return}
+  CH.await=null;CH.tries=0;S.told=S.told||{};S.told[q.id]=say1;reward($('chatMic'));frBump(h);save();
+  setTimeout(()=>{say(HREACT[h.id]||['बहुत अच्छे!','Bahut achchhe!','Very good!']);drawHeroHints()},500)}
+function heroGreetExtra(h){const t=S.told||{},k=Object.keys(t).filter(k=>isDev(t[k]));if(!k.length)return;const id=pick(k),v=t[id];
+  setTimeout(()=>say(['मैंने सुना तुमने कहा था: "'+v+'" — बहुत बढ़िया!','Maine suna tumne kaha tha: "'+v+'" — bahut badhiya!','I heard you said: "'+v+'" — great!']),2600)}
+
 function avatar(h){return `<svg viewBox="0 0 100 100" aria-hidden="true">${h.av}</svg>`}
 const dragonAv='<circle cx="50" cy="54" r="34" fill="#2fb39a" stroke="#1b4a42" stroke-width="4"/><path d="M30 26l6 14M70 26l-6 14" stroke="#ffc800" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="42" cy="51" r="4"/><circle cx="64" cy="51" r="4"/><path d="M38 68q12 9 24 0" stroke="#1b4a42" stroke-width="4" fill="none" stroke-linecap="round"/>';
 function drawTalk(){const asked=h=>(S.asked[h.id]||[]).length;
   $('talkGrid').innerHTML=`<button class="tcard big" data-t="dragon"><svg viewBox="0 0 100 100">${dragonAv}</svg><b>Chat with ${esc(S.dragon)}</b><span class="hi">ड्रैगन से बात करो</span><small>Tell your dragon about you — say your favourite colour and watch the magic!</small></button>`+
-  HEROES.map(h=>`<button class="tcard" data-t="${h.id}">${avatar(h)}<b>${esc(h.name)}</b><span class="hi">${h.hi}</span><small>Time Phone call</small><span class="done">${asked(h)}/${h.qs.length} questions asked</span></button>`).join('')}
+  HEROES.map(h=>`<button class="tcard" data-t="${h.id}">${avatar(h)}<b>${esc(h.name)}</b><span class="hi">${h.hi}</span><small>Time Phone call</small><span class="done">${asked(h)}/${h.qs.length} questions asked</span><span class="fr">${'❤️'.repeat(hearts(h.id))}${'🤍'.repeat(5-hearts(h.id))}</span></button>`).join('')}
 $('talkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ac();b.dataset.t==='dragon'?openChat(null):openChat(HEROES.find(h=>h.id===b.dataset.t))});
 
 let CH=null;
@@ -1021,12 +1130,12 @@ function openChat(h){CH={h,step:0,tries:0,replies:0};$('ov').hidden=false;docume
   $('chatMic').onclick=()=>listen($('chatMic'),$('chatHeard'),chatHeard);drawLangBtns();
   $('chatType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){logSaid(v,true);chatHeard([v]);i.value=''}};
   if(!micOK){$('chatType').hidden=false;$('chatHeard').hidden=true}
-  if(h){say([`हैलो! मैं ${h.hi} बोल रहा हूँ। मुझसे कुछ भी पूछो!`,`Hello! Main ${h.rom} bol raha hoon. Mujhse kuchh bhi poochho!`,`Hello! This is ${h.name}. Ask me anything!`]);drawHeroHints()}
+  if(h){say([`हैलो! मैं ${h.hi} बोल रहा हूँ। मुझसे कुछ भी पूछो!`,`Hello! Main ${h.rom} bol raha hoon. Mujhse kuchh bhi poochho!`,`Hello! This is ${h.name}. Ask me anything!`]);drawHeroHints();heroGreetExtra(h)}
   else askStep()}
 function closeChat(){$('ov').hidden=true;document.body.style.overflow='';$('pg').className='page';try{speechSynthesis.cancel()}catch(e){}if(rec)try{rec.abort()}catch(e){}
   const wasHero=CH&&CH.h&&CH.replies>=3;if(CH&&CH.replies){touchStreak();drawTalk();drawQuests()}CH=null;applyLook();if(wasHero)gameDone();maybeRefresh()}
 function msg(l,me,cls){const d=document.createElement('div');d.className='m'+(me?' me':'')+(cls?' '+cls:'');
-  if(me)d.textContent=l;else{d.innerHTML='<span class="hi"></span><span class="rom"></span><span class="en"></span><button class="say" type="button">Hear again</button>';d.querySelector('.hi').textContent=l[0];d.querySelector('.rom').textContent=l[1];d.querySelector('.en').textContent=l[2];d.querySelector('.say').onclick=()=>speak(l[0])}
+  if(me)d.textContent=l;else{d.innerHTML='<span class="hi"></span><span class="rom"></span><span class="en"></span><button class="say" type="button">Hear again</button>';d.querySelector('.hi').textContent=l[0];d.querySelector('.rom').textContent=l[1];d.querySelector('.en').textContent=l[2];d.querySelector('.say').onclick=()=>speak(l[0]);if(HFon()&&!cls&&l[2]){d.querySelector('.en').classList.add('hfh');const pb=document.createElement('button');pb.className='peek';pb.type='button';pb.dataset.peek='.m';pb.textContent='👁 English';d.append(pb)}}
   $('msgs').append(d);$('msgs').scrollTop=1e6;return d}
 function say(l){msg(l);speak(l[0],null,l[1])}
 function setHints(list,onTap){const el=$('hints');el.innerHTML='';for(const x of list){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=x[0];b.querySelector('span').textContent=x[1]+' · '+x[2];b.onclick=()=>{speak(x[0]);onTap&&onTap(x)};el.append(b)}}
@@ -1036,16 +1145,17 @@ function askStep(){const st=DRAGON_CHAT[CH.step];if(!st){const n=NM();say([`आ�
 function reward(from,close){CH.replies++;rollDay();S.q.talk++;win(from,6,CH.replies%2===0?1:0,{half:close});save();drawQuests()}
 function chatHeard(alts,why){if(alts===null){$('chatType').hidden=false;$('chatHeard').hidden=true;$('chatType').querySelector('input').focus();return}if(!alts.length)return;
   msg(alts[0],true);
+  if(CH.h&&CH.await)return askBackHeard(alts);
   if(CH.h)return heroAnswer(alts);
   const st=DRAGON_CHAT[CH.step];const r=st.on(alts);
   if(r){reward($('chatMic'));mood(r[3]);setTimeout(()=>{say(r.slice(0,3));CH.step++;setTimeout(askStep,2600)},500)}
   else{CH.tries++;if(CH.tries>=2){reward($('chatMic'),true);setTimeout(()=>{say(['कोई बात नहीं! अगला सवाल…','Koi baat nahin! Agla sawaal…','No worries! Next question…']);CH.step++;setTimeout(askStep,2000)},400)}
    else{miss();setTimeout(()=>say(['हम्म? फिर से बोलो! नीचे वाले जवाब सुनकर देखो।','Hmm? Phir se bolo! Neeche waale jawaab sunkar dekho.','Hmm? Say it again! Tap an answer below to hear an example.']),400)}}}
-function drawHeroHints(){const h=CH.h,done=S.asked[h.id]||[];setHints(h.qs.filter(q=>!done.includes(q.id)).concat(h.qs.filter(q=>done.includes(q.id))).map(q=>q.ask))}
+function drawHeroHints(){const h=CH.h,done=S.asked[h.id]||[];const fresh=h.qs.filter(q=>!done.includes(q.id));setHints(fresh.slice(0,5).concat(h.qs.filter(q=>done.includes(q.id)).slice(0,fresh.length>=5?1:6-fresh.length)).map(q=>q.ask))}
 function heroAnswer(alts){const h=CH.h;let q=PRIO.map(id=>h.qs.find(x=>x.id===id)).find(q=>has(alts,q.keys,.75));if(!q){let bs=0;for(const x of h.qs){const s=bestScore(alts,x.keys.concat([x.ask[1],x.ask[0]]));if(s>bs){bs=s;q=x}}if(bs<.5)q=null}
   if(!q){miss();setTimeout(()=>say(['हम्म… यह सवाल मुश्किल है! नीचे से कोई सवाल पूछो।','Hmm… yeh sawaal mushkil hai! Neeche se koi sawaal poochho.','Hmm… that\'s a tricky one! Ask one of the questions below.']),400);return}
   reward($('chatMic'));const done=S.asked[h.id]=S.asked[h.id]||[];const fresh=!done.includes(q.id);if(fresh){done.push(q.id);if(q.word&&!S.hoard.some(w=>w[0]===q.word[0])){S.hoard.push(q.word);drawHoard()}}
-  setTimeout(()=>{say(q.a);if(fresh&&q.word)setTimeout(()=>msg(['नया शब्द: '+q.word[0],q.word[1]+' = '+q.word[2],'Gold coin added to your hoard!'],false,'win'),300);
+  frBump(h);setTimeout(()=>{say(q.a);setTimeout(()=>meaningCheck(h,q),400);if(CH&&CH.replies%3===0)setTimeout(()=>{if(CH&&CH.h===h&&!CH.await)askBack(h)},fresh?3800:2600);if(fresh&&q.word)setTimeout(()=>msg(['नया शब्द: '+q.word[0],q.word[1]+' = '+q.word[2],'Gold coin added to your hoard!'],false,'win'),300);
     if(fresh&&done.length===h.qs.length){setTimeout(()=>{msg([h.hi+' के सारे सवाल पूछ लिए!','All questions asked!','+30 XP · +10 gems · Interview master!'],false,'win');addXP(30);addGems(10,$('msgs'));sfx.win();burst()},1500)}
     save();drawHeroHints()},500)}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('.x'))(ST?closeStory():RM?(RM.first||RM.egg?null:closeRM()):CH?closeChat():REF?closeRef():closeMission())});
@@ -1534,15 +1644,86 @@ function drawHome(){try{const st=chState();$('hDragon').innerHTML=dragonAv;$('hH
   else if(st.ready){const c=S1[st.i];$('hGoT').textContent=(S.ch.at&&S.ch.at.i===st.i?'Continue: ':'Play ')+'Chapter '+(st.i+1);$('hGoS').textContent=c.t;$('hGo').dataset.to='play'}
   else{$('hGoT').textContent='Train '+S.dragon+' for tomorrow';$('hGoS').textContent='Next chapter unlocks tomorrow morning';$('hGo').dataset.to='dragon'}
   const mine=spMine();if(mine.length){if(!S.wod||S.wod.d!==dayKey()){const pool=mine.slice().sort((a,b)=>((S.sp[a.w]||{}).n||0)-((S.sp[b.w]||{}).n||0)).slice(0,6);S.wod={d:dayKey(),w:pick(pool).w};save()}const x=spEntry(S.wod.w)||mine[0];$('hWod').hidden=false;$('hWod').classList.toggle('done',!!S.wod.done);$('hWod').innerHTML=`<span style="font-size:34px">⭐</span><span><small>WORD OF THE DAY</small><br><span class="hi">${esc(x.w)}</span> · ${esc(x.rom)} · ${esc(x.en)}</span><b style="margin-left:auto">${S.wod.done?'✅ Done!':'🪄 Make a sentence · +10 💎'}</b>`}else $('hWod').hidden=true;
+  const cd=dexCur();$('hDexBadge').hidden=!(cd&&dexCanStart());$('hDex').textContent=DEX.filter(d=>dexS(d.id).hatched).length+'/'+DEX.length+' dragons';const bd=DEX.find(d=>d.id===S.buddy);const hh=document.querySelector('.hhello');let bu=hh.querySelector('.buddy');if(bd){if(!bu){bu=document.createElement('span');bu.className='buddy';hh.append(bu)}bu.innerHTML=dragonArt(bd.c,bd.b)}
+  if(gateDue()){$('hGoT').textContent='🏰 Open the Dragon Gate';$('hGoS').textContent='3 quick words from memory — then '+$('hGoS').textContent.toLowerCase();$('hGo').dataset.gate='1'}else $('hGo').dataset.gate='';
   const wk=famDay();$('hSsBadge').hidden=!wk;$('hSsBadge').textContent='Family battle!';$('hSsEm').textContent=ssNow().def.boss.em}catch(e){}}
 $('hWod').onclick=()=>{ac();if(S.wod)spOpenWord(S.wod.w)};
-$('hGo').onclick=()=>{ac();const t=$('hGo').dataset.to;if(t==='play'){location.hash='#chron';setTimeout(()=>$('chPlay').click(),60)}else location.hash='#'+t};
+$('hGo').onclick=()=>{ac();const t=$('hGo').dataset.to;if($('hGo').dataset.gate){openGate(()=>{drawHome();$('hGo').click()});return}if(t==='play'){location.hash='#chron';setTimeout(()=>$('chPlay').click(),60)}else location.hash='#'+t};
 function route(){let id=location.hash.slice(1);const el=id&&document.getElementById(id);if(!el||el.tagName!=='SECTION'||el.parentElement!==document.body)id='home';
   for(const sec of document.querySelectorAll('body>section'))sec.classList.toggle('cur',sec.id===id);
   document.body.className=document.body.className.replace(/\bon-\S+/g,'').trim()+' on-'+id;$('homeBtn').hidden=id==='home';$('campBtn').hidden=!['dragon','talk','quiz','portal','explorer','scroll','papa','postcard','hoard','shop','quests'].includes(id);window.scrollTo(0,0);
-  if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron()}
+  if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron();else if(id==='dex')drawDex()}
 document.body.classList.add('app');addEventListener('hashchange',route);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!sessionStorage.getItem('dq_sa')){sessionStorage.setItem('dq_sa','1');setTimeout(()=>toast('Tip: if the mic does not work here, delete this icon and add it again with “Open as Web App” turned OFF, so it opens in Safari.'),2500)}
+/* ---- Hindi-first, Dragon Gate (spaced review), Dragon Nest ---- */
+const HFon=()=>!S.showEn;
+function peekBtn(sel){return `<button class="peek" type="button" data-peek="${sel}">👁 English</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(!b)return;const box=b.closest(b.dataset.peek)||b.parentElement;for(const x of box.querySelectorAll('.hfh'))x.classList.remove('hfh');b.remove();S.peeks=(S.peeks||0)+1;save()});
+/* dragon art */
+function dragonArt(c,badge,locked){const a=locked?'#2b2550':c[0],b=locked?'#3a3368':c[1],s=locked?'#1b1640':'#0f3b33',h=locked?'#3a3368':'#ffc800';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 50L6 30l6 18-8 2 12 10z" fill="${a}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"/><path d="M72 50l22-20-6 18 8 2-12 10z" fill="${a}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 30l-7-18 15 15zM63 30l7-18-15 15z" fill="${h}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="50" cy="50" rx="26" ry="23" fill="${a}" stroke="${s}" stroke-width="3"/><ellipse cx="50" cy="64" rx="19" ry="12" fill="${b}" stroke="${s}" stroke-width="3"/>`+(locked?`<text x="50" y="58" font-size="26" text-anchor="middle" fill="#8f86c9" font-weight="900">?</text>`:`<circle cx="43.5" cy="61" r="2" fill="${s}"/><circle cx="56.5" cy="61" r="2" fill="${s}"/><path d="M42 68q8 6 16 0" fill="none" stroke="${s}" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="41" cy="45" rx="7" ry="8" fill="#fff" stroke="${s}" stroke-width="2"/><ellipse cx="59" cy="45" rx="7" ry="8" fill="#fff" stroke="${s}" stroke-width="2"/><circle cx="42.5" cy="46.5" r="3.5" fill="#1b1446"/><circle cx="57.5" cy="46.5" r="3.5" fill="#1b1446"/><text x="84" y="92" font-size="18" text-anchor="middle">${badge}</text>`)+`</svg>`}
+const DEX=[
+ {id:'makara',n:'Makara',hi:'मकर',land:'India',c:['#2a9df4','#a8dcff'],b:'🌊',lore:'A river creature from Indian temple art. In old stories, the river goddess Ganga rides a makara.',theme:'खाना · Food',words:[['रोटी','roti','🫓','flatbread'],['चावल','chaawal','🍚','rice'],['दाल','daal','🥣','lentils'],['दूध','doodh','🥛','milk'],['केला','kela','🍌','banana'],['सेब','seb','🍎','apple']]},
+ {id:'naga',n:'Naga',hi:'नाग',land:'India',c:['#2fbf6f','#b6f5cf'],b:'🐍',lore:'In Indian legends, the nagas are serpent guardians of the underground city of Patala.',theme:'परिवार · Family',words:[['माँ','maa','👩','mother'],['पापा','papa','👨','father'],['दादी','daadi','👵','grandma'],['दादा','daada','👴','grandpa'],['भाई','bhai','👦','brother'],['बहन','behen','👧','sister']]},
+ {id:'yali',n:'Yali',hi:'याली',land:'Hampi, Karnataka',c:['#e0a020','#ffe7a3'],b:'🦁',lore:'Part lion, part elephant, part horse — yalis are carved on temple pillars at Hampi, not far from Bangalore!',theme:'शरीर · Body',words:[['आँख','aankh','👁️','eye'],['नाक','naak','👃','nose'],['कान','kaan','👂','ear'],['हाथ','haath','✋','hand'],['पैर','pair','🦶','foot'],['मुँह','munh','👄','mouth']]},
+ {id:'long',n:'Long',hi:'लॉन्ग',land:'China',c:['#e23b3b','#ffc2b8'],b:'🏮',lore:'Chinese dragons (long) bring rain and good luck. They have no wings — and fly anyway!',theme:'गिनती · Numbers',words:[['एक','ek','1️⃣','one'],['दो','do','2️⃣','two'],['तीन','teen','3️⃣','three'],['चार','chaar','4️⃣','four'],['पाँच','paanch','5️⃣','five'],['दस','das','🔟','ten']]},
+ {id:'ladon',n:'Ladon',hi:'लेडन',land:'Greece',c:['#8a5cf6','#ddd0ff'],b:'🍏',lore:'In Greek myths, Ladon guarded a tree of golden apples — and Hercules had to get past him!',theme:'रंग · Colours',words:[['लाल','laal','🔴','red'],['नीला','neela','🔵','blue'],['हरा','hara','🟢','green'],['पीला','peela','🟡','yellow'],['काला','kaala','⚫','black'],['सफ़ेद','safed','⚪','white']]},
+ {id:'luu',n:'Luu',hi:'लू',land:'Mongolia',c:['#5b7cfa','#cfd9ff'],b:'⛈️',lore:'In Mongolian stories the luu is a sky dragon linked with thunder — Genghis Khan\'s homeland!',theme:'आसमान · Sky',words:[['सूरज','sooraj','☀️','sun'],['चाँद','chaand','🌙','moon'],['बादल','baadal','☁️','cloud'],['बारिश','baarish','🌧️','rain'],['हवा','hawa','💨','wind'],['तारा','taara','⭐','star']]},
+ {id:'wyvern',n:'Wyvern',hi:'वाइवर्न',land:'Europe',c:['#6b7280','#e5e7eb'],b:'🛡️',lore:'A two-legged dragon painted on the shields of knights in old Europe.',theme:'जानवर · Animals',words:[['कुत्ता','kutta','🐕','dog'],['बिल्ली','billi','🐈','cat'],['घोड़ा','ghoda','🐎','horse'],['हाथी','haathi','🐘','elephant'],['बंदर','bandar','🐒','monkey'],['शेर','sher','🦁','lion']]},
+ {id:'jwala',n:'Jwala',hi:'ज्वाला',land:'Dragon Valley',c:['#ff6a00','#ffd29a'],b:'🔥',lore:'A fire dragon who feels everything — happy, angry, sleepy, all at once!',theme:'भावनाएँ · Feelings',words:[['खुश','khush','😄','happy'],['दुखी','dukhi','😢','sad'],['गुस्सा','gussa','😠','angry'],['डर','dar','😨','scared'],['थका','thaka','😴','tired'],['भूख','bhookh','🍽️','hungry']]}];
+DEX.forEach(d=>d.words.forEach(w=>reg(w[0],w[1])));
+function dexS(id){S.dex=S.dex||{};return S.dex[id]=S.dex[id]||{m:{},hatched:false}}
+function dexCur(){return DEX.find(d=>!dexS(d.id).hatched)}
+function dexCanStart(){return !S.dexHatchDay||S.dexHatchDay!==dayKey()||IS_TEST}
+function dexDone(d){const s=dexS(d.id);return d.words.filter(w=>(s.m[w[0]]||0)>=3).length}
+function drawDex(){const cur=dexCur(),n=DEX.filter(d=>dexS(d.id).hatched).length;$('dexN').textContent=`${n} of ${DEX.length} dragons hatched`;
+  $('dexGrid').innerHTML=DEX.map(d=>{const s=dexS(d.id);if(s.hatched)return `<button class="dcard" type="button" data-dx="${d.id}" style="--dc:${d.c[1]}">${dragonArt(d.c,d.b)}<b>${esc(d.n)} · ${esc(d.hi)}</b><span>${esc(d.theme)}</span><small>${S.buddy===d.id?'⭐ Your buddy':'Tap to play'}</small></button>`;
+    if(d===cur)return `<button class="dcard egg" type="button" data-dx="${d.id}"><span class="eggi">🥚</span><b>Egg from ${esc(d.land)}</b><span>${esc(d.theme)}</span><div class="hpbar"><i style="width:${dexDone(d)/6*100}%;background:linear-gradient(90deg,#58cc02,#a5ed6e)"></i></div><small>${dexCanStart()?dexDone(d)+'/6 words · tap to hatch it!':'A new egg arrives tomorrow 🌙'}</small></button>`;
+    return `<div class="dcard lock">${dragonArt(d.c,d.b,true)}<b>???</b><span>From ${esc(d.land)}</span></div>`}).join('')}
+$('dexGrid').addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(!b)return;ac();const d=DEX.find(x=>x.id===b.dataset.dx);if(dexS(d.id).hatched)dexPlay(d);else{if(!dexCanStart()){toast('You hatched a dragon today! The next egg arrives tomorrow.');return}dexLesson(d)}});
+function pickGrid(d,w){const others=shuffle(d.words.filter(x=>x!==w)).slice(0,3);return shuffle([w,...others])}
+function dexLesson(d){BM={d};const s=dexS(d.id);
+  const next=()=>{const left=d.words.filter(w=>(s.m[w[0]]||0)<3);if(!left.length)return hatch();const w=left[0],st=s.m[w[0]]||0;BM.w=w;BM.ph=st<1?'listen':'say';BM.tries=0;
+    bOpen(`<div class="bstage"><span class="boss" style="font-size:90px">🥚</span><div class="say">${esc(d.theme)} · ${dexDone(d)}/6<small>Each word you learn warms the egg!</small></div></div><div id="dxBody"></div>`);
+    if(BM.ph==='listen')listen1();else say1()};
+  const listen1=()=>{const w=BM.w;document.querySelector('#bPg .spmicrow').hidden=true;
+    $('dxBody').innerHTML=`<p style="font-size:20px;text-align:center"><b>सुनो और चुनो!</b> Listen, then tap the right picture.</p><div style="text-align:center"><button class="btn" type="button" data-b="hear" style="font-size:22px;min-height:64px">🔊 सुनो</button></div><div class="pgrid">${pickGrid(d,w).map(x=>`<button type="button" class="pic" data-b="pick" data-w="${esc(x[0])}">${x[2]}</button>`).join('')}</div>`;
+    setTimeout(()=>speak(w[0],null,w[1]),300)};
+  const say1=()=>{const w=BM.w;document.querySelector('#bPg .spmicrow').hidden=false;
+    $('dxBody').innerHTML=`<div class="spword" style="justify-content:center"><span class="em">${w[2]}</span><div><span class="hi">${esc(w[0])}</span><span class="rom hfh">${esc(w[1])}</span></div></div><p style="text-align:center;font-size:19px"><b>अब बोलो!</b> Now say it to the egg.</p><div style="text-align:center"><button class="btn" type="button" data-b="hear">🔊 Hear it</button> <button class="peek" type="button" data-peek="#dxBody">👁 How to read it</button></div>`;$('bHeard').textContent='Tap the mic and say it'};
+  const hatch=()=>{s.hatched=true;S.dexHatchDay=dayKey();for(const w of d.words)if(!S.hoard.some(x=>x[0]===w[0]))S.hoard.push([w[0],w[1],w[3]]);if(!S.buddy)S.buddy=d.id;save();
+    bOpen(`<div class="bstage" style="min-height:260px"><span class="boss hatching" style="font-size:100px">🥚</span></div><div id="dxBody"></div>`);document.querySelector('#bPg .spmicrow').hidden=true;
+    setTimeout(()=>{document.querySelector('#bPg .bstage').innerHTML=`<div class="hatchart">${dragonArt(d.c,d.b)}</div><div class="say">${esc(d.n)} · ${esc(d.hi)} hatched!<small>From ${esc(d.land)}</small></div>`;thunder();burst(innerWidth/2,innerHeight/3,140);sfx.win();addGems(25,$('bPg'));pop('NEW DRAGON!',d.n+' joined your nest! +25 💎','gold');
+      $('dxBody').innerHTML=`<p style="font-size:18px">${esc(d.lore)}</p><p class="en">${esc(d.n)} knows the ${esc(d.theme)} words now — feed it by practising them. A new egg arrives tomorrow!</p><div class="spbtns"><button class="btn" type="button" data-b="close">Yay!</button></div>`;drawDex();try{drawHome()}catch(e){}},1600)};
+  BM.btn=(k,b)=>{const w=BM.w;if(k==='hear')speak(w[0],null,w[1]);
+    else if(k==='pick'){if(b.dataset.w===w[0]){b.classList.add('ok');sfx.good();s.m[w[0]]=Math.max(s.m[w[0]]||0,BM.tries?1:2);save();setTimeout(say1,700)}else{b.classList.add('no');b.disabled=true;BM.tries++;speak(w[0],null,w[1])}}};
+  BM.got=alts=>{const w=BM.w;if(BM.ph==='listen'&&(s.m[w[0]]||0)<1)return;if(has(alts,[w[0],w[1],w[3]],.6)){s.m[w[0]]=3;rollDay();S.q.talk++;addTalk(1);win($('bMic'),5,1,{say:true});srsAdd(w[0]);save();setTimeout(next,1500)}
+    else{BM.tries++;if(BM.tries>=3){s.m[w[0]]=3;save();$('bHeard').textContent='Good try! The egg heard you. Next word…';setTimeout(next,1500)}else{$('bHeard').textContent='The egg wiggled… tap 🔊 and say it again!';speak(w[0],null,w[1])}}};
+  next()}
+function dexPlay(d){BM={d,i:0,score:0};const order=shuffle(d.words);
+  const round=()=>{if(BM.i>=order.length){const g=BM.score;bOpen(`<div class="bstage"><div class="hatchart">${dragonArt(d.c,d.b)}</div><div class="say">${esc(d.n)} is happy! ${g}/6<small>${g>=5?'Your dragon is full and strong!':'Practise again to make it stronger.'}</small></div></div><div class="spbtns"><button class="btn" type="button" data-b="buddy">⭐ Make ${esc(d.n)} my buddy</button><button class="btn" type="button" data-b="close">Done</button></div>`);document.querySelector('#bPg .spmicrow').hidden=true;if(g)addGems(Math.ceil(g/2),$('bPg'));save();return}
+    const w=order[BM.i];BM.w=w;BM.first=true;bOpen(`<div class="bstage"><div class="hatchart" style="width:120px">${dragonArt(d.c,d.b)}</div><div class="say">${esc(d.n)}: “सुनो और चुनो!”<small>Feed me — tap the picture you hear (${BM.i+1}/6)</small></div></div><div style="text-align:center"><button class="btn" type="button" data-b="hear" style="font-size:22px;min-height:64px">🔊 सुनो</button></div><div class="pgrid">${pickGrid(d,w).map(x=>`<button type="button" class="pic" data-b="pick" data-w="${esc(x[0])}">${x[2]}</button>`).join('')}</div>`);document.querySelector('#bPg .spmicrow').hidden=true;setTimeout(()=>speak(w[0],null,w[1]),300)};
+  BM.btn=(k,b)=>{const w=BM.w;if(k==='hear')speak(w[0],null,w[1]);else if(k==='buddy'){S.buddy=d.id;save();toast(d.n+' is your buddy now!');drawDex()}
+    else if(k==='pick'){if(b.dataset.w===w[0]){b.classList.add('ok');sfx.good();if(BM.first){BM.score++;srsHit(w[0],true)}else srsHit(w[0],false);BM.i++;setTimeout(round,700)}else{b.classList.add('no');b.disabled=true;BM.first=false;speak(w[0],null,w[1])}}};
+  BM.got=()=>{};round()}
+/* spaced review: Leitner boxes */
+const SRS_DAYS=[0,1,3,7,14,30];
+function srsAdd(w){S.srs=S.srs||{};if(!S.srs[w])S.srs[w]={b:0,due:Date.now()}}
+function srsHit(w,ok){S.srs=S.srs||{};const r=S.srs[w]||{b:0};r.b=ok?Math.min(5,r.b+1):0;r.due=Date.now()+SRS_DAYS[r.b]*DAYMS-36e5;S.srs[w]=r;save()}
+function gatePool(){const m=new Map();for(const h of S.hoard||[])m.set(h[0],{hi:h[0],rom:h[1],en:h[2]});for(const d of DEX)for(const w of d.words){const s=dexS(d.id);if(s.hatched||(s.m[w[0]]||0)>=3)m.set(w[0],{hi:w[0],rom:w[1],en:w[3],em:w[2]})}return [...m.values()]}
+function gateDue(){if(S.gateDay===dayKey())return false;return gatePool().length>=4}
+function openGate(after){const pool=gatePool(),now=Date.now();S.srs=S.srs||{};
+  const due=shuffle(pool).sort((a,b)=>((S.srs[a.hi]||{due:0}).due)-((S.srs[b.hi]||{due:0}).due)).slice(0,3);let i=0,right=0;BM={};
+  const q=()=>{if(i>=due.length){S.gateDay=dayKey();save();addGems(5,$('bPg'));bOpen(`<div class="bstage"><span class="boss">🏰</span><div class="say">दरवाज़ा खुल गया! The gate is open! ${right}/3<small>${right===3?'Perfect memory — your dragon is proud!':'Those words will come back soon so you remember them.'}</small></div></div><div class="spbtns"><button class="btn g" type="button" data-b="go" style="background:var(--grass);color:#fff">Continue ›</button></div>`);document.querySelector('#bPg .spmicrow').hidden=true;BM.btn=k=>{if(k==='go'){bClose();after&&after()}else if(k==='hear'){}};return}
+    const w=due[i];BM.w=w;BM.first=true;const opts=shuffle([w,...shuffle(pool.filter(x=>x.hi!==w.hi)).slice(0,3)]);
+    bOpen(`<div class="bstage"><span class="boss">🏰</span><div class="say">Dragon Gate · ${i+1}/3<small>Remember these? Listen — no reading! Tap what it means.</small></div></div><div style="text-align:center"><button class="btn" type="button" data-b="hear" style="font-size:22px;min-height:64px">🔊 सुनो</button></div><div class="gopts">${opts.map(o=>`<button class="btn" type="button" data-b="pick" data-w="${esc(o.hi)}">${o.em?o.em+' ':''}${esc(o.en)}</button>`).join('')}</div><div id="gReveal"></div>`);document.querySelector('#bPg .spmicrow').hidden=true;setTimeout(()=>speak(w.hi,null,w.rom),300)};
+  BM.btn=(k,b)=>{const w=BM.w;if(k==='hear'){speak(w.hi,null,w.rom);return}if(k!=='pick')return;
+    if(b.dataset.w===w.hi){b.classList.add('g');sfx.good();srsHit(w.hi,BM.first);if(BM.first)right++;$('gReveal').innerHTML=`<div class="spword" style="justify-content:center"><span class="hi">${esc(w.hi)}</span></div>`;for(const x of document.querySelectorAll('.gopts button'))x.disabled=true;i++;setTimeout(q,1300)}
+    else{b.disabled=true;b.style.opacity=.4;BM.first=false;speak(w.hi,null,w.rom)}};
+  q()}
+function srsReport(){const s=S.srs||{},v=Object.values(s);const strong=v.filter(r=>r.b>=3).length,learning=v.length-strong,fading=v.filter(r=>r.b>0&&r.due<Date.now()).length;return {strong,learning,fading,peeks:S.peeks||0}}
+
+$('showEn').onchange=e=>{S.showEn=e.target.checked;save()};
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
@@ -1786,7 +1967,7 @@ $('newP').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input'
 $('newTest').onclick=()=>{const id='t'+Date.now().toString(36);PROFILES.push({id,name:'Test '+(PROFILES.filter(x=>x.test).length+1),test:true});LS.set('profiles',PROFILES);pickP(id)};
 $('pWho').onclick=()=>{drawWho();$('who').hidden=false};
 $('sWho').textContent=CUR?S.kid:'Who\'s playing?';
-function drawReport(){const day=24*36e5,wk=dayKey(weekStart());
+function drawReport(){try{const r=srsReport();$('srsRep').innerHTML=`<b>Words remembered well:</b> ${r.strong} · <b>Still learning:</b> ${r.learning} · <b>Due for review:</b> ${r.fading} · <b>English peeks:</b> ${r.peeks}`;$('showEn').checked=!!S.showEn}catch(e){}const day=24*36e5,wk=dayKey(weekStart());
   $('repT').innerHTML='<tr><th>Player</th><th>Days played</th><th>Hindi talk (7 days)</th><th>Spoken</th><th>Typed</th><th>Words</th><th>Week XP</th><th>Last played</th></tr>'+PROFILES.map(x=>{const o=LS.get('state_'+x.id,{}),st=o.stats||{days:{},mins:{}},last=(o.log&&o.log[0])?new Date(o.log[0].t):null;
    let m=0;for(let i=0;i<7;i++){m+=(st.talk||{})[dayKey(new Date(Date.now()-i*day))]||0}m=Math.round(m/6)/10+' min'
    return `<tr><td>${esc(x.name)}</td><td class="n">${Object.keys(st.days||{}).length}</td><td class="n">${m}</td><td class="n">${st.said||0}</td><td class="n">${st.typed||0}</td><td class="n">${(o.hoard||[]).length}</td><td class="n">${o.week===S.week?(o.wxp||0):0}</td><td>${last?last.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}</td></tr>`}).join('');
@@ -1990,8 +2171,11 @@ function stFrame(stageHTML,bodyHTML){const c=ST.c;$('pg').innerHTML=`<div class=
 function sayAs(p,l,onend){speak(l[0],onend,l[1],(PPL[p]||{}).v)}
 function stNext(){ST.k++;ST.tries=0;stStep()}
 function stStep(){const s=ST.c.steps[ST.k];if(!s){S.ch.at=null;save();return closeStory()}if(s.k!=='end'){S.ch.at={i:ST.i,k:ST.k};save()}else{S.ch.at=null;save()}
-  if(s.k==='narr'){const l=Lx(s.l);stFrame(`<span class="spk">${esc(fillN((PPL[s.p]||{}).n||''))}</span>${personSVG(s.p)}`,`<span class="hi">${esc(l[0])}</span><span class="rom">${esc(l[1])}</span><span class="en">${esc(l[2])}</span><div class="nav2"><button class="btn" type="button" id="stHear">Hear again</button><button class="btn g" type="button" id="stGo">Next</button></div>`);
-    sayAs(s.p,l);$('stHear').onclick=()=>sayAs(s.p,l);$('stGo').onclick=stNext}
+  if(s.k==='narr'){const l=Lx(s.l),hf=HFon(),ni=ST.c.steps.slice(0,ST.k+1).filter(x=>x.k==='narr').length,chk=hf&&ni%2===0;let opts='';
+    if(chk){const others=S1.flatMap(c=>c.steps).filter(x=>x.k==='narr'&&x!==s&&Lx(x.l)[2]!==l[2]);const o=shuffle([l[2],Lx(pick(others).l)[2]]);opts=`<div class="stchk" id="stChk"><b>क्या मतलब है? What does it mean?</b>${o.map(t=>`<button class="btn" type="button" data-ok="${t===l[2]?1:0}">${esc(t)}</button>`).join('')}</div>`}
+    stFrame(`<span class="spk">${esc(fillN((PPL[s.p]||{}).n||''))}</span>${personSVG(s.p)}`,`<span class="hi">${esc(l[0])}</span><span class="rom ${hf?'hfh':''}">${esc(l[1])}</span><span class="en ${hf?'hfh':''}">${esc(l[2])}</span>${opts}<div class="nav2"><button class="btn" type="button" id="stHear">🔊 Hear again</button>${hf&&!chk?peekBtn('.stbody'):''}<button class="btn g" type="button" id="stGo" ${chk?'hidden':''}>Next</button></div>`);
+    sayAs(s.p,l);$('stHear').onclick=()=>sayAs(s.p,l);$('stGo').onclick=stNext;
+    if(chk){let first=true;$('stChk').onclick=e=>{const b=e.target.closest('[data-ok]');if(!b)return;ac();if(b.dataset.ok==='1'){b.classList.add('g');sfx.good();for(const x of document.querySelectorAll('.stbody .hfh'))x.classList.remove('hfh');for(const x of $('stChk').querySelectorAll('button'))x.disabled=true;if(first){addXP(3);toast('Sahi! You understood it — +3 XP')}$('stGo').hidden=false}else{first=false;b.disabled=true;b.style.opacity=.4;sayAs(s.p,l)}}}}
   else if(s.k==='say'){const l=Lx(s.l),hs=s.h.map(Lx);stFrame(`<span class="spk">${esc(S.kid)} · you</span>${personSVG('rider')}${personSVG('agni')}`,
     `<span class="en">${esc(l[2])}</span><span class="hi">${esc(hs[0][0])}</span><span class="rom">${esc(hs[0][1])}</span>
      <div class="speakrow"><button class="minimic" type="button" id="stMic2" aria-label="Speak"><svg><use href="#g-mic"/></svg></button><span class="heard" id="stHeard2" style="text-align:left">Tap the mic and say it!</span><button class="btn" type="button" id="stHear">Hear it</button><button class="btn" type="button" id="stSlow">Hear slowly</button><button class="langbtn" type="button"></button></div>
