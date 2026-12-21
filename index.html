@@ -292,6 +292,7 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 .tpick button svg{width:42px;height:42px}.tpick button b{font-size:14px}
 .tpick button.on{outline:3px solid #ffc800;background:#fff7d1}
 .tpick[hidden]{display:none}
+.btn.newo{outline:3px solid #ffc800;background:#fff7d1}
 body.on-dragon .pop,body:has(#ov:not([hidden])) .pop{top:80%}
 .story .stage.shake2{animation:shake2 .08s linear 10}
 </style>
@@ -953,6 +954,7 @@ function pn(s){let x=String(s).toLowerCase();if(/[ऀ-ॿ]/.test(x))x=translit(x
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function score(utt,target){const T=pn(target),tw=T.split(' ').length,tt=T.replace(/ /g,'');if(tt.length<2)return 0;const U=pn(utt).split(' ').filter(Boolean);let best=0;
   for(let w=Math.max(1,tw-1);w<=tw+1;w++)for(let i=0;i+w<=Math.max(U.length,w);i++){const seg=U.slice(i,i+w).join('');if(!seg)continue;best=Math.max(best,1-lev(seg,tt)/Math.max(seg.length,tt.length))}return best}
+function wholeSim(alts,c){let m=0;for(const a of alts){const A=pn(a).replace(/ /g,'');for(const t of [c.rom,c.hi,...c.keys]){const T=pn(t).replace(/ /g,'');if(!A||!T)continue;m=Math.max(m,1-lev(A,T)/Math.max(A.length,T.length))}}return m}
 function bestScore(alts,keys){let b=0;for(const a of alts)for(const k of keys){const n=' '+norm(a)+' ';if(n.includes(kn(k)))return 1;if(pn(k).replace(/ /g,'').length>=3)b=Math.max(b,score(a,k))}return b}
 const has=(alts,keys,th=0.6)=>bestScore(alts,keys)>=th;
 /* typed fallback helper: shows a type box when mic can't work */
@@ -969,24 +971,52 @@ const CMDS=[
  {id:'roar',hi:'दहाड़ो',rom:'dahaado',en:'Roar',keys:['दहाड़','दहाड','dahaad','dahad','roar'],r:['रोऽऽऽर! मैं सबसे ताक़तवर हूँ!','Roooar! Main sabse taakatwar hoon!','ROAR! I am the strongest!']},
  {id:'eat',hi:'मछली खाओ',rom:'machhli khao',en:'Eat a fish',keys:['मछली','खाओ','खा लो','machli','machhli','khao','kha lo','eat','fish'],r:['म्म्म! मछली बहुत स्वादिष्ट है!','Mmm! Machhli bahut swaadisht hai!','Yum! The fish is delicious!']}
 ];
-$('cmds').innerHTML=CMDS.map(c=>`<button class="btn" type="button" data-c="${c.id}"><span class="hi">${c.hi}</span><span>${c.rom} · ${c.en}</span></button>`).join('');
+const ORD2=[
+ {id:'jump',anim:'fly',hi:'कूदो',rom:'koodo',en:'Jump',keys:['कूद','कूदो','kood','koodo','kudo','jump'],r:['हॉप! मैं कूद गया!','Hop! Main kood gaya!','Hop! I jumped!']},
+ {id:'come',anim:'sit',hi:'यहाँ आओ',rom:'yahaan aao',en:'Come here',keys:['यहाँ आओ','यहां आओ','yahan aao','yahaan aao','come here'],r:['मैं आ गया! क्या हुआ?','Main aa gaya! Kya hua?','I\'m here! What happened?']},
+ {id:'laugh',anim:'dance',hi:'हँसो',rom:'hanso',en:'Laugh',keys:['हँसो','हंसो','hanso','haso','laugh'],r:['हा हा हा! बहुत मज़ा आया!','Ha ha ha! Bahut mazaa aaya!','Ha ha ha! That was fun!']},
+ {id:'stop',anim:'sit',hi:'रुको',rom:'ruko',en:'Stop',keys:['रुको','रूको','ruko','rooko','stop'],r:['ठीक है, मैं रुक गया।','Theek hai, main ruk gaya.','Okay, I stopped.']},
+ {id:'lookup',anim:'spin',hi:'ऊपर देखो',rom:'upar dekho',en:'Look up',keys:['ऊपर देखो','upar dekho','oopar dekho','look up'],r:['वाह! आसमान में तारे हैं!','Waah! Aasmaan mein taare hain!','Wow! There are stars in the sky!']},
+ {id:'drink',anim:'eat',hi:'पानी पियो',rom:'paani piyo',en:'Drink water',keys:['पानी पियो','पानी पीओ','paani piyo','pani piyo','drink water'],r:['गट गट गट! ठंडा पानी!','Gat gat gat! Thanda paani!','Gulp gulp! Cold water!']},
+ {id:'run',anim:'fly',hi:'तेज़ दौड़ो',rom:'tez daudo',en:'Run fast',keys:['दौड़ो','दौड़','daudo','dauro','dodo','run fast'],r:['ज़ूम! मैं सबसे तेज़ हूँ!','Zoom! Main sabse tez hoon!','Zoom! I\'m the fastest!']},
+ {id:'sing',anim:'dance',hi:'गाना गाओ',rom:'gaana gaao',en:'Sing a song',keys:['गाना गाओ','गाना','gaana gaao','gana gao','sing'],r:['ला ला ला… मेरा गाना कैसा लगा?','La la la… mera gaana kaisa laga?','La la la… how was my song?']},
+ {id:'wake',anim:'roar',hi:'उठो',rom:'utho',en:'Wake up',keys:['उठो','uttho','utho','wake up','get up'],r:['मैं उठ गया! सुबह हो गई!','Main uth gaya! Subah ho gayi!','I\'m up! It\'s morning!']},
+ {id:'wave',anim:'dance',hi:'हाथ हिलाओ',rom:'haath hilaao',en:'Wave your hand',keys:['हाथ हिलाओ','हिलाओ','haath hilao','hilao','wave'],r:['हाय हाय! सबको नमस्ते!','Haay haay! Sabko namaste!','Hi hi! Hello everyone!']},
+ {id:'namaste',anim:'sit',hi:'नमस्ते करो',rom:'namaste karo',en:'Say namaste',keys:['नमस्ते करो','namaste karo','namaste'],r:['नमस्ते! मैं एक अच्छा ड्रैगन हूँ।','Namaste! Main ek achchha dragon hoon.','Namaste! I am a good dragon.']},
+ {id:'hurry',anim:'spin',hi:'जल्दी करो',rom:'jaldi karo',en:'Hurry up',keys:['जल्दी करो','जल्दी','jaldi karo','jaldi','hurry'],r:['जल्दी जल्दी जल्दी!','Jaldi jaldi jaldi!','Quick quick quick!']},
+ {id:'slow',anim:'sit',hi:'धीरे चलो',rom:'dheere chalo',en:'Walk slowly',keys:['धीरे चलो','धीरे','dheere chalo','dhire chalo','slowly'],r:['धीरे… धीरे… जैसे कछुआ!','Dheere… dheere… jaise kachhua!','Slowly… slowly… like a tortoise!']},
+ {id:'catch',anim:'spin',hi:'गेंद पकड़ो',rom:'gend pakdo',en:'Catch the ball',keys:['गेंद पकड़ो','पकड़ो','gend pakdo','pakdo','catch'],r:['पकड़ लिया! एक और फेंको!','Pakad liya! Ek aur phenko!','Caught it! Throw another!']},
+ {id:'bigfire',anim:'fire',hi:'बड़ी आग उगलो',rom:'badi aag uglo',en:'Breathe BIG fire',keys:['बड़ी आग','badi aag','bari aag','big fire'],r:['फ़ूऊऊऊऊ! इतनी बड़ी आग!','Phooooo! Itni badi aag!','Whooosh! Such a BIG fire!']},
+ {id:'moon',anim:'fly',hi:'चाँद तक उड़ो',rom:'chaand tak udo',en:'Fly to the moon',keys:['चाँद तक','चांद तक','chaand tak','chand tak','moon'],r:['चाँद पर पहुँच गया! यहाँ से धरती छोटी है!','Chaand par pahunch gaya! Yahaan se dharti chhoti hai!','I reached the moon! Earth looks small from here!']},
+ {id:'swim',anim:'spin',hi:'पानी में तैरो',rom:'paani mein tairo',en:'Swim in the water',keys:['तैरो','तैर','tairo','tero','swim'],r:['छपाक! पानी बहुत ठंडा है!','Chhapaak! Paani bahut thanda hai!','Splash! The water is very cold!']},
+ {id:'brave',anim:'roar',hi:'बहादुर बनो',rom:'bahaadur bano',en:'Be brave',keys:['बहादुर बनो','बहादुर','bahadur bano','bahaadur','brave'],r:['मैं बहादुर हूँ! किसी से नहीं डरता!','Main bahaadur hoon! Kisi se nahin darta!','I am brave! I fear nobody!']},
+ {id:'happy',anim:'dance',hi:'खुश हो जाओ',rom:'khush ho jaao',en:'Be happy',keys:['खुश हो','खुश','khush ho','khush','be happy'],r:['मैं बहुत खुश हूँ! 😄','Main bahut khush hoon!','I am so happy!']},
+ {id:'clouds',anim:'fly',hi:'बादलों के ऊपर उड़ो',rom:'baadalon ke upar udo',en:'Fly above the clouds',keys:['बादलों','बादल','baadalon','badalon','baadal','clouds'],r:['बादल नीचे हैं — मैं सबसे ऊपर!','Baadal neeche hain — main sabse upar!','The clouds are below — I\'m on top!']},
+ {id:'home',anim:'sit',hi:'घर वापस आओ',rom:'ghar waapas aao',en:'Come back home',keys:['घर वापस','वापस आओ','ghar wapas','waapas aao','wapas aao','come back'],r:['मैं घर आ गया! घर सबसे अच्छा है।','Main ghar aa gaya! Ghar sabse achchha hai.','I\'m home! Home is the best.']},
+ {id:'quiet',anim:'sleep',hi:'चुप हो जाओ',rom:'chup ho jaao',en:'Be quiet',keys:['चुप','chup ho','chup','quiet'],r:['श्श्श… मैं चुप हूँ।','Shhh… main chup hoon.','Shhh… I\'m quiet.']},
+ {id:'guard',anim:'roar',hi:'ख़ज़ाने की रक्षा करो',rom:'khazaane ki raksha karo',en:'Guard the treasure',keys:['ख़ज़ाने','खजाने','रक्षा','khazane','raksha','guard'],r:['कोई ख़ज़ाना नहीं छू सकता!','Koi khazaana nahin chhoo sakta!','Nobody can touch the treasure!']},
+ {id:'thanks',anim:'sit',hi:'धन्यवाद बोलो',rom:'dhanyavaad bolo',en:'Say thank you',keys:['धन्यवाद','dhanyavaad','dhanyawad','thank you'],r:['धन्यवाद! तुम सबसे अच्छे दोस्त हो।','Dhanyavaad! Tum sabse achchhe dost ho.','Thank you! You are the best friend.']}];
+function ordRoll(){S.ord=S.ord||{u:[],d:'',today:[]};if(S.ord.d!==dayKey()){const left=ORD2.filter(o=>!S.ord.u.includes(o.id)).slice(0,2).map(o=>o.id);S.ord.u.push(...left);S.ord.today=left;S.ord.said=[];S.ord.d=dayKey();save()}
+  for(const id of S.ord.u){const o=ORD2.find(x=>x.id===id);if(o&&!CMDS.includes(o)){CMDS.push(o);reg(o.hi,o.rom);reg(o.r[0],o.r[1]);reg(o.hi+'!',o.rom)}}}
+function drawCmds(){ordRoll();const nw=S.ord.today||[];$('cmds').innerHTML=CMDS.map(c=>`<button class="btn ${nw.includes(c.id)?'newo':''}" type="button" data-c="${c.id}"><span class="hi">${nw.includes(c.id)?'✨ ':''}${c.hi}</span><span>${c.rom} · ${c.en}${nw.includes(c.id)?' · NEW today':''}</span></button>`).join('')}
+drawCmds();
 const hero=$('dragon');let dT;
 let bT;const heroCls=c=>{const cur=hero.classList.contains('cur');hero.className='hero '+c+(cur?' cur':'')};function mood(cls,ms=2600){heroCls(cls);clearTimeout(dT);dT=setTimeout(()=>heroCls('idle'),ms);clearTimeout(bT);bT=setTimeout(()=>{if(hero.className.includes('idle'))showTargetBubble()},ms+3500)}
 function bubble(hi,rom,en){reg(hi,rom);$('bHi').textContent=hi;$('bRom').textContent=rom;$('bEn').textContent=en}
 let TARGET=null;
 function showTargetBubble(){if(TARGET)bubble('बोलो: '+TARGET.hi+'!',`Bolo: "${TARGET.rom}"`,'Say it to make me '+TARGET.en.toLowerCase()+'!')}
-function nextTarget(){const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TARGET);TARGET=pick(pool.length?pool:CMDS);
+function nextTarget(){const nw=((S.ord||{}).today||[]).filter(id=>!((S.ord||{}).said||[]).includes(id)).map(id=>CMDS.find(c=>c.id===id)).filter(c=>c&&c!==TARGET);const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TARGET);TARGET=nw.length?nw[0]:pick(pool.length?pool:CMDS);
   $('trySay').innerHTML=`<span class="spk"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><span class="lbl">SAY THIS to your dragon</span><span class="hi">${esc(TARGET.hi)}</span><span class="rom">"${esc(TARGET.rom)}" · ${esc(TARGET.en)}</span></span>`}
 $('trySay').onclick=()=>{ac();speak(TARGET.hi,null,TARGET.rom)};
 function drawCombo(){$('comboT').textContent=COMBO>=2?`${COMBO} in a row! ${COMBO%3===2?'One more for THUNDER!':''}`:''}
-function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);try{heroFx(c.id);trainGain()}catch(e){}bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?' '+S.kid:'';
+function doCmd(c,from,close){const an=c.anim||c.id;mood(an,an==='sleep'?4000:2600);try{heroFx(an);trainGain()}catch(e){}bubble(...c.r);if(an==='roar'||an==='fire')sfx.roar();if(c.anim){S.ord.said=S.ord.said||[];if(S.ord.d===dayKey()&&!S.ord.said.includes(c.id)){S.ord.said.push(c.id);if(!S.hoard.some(x=>x[0]===c.hi))S.hoard.push([c.hi,c.rom,c.en]);if(S.ord.today.includes(c.id))setTimeout(()=>pop('NEW ORDER LEARNED!',c.hi+' · '+c.en,'gold'),1200)}}const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?' '+S.kid:'';
   setTimeout(()=>speak(`${pr[0]}${nm}! ${c.hi}! सही!`,()=>setTimeout(()=>speak(c.r[0],null,c.r[1]),250),`${pr[1]}${nm}! ${c.rom}! Sahi!`),700);
   rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,3);
   if(repeat){sfx.good();toast('Your dragon did it! New orders earn XP — try the gold one.')}else if(S.q.cmdXP<40){S.q.cmdXP++;win(from,c===TARGET?6:4,1,{half:close})}else toast('Dragon is sleepy from orders — try a chat or story for XP!');
   nextTarget();drawCombo();touchStreak();save();drawQuests();if(CHRON_READY)drawCampScene()}
 $('cmds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CMDS.find(x=>x.id===b.dataset.c);ac();speak(c.hi);bubble(c.hi+'?','Now SAY "'+c.rom+'" — tap the green mic!','Tapping only plays the word. Speaking earns XP.')});
 function dragonHeard(alts,why){if(alts===null){showType($('mainType'),$('mainNote'),why);return}if(!alts.length)return;
-  let best=null,bs=0;for(const c of CMDS){const s=bestScore(alts,c.keys.concat([c.rom,c.hi]));if(s>bs){bs=s;best=c}}
+  let best=null,bs=0;for(const c of CMDS){const s=bestScore(alts,c.keys.concat([c.rom,c.hi]));if(s>bs+.001||(Math.abs(s-bs)<=.001&&best&&wholeSim(alts,c)>wholeSim(alts,best))){bs=s;best=c}}
   if(best&&bs>=.5)doCmd(best,$('mainMic'),bs<.7);else{miss();drawCombo();mood('sit',1200);bubble('हम्म? फिर से बोलो!','Hmm? Phir se bolo!','Almost! Tap the gold word to hear it, then say it like that.')}}
 $('mainMic').onclick=()=>listen($('mainMic'),$('mainHeard'),dragonHeard);
 $('mainType').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');const v=i.value.trim();if(v){$('mainHeard').textContent='“'+v+'”';logSaid(v,true);dragonHeard([v]);i.value=''}};
@@ -1724,7 +1754,7 @@ $('hGo').onclick=()=>{ac();const t=$('hGo').dataset.to;if($('hGo').dataset.gate)
 function route(){let id=location.hash.slice(1);const el=id&&document.getElementById(id);if(!el||el.tagName!=='SECTION'||el.parentElement!==document.body)id='home';
   for(const sec of document.querySelectorAll('body>section'))sec.classList.toggle('cur',sec.id===id);
   document.body.className=document.body.className.replace(/\bon-\S+/g,'').trim()+' on-'+id;$('homeBtn').hidden=id==='home';$('campBtn').hidden=!['dragon','talk','quiz','portal','explorer','scroll','papa','postcard','hoard','shop','quests'].includes(id);window.scrollTo(0,0);
-  if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron();else if(id==='dex')drawDex();else if(id==='talk')drawTalk()}
+  if(id==='home')drawHome();else if(id==='setup')try{drawReport()}catch(e){}else if(id==='season')drawSeason();else if(id==='chron')drawChron();else if(id==='dex')drawDex();else if(id==='talk')drawTalk();else if(id==='dragon'){const before=(S.ord||{}).d;drawCmds();const nw=(S.ord.today||[]).map(i=>CMDS.find(c=>c.id===i)).filter(Boolean);if(nw.length&&!sessionStorage.getItem('dq_newo'+dayKey())){try{sessionStorage.setItem('dq_newo'+dayKey(),1)}catch(e){}setTimeout(()=>{bubble('आज के नए आदेश: '+nw.map(c=>c.hi).join(', ')+'!','Aaj ke naye aadesh: '+nw.map(c=>c.rom).join(', ')+'!','New orders today: '+nw.map(c=>c.en).join(', ')+'! Teach me!');speak('आज के नए आदेश: '+nw.map(c=>c.hi).join(', '))},600)}nextTarget()}}
 document.body.classList.add('app');addEventListener('hashchange',route);
 if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!sessionStorage.getItem('dq_sa')){sessionStorage.setItem('dq_sa','1');setTimeout(()=>toast('Tip: if the mic does not work here, delete this icon and add it again with “Open as Web App” turned OFF, so it opens in Safari.'),2500)}
 /* ---- Hindi-first, Dragon Gate (spaced review), Dragon Nest ---- */
