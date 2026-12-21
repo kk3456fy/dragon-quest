@@ -286,7 +286,8 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 .hhello .buddy{width:64px;height:64px;flex:none}
 .fr{font-size:14px;letter-spacing:1px}
 .m.think{opacity:.8;font-style:italic}.m.think .dots i{animation:blinkd 1s infinite;font-style:normal;font-weight:900}.m.think .dots i:nth-child(2){animation-delay:.2s}.m.think .dots i:nth-child(3){animation-delay:.4s}@keyframes blinkd{50%{opacity:.1}}
-body.on-dragon .pop{top:80%}
+body.on-dragon .pop,body:has(#ov:not([hidden])) .pop{top:80%}
+.story .stage.shake2{animation:shake2 .08s linear 10}
 </style>
 <section class="band" id="dex"><div class="wrap">
   <h2>Dragon Nest · ड्रैगन घोंसला</h2>
@@ -719,6 +720,7 @@ body.app>section.cur{animation:secIn .35s ease-out}@keyframes secIn{from{opacity
   <div class="vset"><label for="vSel"><b>Voice</b></label><select id="vSel"></select><button class="btn y" type="button" id="vTest">Test voice</button><span class="en" id="vDiag"></span>
     <label>Speed <input type="range" id="vRate" min="0.6" max="1.2" step="0.05"></label><label>Pitch <input type="range" id="vPitch" min="0.7" max="1.4" step="0.05"></label>
     <p class="en" id="vNote"></p></div>
+  <details open><summary>Save a backup of progress</summary><p class="en">Progress is kept inside Safari on this iPad. Save a backup file now and then (for example to Files or iCloud Drive), so nothing is lost if Safari's data is cleared.</p><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn b" type="button" id="bkSave">⬇️ Save backup file</button><label class="btn" style="cursor:pointer">⬆️ Restore from backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div><p class="en" id="bkMsg"></p></details>
   <details open><summary>Hindi first</summary><label style="display:flex;gap:10px;align-items:center;font-size:17px"><input type="checkbox" id="showEn" style="width:26px;height:26px"> Always show English and Roman letters (not recommended)</label><p class="en">By default the game hides English until Noahh has listened and answered. He can tap 👁 to peek — peeks are counted below.</p><p id="srsRep"></p></details>
   <details open><summary>Who played, and what they said</summary><div style="overflow-x:auto"><table class="rep" id="repT"></table></div>
     <p style="margin:12px 0 4px"><b>Recent speaking by</b> <select id="repSel"></select></p><ol class="said" id="repLog"></ol>
@@ -1764,6 +1766,10 @@ function openGate(after){const pool=gatePool(),now=Date.now();S.srs=S.srs||{};
   q()}
 function srsReport(){const s=S.srs||{},v=Object.values(s);const strong=v.filter(r=>r.b>=3).length,learning=v.length-strong,fading=v.filter(r=>r.b>0&&r.due<Date.now()).length;return {strong,learning,fading,peeks:S.peeks||0}}
 
+(function(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})();
+$('bkSave').onclick=()=>{save();const d={app:'dragon-quest',at:new Date().toISOString(),data:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('dq_'))d.data[k]=localStorage.getItem(k)}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Dragon Quest backup '+dayKey()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);$('bkMsg').textContent='Backup saved — keep it in Files or iCloud Drive.'};
+$('bkLoad').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='dragon-quest'||!d.data)throw 0;if(!confirm('Restore this backup? It replaces the progress on this iPad.'))return;for(const k in d.data)if(k.startsWith('dq_'))localStorage.setItem(k,d.data[k]);try{sessionStorage.removeItem('dq_picked')}catch(_){}location.reload()}catch(_){$('bkMsg').textContent='That file is not a Dragon Quest backup.'}};r.readAsText(f)};
 $('showEn').onchange=e=>{S.showEn=e.target.checked;save()};
 /* ---------- animation effects ---------- */
 const HFX=(()=>{const d=document.createElement('div');d.id='hfx';hero.append(d);return d})();
@@ -1791,6 +1797,16 @@ function fxBurst(box,emojis,n=24){if(reduce||!box)return;const r=box.getBounding
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=80+Math.random()*160;fxP(box,emojis[i%emojis.length],r.width/2-16,r.height/2-16,{dx:Math.cos(a)*d,dy:Math.sin(a)*d*.7,s1:1.4,dur:1.1+Math.random()*.4,delay:i*.02,size:28})}}
 function fxShot(box,from,emoji){if(reduce||!box)return;const r=box.getBoundingClientRect();fxP(box,emoji||'🔥',r.width/2-20,r.height-30,{dx:0,dy:-(r.height*.55),s0:.6,s1:1.6,dur:.45,ease:'ease-in',size:40})}
 
+function battleFx(m){if(reduce)return;const st=document.querySelector('.story .stage');if(!st)return;const sr=st.getBoundingClientRect(),svgs=st.querySelectorAll('svg'),en=st.querySelector('.enemy');
+  const ctr=el=>{const r=el.getBoundingClientRect();return[r.left-sr.left+r.width/2,r.top-sr.top+r.height/2]};const drg=[...svgs].find(x=>!x.classList.contains('enemy')&&x!==svgs[0])||svgs[1]||svgs[0];
+  const [dx0,dy0]=drg?ctr(drg):[sr.width*.4,sr.height*.5],[ex,ey]=en?ctr(en):[sr.width*.8,sr.height*.5],R=Math.random,t=(m[0]+' '+m[1]+' '+m[2]).toLowerCase();
+  if(drg){drg.style.transition='transform .2s';drg.style.transform='translateX(18px) scale(1.08)';setTimeout(()=>drg.style.transform='',260)}
+  const flash=c=>{const f=document.createElement('div');f.className='fxflash';f.style.background=c;st.append(f);setTimeout(()=>f.remove(),1300)};
+  if(/आग|aag|fire|उगल/.test(t)){flash('radial-gradient(circle at 70% 50%,#ffb347,transparent 70%)');for(let i=0;i<24;i++)fxP(st,R()<.8?'🔥':'💥',dx0+20,dy0-14,{dx:ex-dx0-20+(R()-.5)*40,dy:ey-dy0+(R()-.5)*50,s0:.4,s1:1.6+R()*.6,dur:.7+R()*.3,delay:i*.03,size:30})}
+  else if(/तलवार|talwaar|talwar|sword|वार/.test(t)){for(let i=0;i<3;i++)fxP(st,'⚔️',ex-30,ey-30,{dx:(i-1)*30,dy:20,s0:.6,s1:1.8,r:(i-1)*40,dur:.5,delay:i*.12,size:54});for(let i=0;i<14;i++)fxP(st,'✨',ex,ey,{dx:(R()-.5)*180,dy:(R()-.5)*140,dur:.8,delay:.2,size:22})}
+  else if(/दहाड़|दहाड|dahaad|roar/.test(t)){st.classList.add('shake2');setTimeout(()=>st.classList.remove('shake2'),900);for(let i=0;i<3;i++){const r=document.createElement('div');r.className='fxring';r.style.left=dx0+'px';r.style.top=dy0+'px';r.style.animationDelay=(i*.15)+'s';st.append(r);setTimeout(()=>r.remove(),1400)}}
+  else{for(let i=0;i<10;i++)fxP(st,'💫',dx0,dy0,{dx:ex-dx0+(R()-.5)*60,dy:ey-dy0+(R()-.5)*60,dur:.6,delay:i*.04,size:30})}
+  setTimeout(()=>{for(let i=0;i<10;i++){const a=R()*6.28;fxP(st,i%2?'💥':'⭐',ex-16,ey-16,{dx:Math.cos(a)*90,dy:Math.sin(a)*70,s1:1.4,dur:.8,size:26})}},380)}
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
@@ -2027,7 +2043,7 @@ $('vPitch').onchange=e=>{S.pitch=+e.target.value;save();speak('यह मेर�
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}catch(e){}
 
 /* ---------- players ---------- */
-function drawWho(){$('plist').innerHTML=PROFILES.map(x=>`<button class="btn ${x.id===CUR?'g':x.test?'':'b'}" type="button" data-p="${x.id}">${esc(x.name)}${x.test?' · test':''}</button>`).join('')||'<p class="en">No players yet. Add your name below.</p>'}
+function drawWho(){$('plist').innerHTML=PROFILES.map(x=>{const st=LS.get('state_'+x.id,{})||{};const info=st.xpTotal||st.gems?` <small style="display:block;font-weight:600;opacity:.9">⭐ ${st.xpTotal||0} XP · 💎 ${st.gems||0}${st.dragon?' · 🐉 '+esc(st.dragon):''}</small>`:'';return `<button class="btn ${x.id===CUR?'g':x.test?'':'b'}" type="button" data-p="${x.id}">${x.id===CUR?'▶ Continue as ':''}${esc(x.name)}${x.test?' · test':''}${info}</button>`}).join('')||'<p class="en">No players yet. Add your name below.</p>'}
 const pickP=id=>{LS.set('cur',id);try{sessionStorage.setItem('dq_picked',id)}catch(e){}location.reload()};
 $('plist').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pickP(b.dataset.p)};
 $('newP').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,18);if(!v)return;const id='p'+Date.now().toString(36);PROFILES.push({id,name:v});LS.set('profiles',PROFILES);pickP(id)};
@@ -2269,8 +2285,8 @@ function stStep(){const s=ST.c.steps[ST.k];if(!s){S.ch.at=null;save();return clo
      <form class="row" id="stType3" hidden style="margin-top:8px"><input style="flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:17px" autocomplete="off" aria-label="Type an attack"><button class="btn g">Attack</button></form>`);drawLangBtns();
     document.querySelector('.stbody .hints').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=s.moves[+b.dataset.m];speak(m[0],null,m[1])}};
     const atk=alts=>{if(!alts||!alts.length)return;ST.tries++;let best=null,bs=0;for(const m of s.moves){const v=bestScore(alts,[m[0],m[1]]);if(v>bs){bs=v;best=m}}
-      if(bs>=.45||ST.tries>=2){ST.tries=0;hp--;sfx.roar();const en=document.querySelector('.enemy');if(en){en.classList.remove('hit');void en.offsetWidth;en.classList.add('hit')}win($('stMic3'),6,1,{half:bs<.45});addTalk(1.5);
-        if(hp<=0){setTimeout(()=>{thunder();pop('VICTORY! जीत!',s.name.split(' · ')[1]+' defeated!','gold');addGems(5,$('pg'));speak('जीत! शाबाश!',null,'Jeet! Shaabaash!');setTimeout(stNext,2200)},600)}else setTimeout(drawB,900)}
+      if(bs>=.45||ST.tries>=2){ST.tries=0;hp--;sfx.roar();try{battleFx(best||s.moves[0])}catch(e){}const en=document.querySelector('.enemy');if(en){setTimeout(()=>{en.classList.remove('hit');void en.offsetWidth;en.classList.add('hit')},350)}win($('stMic3'),6,1,{half:bs<.45});addTalk(1.5);
+        if(hp<=0){setTimeout(()=>{thunder();pop('VICTORY! जीत!',s.name.split(' · ')[1]+' defeated!','gold');addGems(5,$('pg'));speak('जीत! शाबाश!',null,'Jeet! Shaabaash!');setTimeout(stNext,2200)},600)}else setTimeout(drawB,1600)}
       else{miss();$('stHeard3').textContent+=' — shout one of the attacks!'}};
     $('stMic3').onclick=()=>listen($('stMic3'),$('stHeard3'),atk);$('stType3').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){logSaid(v,true);atk([v])}};if(!micOK)$('stType3').hidden=false};drawB();sfx.roar()}
   else if(s.k==='quiz'){const q=Lx(s.q),opts=shuffle(s.o);let done=false;stFrame(`<span class="spk">${esc(fillN(PPL[s.p].n))}</span>${personSVG(s.p)}${personSVG('rider')}`,
