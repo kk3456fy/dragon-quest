@@ -286,6 +286,12 @@ body.app:not(.on-dragon)>.micbar,body.app:not(.on-dragon)>.orders{display:none!i
 .hhello .buddy{width:64px;height:64px;flex:none}
 .fr{font-size:14px;letter-spacing:1px}
 .m.think{opacity:.8;font-style:italic}.m.think .dots i{animation:blinkd 1s infinite;font-style:normal;font-weight:900}.m.think .dots i:nth-child(2){animation-delay:.2s}.m.think .dots i:nth-child(3){animation-delay:.4s}@keyframes blinkd{50%{opacity:.1}}
+.tpick{position:absolute;right:12px;top:62px;z-index:4;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:20px;padding:4px 8px;max-width:calc(100% - 24px);overflow-x:auto}
+.tpick>span{font-weight:800;font-size:14px;color:#4b2fb0;padding:0 4px}
+.tpick button{border:0;background:#fff;border-radius:16px;display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;min-height:48px;cursor:pointer;box-shadow:0 2px 0 #ddd;flex:none}
+.tpick button svg{width:42px;height:42px}.tpick button b{font-size:14px}
+.tpick button.on{outline:3px solid #ffc800;background:#fff7d1}
+.tpick[hidden]{display:none}
 body.on-dragon .pop,body:has(#ov:not([hidden])) .pop{top:80%}
 .story .stage.shake2{animation:shake2 .08s linear 10}
 </style>
@@ -973,7 +979,7 @@ function nextTarget(){const pool=CMDS.filter(c=>!S.q.last.includes(c.id)&&c!==TA
   $('trySay').innerHTML=`<span class="spk"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span><span class="lbl">SAY THIS to your dragon</span><span class="hi">${esc(TARGET.hi)}</span><span class="rom">"${esc(TARGET.rom)}" · ${esc(TARGET.en)}</span></span>`}
 $('trySay').onclick=()=>{ac();speak(TARGET.hi,null,TARGET.rom)};
 function drawCombo(){$('comboT').textContent=COMBO>=2?`${COMBO} in a row! ${COMBO%3===2?'One more for THUNDER!':''}`:''}
-function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);try{heroFx(c.id)}catch(e){}bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?' '+S.kid:'';
+function doCmd(c,from,close){mood(c.id,c.id==='sleep'?4000:2600);try{heroFx(c.id);trainGain()}catch(e){}bubble(...c.r);if(c.id==='roar'||c.id==='fire')sfx.roar();const pr=pick(PRAISE),nm=S.kid&&S.kid!=='Hero'?' '+S.kid:'';
   setTimeout(()=>speak(`${pr[0]}${nm}! ${c.hi}! सही!`,()=>setTimeout(()=>speak(c.r[0],null,c.r[1]),250),`${pr[1]}${nm}! ${c.rom}! Sahi!`),700);
   rollDay();S.q.cmd++;const repeat=S.q.last.includes(c.id);S.q.last=[c.id,...S.q.last].slice(0,3);
   if(repeat){sfx.good();toast('Your dragon did it! New orders earn XP — try the gold one.')}else if(S.q.cmdXP<40){S.q.cmdXP++;win(from,c===TARGET?6:4,1,{half:close})}else toast('Dragon is sleepy from orders — try a chat or story for XP!');
@@ -1807,6 +1813,19 @@ function battleFx(m){if(reduce)return;const st=document.querySelector('.story .s
   else if(/दहाड़|दहाड|dahaad|roar/.test(t)){st.classList.add('shake2');setTimeout(()=>st.classList.remove('shake2'),900);for(let i=0;i<3;i++){const r=document.createElement('div');r.className='fxring';r.style.left=dx0+'px';r.style.top=dy0+'px';r.style.animationDelay=(i*.15)+'s';st.append(r);setTimeout(()=>r.remove(),1400)}}
   else{for(let i=0;i<10;i++)fxP(st,'💫',dx0,dy0,{dx:ex-dx0+(R()-.5)*60,dy:ey-dy0+(R()-.5)*60,dur:.6,delay:i*.04,size:30})}
   setTimeout(()=>{for(let i=0;i<10;i++){const a=R()*6.28;fxP(st,i%2?'💥':'⭐',ex-16,ey-16,{dx:Math.cos(a)*90,dy:Math.sin(a)*70,s1:1.4,dur:.8,size:26})}},380)}
+/* ---- train any hatched dragon ---- */
+const dk=(h,f=.7)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+const TRANKS=[[0,'Baby','बच्चा'],[20,'Young','छोटा'],[60,'Strong','ताक़तवर'],[150,'Mighty','महान']];
+const trank=x=>{let r=TRANKS[0];for(const t of TRANKS)if(x>=t[0])r=t;return r};
+const tPick=(()=>{const d=document.createElement('div');d.className='tpick';d.id='tPick';hero.append(d);return d})();
+function trainee(){return DEX.find(x=>x.id===S.trainee&&dexS(x.id).hatched)}
+function trainLook(){const d=trainee();if(d){hero.style.setProperty('--dBody',d.c[0]);hero.style.setProperty('--dBelly',d.c[1]);hero.style.setProperty('--dWing',dk(d.c[0]));const x=dexS(d.id).xp||0,r=trank(x),nx=TRANKS.find(t=>t[0]>x);$('dName').textContent=d.n+' · '+d.hi;$('dRank').textContent=r[1]+' '+r[2]+' · '+x+(nx?'/'+nx[0]:'')+' orders'}
+  else{for(const k of['--dBody','--dBelly','--dWing'])hero.style.removeProperty(k)}
+  const hatched=DEX.filter(x=>dexS(x.id).hatched);tPick.hidden=!hatched.length;if(!hatched.length)return;
+  tPick.innerHTML='<span>Train:</span>'+[{id:'',n:S.dragon,c:['#2fbf9f','#8ff0d6'],b:''},...hatched].map(x=>`<button type="button" data-tr="${x.id}" class="${(S.trainee||'')===x.id||(!d&&!x.id)?'on':''}" aria-label="Train ${esc(x.n)}">${dragonArt(x.c,'')}<b>${esc(x.n)}</b></button>`).join('')}
+tPick.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;ac();S.trainee=b.dataset.tr;save();drawTop();const d=trainee();mood('happy',1500);bubble(...(d?[d.hi+' तैयार है!',d.n+' taiyaar hai!',d.n+' is ready to train! Give an order.']:[S.dragon+' तैयार है!',S.dragon+' taiyaar hai!',S.dragon+' is ready!']))});
+function trainGain(){const d=trainee();if(!d)return;const s=dexS(d.id),b=trank(s.xp||0);s.xp=(s.xp||0)+1;const a=trank(s.xp);save();if(a!==b)setTimeout(()=>{thunder();pop(d.n.toUpperCase()+' GREW!',a[1]+' · '+a[2]+' dragon','gold')},1500)}
+const _drawTop=drawTop;drawTop=function(){_drawTop();try{trainLook()}catch(e){}};
 /* ---------- quests ---------- */
 const QDEF=[['cmd','Give your dragon 5 spoken orders',5],['talk','Say 5 things to a character or a real person',5],['learn','Finish a story or get 5 World answers right',5]];
 function drawQuests(){rollDay();const all=QDEF.every(([k,,n])=>S.q[k]>=n);
